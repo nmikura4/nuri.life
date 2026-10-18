@@ -371,7 +371,13 @@ const FinancesDashboard = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+    <div style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      gap: isTrendsCollapsed ? '16px' : '24px',
+      marginBottom: isTrendsCollapsed ? '-14px' : '-6px',
+      transition: 'all 0.3s ease'
+    }}>
       {/* Recurring Alert */}
       {dueRecurring.length > 0 && (
         <GlassCard style={{ padding: '20px', background: 'var(--accent-cream)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px', flexWrap: 'wrap' }}>
@@ -560,27 +566,35 @@ const FinancesDashboard = () => {
       </div>
 
       {/* Row 2: Trend Chart and Budgets */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 350px), 1fr))', gap: '30px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 350px), 1fr))', gap: '30px', alignItems: 'start' }}>
         
         {/* Trend Chart */}
-        <GlassCard style={{ padding: isSmallScreen ? '16px' : '24px', display: 'flex', flexDirection: 'column', height: isTrendsCollapsed ? 'auto' : (isSmallScreen ? '290px' : '350px'), minWidth: 0, transition: 'all 0.3s ease' }}>
+        <GlassCard style={{ 
+          padding: isTrendsCollapsed ? (isSmallScreen ? '6px 14px' : '8px 24px') : (isSmallScreen ? '16px' : '24px'), 
+          display: 'flex', 
+          flexDirection: 'column', 
+          justifyContent: isTrendsCollapsed ? 'center' : 'flex-start',
+          height: isTrendsCollapsed ? 'auto' : (isSmallScreen ? '290px' : '350px'), 
+          minWidth: 0, 
+          transition: 'all 0.3s ease' 
+        }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isTrendsCollapsed ? '0' : '20px', flexWrap: 'wrap', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 600, margin: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <h3 style={{ fontSize: isTrendsCollapsed ? '13.5px' : '15px', fontWeight: 600, margin: 0, transition: 'font-size 0.2s ease' }}>
                 {trendsPeriod === 12 ? '1-Year Trends' : '6-Month Trends'}
               </h3>
-              <div style={{ display: 'flex', gap: '3px', background: 'var(--item-bg)', padding: '3px', borderRadius: '16px' }}>
+              <div style={{ display: 'flex', gap: '3px', background: 'var(--item-bg)', padding: isTrendsCollapsed ? '2px' : '3px', borderRadius: '16px' }}>
                 <button
                   type="button"
                   onClick={() => handlePeriodChange(6)}
                   style={{
-                    padding: '4px 10px',
+                    padding: isTrendsCollapsed ? '2px 8px' : '4px 10px',
                     borderRadius: '12px',
                     border: 'none',
                     cursor: 'pointer',
                     background: trendsPeriod === 6 ? 'var(--solid-card-bg)' : 'transparent',
                     fontWeight: trendsPeriod === 6 ? 700 : 500,
-                    fontSize: '12px',
+                    fontSize: isTrendsCollapsed ? '11px' : '12px',
                     color: trendsPeriod === 6 ? 'var(--accent-blue)' : 'var(--text-muted)',
                     boxShadow: trendsPeriod === 6 ? 'var(--shadow-soft)' : 'none',
                     transition: 'all 0.2s ease'
@@ -592,13 +606,13 @@ const FinancesDashboard = () => {
                   type="button"
                   onClick={() => handlePeriodChange(12)}
                   style={{
-                    padding: '4px 10px',
+                    padding: isTrendsCollapsed ? '2px 8px' : '4px 10px',
                     borderRadius: '12px',
                     border: 'none',
                     cursor: 'pointer',
                     background: trendsPeriod === 12 ? 'var(--solid-card-bg)' : 'transparent',
                     fontWeight: trendsPeriod === 12 ? 700 : 500,
-                    fontSize: '12px',
+                    fontSize: isTrendsCollapsed ? '11px' : '12px',
                     color: trendsPeriod === 12 ? 'var(--accent-blue)' : 'var(--text-muted)',
                     boxShadow: trendsPeriod === 12 ? 'var(--shadow-soft)' : 'none',
                     transition: 'all 0.2s ease'
@@ -613,11 +627,11 @@ const FinancesDashboard = () => {
               type="button"
               onClick={toggleTrendsCollapsed}
               className="neu-icon-btn"
-              style={{ width: '32px', height: '32px', borderRadius: '50%', color: 'var(--text-muted)' }}
+              style={{ width: isTrendsCollapsed ? '28px' : '32px', height: isTrendsCollapsed ? '28px' : '32px', borderRadius: '50%', color: 'var(--text-muted)' }}
               title={isTrendsCollapsed ? "Expand chart" : "Collapse chart"}
               aria-label={isTrendsCollapsed ? "Expand chart" : "Collapse chart"}
             >
-              {isTrendsCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+              {isTrendsCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={16} />}
             </button>
           </div>
 

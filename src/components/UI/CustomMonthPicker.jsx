@@ -6,7 +6,7 @@ import './UI.css';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const CustomMonthPicker = ({ value, onChange }) => {
+const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -51,7 +51,7 @@ const CustomMonthPicker = ({ value, onChange }) => {
   const selectedMonth = value ? parseInt(value.split('-')[1], 10) - 1 : null;
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', width: '200px' }}>
+    <div ref={containerRef} style={{ position: 'relative', width: '200px', ...style }}>
       <div 
         className="neu-input" 
         onClick={() => setIsOpen(!isOpen)}
@@ -61,7 +61,12 @@ const CustomMonthPicker = ({ value, onChange }) => {
           alignItems: 'center', 
           cursor: 'pointer',
           width: '100%',
-          boxSizing: 'border-box'
+          height: '40px',
+          padding: '0 16px',
+          fontSize: '13.5px',
+          borderRadius: '16px',
+          boxSizing: 'border-box',
+          ...inputStyle
         }}
       >
         <span>{displayValue}</span>

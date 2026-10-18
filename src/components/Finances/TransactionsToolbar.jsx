@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFinance } from './FinancesView';
-import { Plus, Search, Download, CreditCard, Banknote } from 'lucide-react';
+import { Plus, Download, CreditCard, Banknote } from 'lucide-react';
 import CustomMonthPicker from '../UI/CustomMonthPicker';
 import CustomSelect from '../UI/CustomSelect';
 
@@ -13,7 +13,7 @@ const FILTER_OPTIONS = [
 ];
 
 const TransactionsToolbar = () => {
-  const { transactions, categories, selectedMonth, setSelectedMonth, searchQuery, setSearchQuery, filterType, setFilterType, openNewTransaction } = useFinance();
+  const { transactions, categories, selectedMonth, setSelectedMonth, filterType, setFilterType, openNewTransaction } = useFinance();
 
   const handleExportCSV = () => {
     if (!transactions || transactions.length === 0) {
@@ -50,28 +50,35 @@ const TransactionsToolbar = () => {
   return (
     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', width: '100%' }}>
       
-      <button onClick={openNewTransaction} className="pill-btn primary" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 16px', fontSize: '14px', whiteSpace: 'nowrap' }}>
+      <button 
+        onClick={openNewTransaction} 
+        className="pill-btn primary" 
+        style={{ 
+          height: '40px',
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '6px', 
+          padding: '0 18px', 
+          fontSize: '14px', 
+          whiteSpace: 'nowrap',
+          boxSizing: 'border-box' 
+        }}
+      >
         <Plus size={18} /> New
       </button>
 
-      <div style={{ position: 'relative', flex: 1, minWidth: '100px' }}>
-        <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-        <input 
-          type="text" 
-          className="neu-input" 
-          placeholder="Search..." 
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          style={{ width: '100%', paddingLeft: '36px', fontSize: '14px' }}
-        />
-      </div>
-
-      <div style={{ flexShrink: 0, minWidth: '125px' }}>
+      <div style={{ flexShrink: 0, minWidth: '130px' }}>
         <CustomSelect 
           value={filterType}
           onChange={setFilterType}
           options={FILTER_OPTIONS}
-          innerStyle={{ padding: '8px 14px', fontSize: '13px', borderRadius: '15px' }}
+          innerStyle={{ 
+            height: '40px',
+            padding: '0 14px', 
+            fontSize: '13px', 
+            borderRadius: '16px',
+            boxSizing: 'border-box'
+          }}
         />
       </div>
 
@@ -79,11 +86,22 @@ const TransactionsToolbar = () => {
         <CustomMonthPicker 
           value={selectedMonth}
           onChange={setSelectedMonth}
+          style={{ width: '185px' }}
         />
         <button 
           onClick={handleExportCSV} 
           className="neu-icon-btn" 
-          style={{ padding: '0 12px', height: '40px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}
+          style={{ 
+            width: '40px',
+            height: '40px', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            color: 'var(--text-muted)',
+            borderRadius: '16px',
+            boxSizing: 'border-box',
+            flexShrink: 0
+          }}
           title="Export CSV"
         >
           <Download size={16} />
