@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useChangedDuringRender } from './hooks/useChangedDuringRender';
+import { filterAndSortTasks } from './utils/taskFilters';
 import { collection, doc, setDoc, onSnapshot, deleteDoc, writeBatch } from 'firebase/firestore';
 import { db, auth, storage } from './firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
@@ -6,10 +8,9 @@ import { ref, deleteObject } from 'firebase/storage';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAlert } from './hooks/useAlert';
 import safeStorage from './utils/safeStorage';
-import { isTaskOnDate, calculateNextDeadline } from './utils/recurrence';
+import { calculateNextDeadline } from './utils/recurrence';
 
 import AuthView from './components/Auth/AuthView';
-import CornerThemeSwitcher from './components/UI/CornerThemeSwitcher';
 
 import Sidebar from './components/Sidebar';
 import WelcomeCard from './components/Dashboard/WelcomeCard';
@@ -81,11 +82,12 @@ function App() {
   }, []);
 
   // Load data from Firebase
+  // При выходе из аккаунта очищаем задачи сразу во время рендера
+  const userChanged = useChangedDuringRender([user]);
+  if (userChanged && !user && tasks.length > 0) setTasks([]);
+
   useEffect(() => {
-    if (!user) {
-      setTasks([]);
-      return;
-    }
+    if (!user) return;
 
     const unsubSettings = onSnapshot(doc(db, "users", user.uid, "settings", "global"), (docSnap) => {
       if (docSnap.exists()) {
@@ -391,86 +393,10 @@ function App() {
   };
 
   // Filtering & Sorting
-  const filteredTasks = useMemo(() => {
-    let result = tasks;
-
-    // Filter out Done tasks if showDone is false, unless in Kanban view
-    if (!showDone && !(location.pathname === '/' && viewMode === 'kanban')) {
-      const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
-      result = result.filter(t => t.status !== doneStatus);
-    }
-
-    // Filter by Date from Calendar
-    if (selectedDate) {
-      // Create local YYYY-MM-DD
-      const y = selectedDate.getFullYear();
-      const m = String(selectedDate.getMonth() + 1).padStart(2, '0');
-      const d = String(selectedDate.getDate()).padStart(2, '0');
-      const dateStr = `${y}-${m}-${d}`;
-      result = result.filter(t => isTaskOnDate(t, dateStr));
-    }
-
-    // Filter by Overdue
-    if (sortBy === 'overdue') {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      result = result.filter(t => {
-        if (!t.deadline) return false;
-        const [y, m, d] = t.deadline.split('-');
-        const deadlineDate = new Date(y, m - 1, d);
-        return deadlineDate < today;
-      });
-    }
-
-    // Filter by Search Query
-    if (searchQuery) {
-      const lowerQ = searchQuery.toLowerCase();
-      result = result.filter(t => 
-        t.title.toLowerCase().includes(lowerQ) || 
-        (t.desc && t.desc.toLowerCase().includes(lowerQ)) ||
-        (t.project && t.project.toLowerCase().includes(lowerQ)) ||
-        (t.tags && t.tags.some(tag => tag.toLowerCase().includes(lowerQ)))
-      );
-    }
-
-    // Sorting
-    result = [...result].sort((a, b) => {
-      const aCreated = a.createdAt || 0;
-      const bCreated = b.createdAt || 0;
-      
-      if (sortBy === 'date_asc' || sortBy === 'overdue') {
-        if (!a.deadline && !b.deadline) return bCreated - aCreated;
-        if (!a.deadline) return 1;
-        if (!b.deadline) return -1;
-        const aDateStr = a.deadlineTime ? `${a.deadline}T${a.deadlineTime}:00` : `${a.deadline}T23:59:59`;
-        const bDateStr = b.deadlineTime ? `${b.deadline}T${b.deadlineTime}:00` : `${b.deadline}T23:59:59`;
-        const dateDiff = new Date(aDateStr) - new Date(bDateStr);
-        return dateDiff !== 0 ? dateDiff : bCreated - aCreated;
-      } else if (sortBy === 'date_desc') {
-        if (!a.deadline && !b.deadline) return bCreated - aCreated;
-        if (!a.deadline) return 1;
-        if (!b.deadline) return -1;
-        const aDateStr = a.deadlineTime ? `${a.deadline}T${a.deadlineTime}:00` : `${a.deadline}T23:59:59`;
-        const bDateStr = b.deadlineTime ? `${b.deadline}T${b.deadlineTime}:00` : `${b.deadline}T23:59:59`;
-        const dateDiff = new Date(bDateStr) - new Date(aDateStr);
-        return dateDiff !== 0 ? dateDiff : bCreated - aCreated;
-      } else if (sortBy === 'priority') {
-        const pMap = { high: 3, medium: 2, low: 1 };
-        const pDiff = (pMap[b.priority] || 0) - (pMap[a.priority] || 0);
-        return pDiff !== 0 ? pDiff : bCreated - aCreated;
-      } else if (sortBy === 'created_desc') {
-        const dateDiff = bCreated - aCreated;
-        if (dateDiff !== 0) return dateDiff;
-        const pMap = { high: 3, medium: 2, low: 1 };
-        return (pMap[b.priority] || 0) - (pMap[a.priority] || 0);
-      } else if (sortBy === 'created_asc') {
-        return aCreated - bCreated;
-      }
-      return bCreated - aCreated;
-    });
-
-    return result;
-  }, [tasks, searchQuery, selectedDate, showDone, sortBy, location.pathname, viewMode, statuses]);
+  const filteredTasks = useMemo(() => filterAndSortTasks(tasks, {
+    hideDone: !showDone && !(location.pathname === '/' && viewMode === 'kanban'),
+    statuses, selectedDate, sortBy, searchQuery,
+  }), [tasks, searchQuery, selectedDate, showDone, sortBy, location.pathname, viewMode, statuses]);
 
   const handleLogout = async () => {
     await signOut(auth);

@@ -25,6 +25,9 @@ const spaFallbackPlugin = () => ({
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), spaFallbackPlugin()],
+  test: {
+    include: ['src/**/*.test.{js,jsx}'],
+  },
   server: {
     host: true, // Listen on all network interfaces for mobile/local testing
     port: 3000,
@@ -34,7 +37,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/tldraw')) return 'vendor-tldraw';
           if (id.includes('node_modules/react-quill-new') || id.includes('node_modules/dompurify')) return 'vendor-quill';
           if (id.includes('node_modules/recharts')) return 'vendor-charts';
           if (id.includes('node_modules/firebase')) return 'vendor-firebase';

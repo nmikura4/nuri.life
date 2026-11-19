@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { collection, doc, setDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
 import { db, auth } from '../../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import GlassCard from '../UI/GlassCard';
-import NeumorphicButton from '../UI/NeumorphicButton';
 import HabitModal from './HabitModal';
 import HabitsHeatmap from './HabitsHeatmap';
 import { Activity, Plus, Check, Flame } from 'lucide-react';

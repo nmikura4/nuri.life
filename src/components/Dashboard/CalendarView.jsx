@@ -1,6 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
-import Badge from '../UI/Badge';
 import { ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon, Clock } from 'lucide-react';
 import DayHourlyView from './DayHourlyView';
 import { isTaskOnDate } from '../../utils/recurrence';
@@ -92,9 +91,8 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
   today.setHours(0, 0, 0, 0);
 
   const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
-  const isTaskCompleted = (t) => t.status === doneStatus || t.status === 'done' || t.completed === true;
-
   const activeTasks = useMemo(() => {
+    const isTaskCompleted = (t) => t.status === doneStatus || t.status === 'done' || t.completed === true;
     return tasks.filter(t => !isTaskCompleted(t));
   }, [tasks, doneStatus]);
 

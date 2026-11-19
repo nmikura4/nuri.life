@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
@@ -236,7 +237,8 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
   const [tagInput, setTagInput] = useState('');
   const [isRecurrenceModalOpen, setIsRecurrenceModalOpen] = useState(false);
 
-  useEffect(() => {
+  const taskInitChanged = useChangedDuringRender([task, isOpen, statuses, defaultStatus, initialDeadline, initialStartTime, initialDeadlineTime]);
+  if (taskInitChanged) {
     const d = new Date();
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -280,7 +282,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
       });
       setIsDescOpen(false);
     }
-  }, [task, isOpen, statuses, defaultStatus, initialDeadline, initialStartTime, initialDeadlineTime]);
+  }
 
   if (!isOpen) return null;
 
@@ -355,7 +357,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
       return;
     }
     
-    let tagsArray = [];
+    let tagsArray;
     if (typeof formData.tags === 'string') {
       tagsArray = formData.tags.split(',').map(t => t.trim()).filter(t => t);
     } else {

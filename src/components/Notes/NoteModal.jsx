@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, createContext, useContext } from 'react';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
-import { X, Check, Paperclip, Smile, Meh, Frown, Zap, Coffee, CloudRain, Tag as TagIcon } from 'lucide-react';
+import { X, Smile, Meh, Frown, Zap, Coffee, CloudRain, Tag as TagIcon } from 'lucide-react';
 import { Tldraw, DefaultSizeStyle, DefaultStylePanel, iconTypes, useEditor } from 'tldraw';
 import 'tldraw/tldraw.css';
 import ReactQuill from 'react-quill-new';
@@ -12,11 +12,12 @@ import FileUploader from '../UI/FileUploader';
 import safeStorage from '../../utils/safeStorage';
 import '../UI/UI.css';
 
-let globalBgPattern = 'none';
+// Узор фона холста: передаётся в сетку tldraw через контекст (компонент Grid не получает наших props)
+const BgPatternContext = createContext('none');
 
 
-const CustomGrid = ({ x, y, z, size }) => {
-  const patternType = globalBgPattern || 'none';
+const CustomGrid = ({ x, y, z }) => {
+  const patternType = useContext(BgPatternContext) || 'none';
   if (patternType === 'none') return null;
 
   const baseSize = patternType === 'lines' ? 36 : (patternType === 'grid' ? 30 : 24);
@@ -206,7 +207,6 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     });
     setPrevNote(note);
     setPrevIsOpen(isOpen);
-    globalBgPattern = note ? note.bgPattern || 'none' : 'none';
     setFile(note ? note.file || null : null);
     // Reset position when opened
     setPosition({ x: 0, y: 0 });
@@ -236,13 +236,13 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     const sizeValue = sizes[parseInt(savedSize, 10) - 1] || 's';
     editorInstance.setStyleForNextShapes(DefaultSizeStyle, sizeValue);
     // Grid toggling via updateInstanceState
-    const isGrid = globalBgPattern !== 'none';
+    const isGrid = (formData.bgPattern || 'none') !== 'none';
     if (editorInstance) {
       if (typeof editorInstance.updateInstanceState === 'function') {
-        try { editorInstance.updateInstanceState({ isGridMode: isGrid }); } catch (e) {}
+        try { editorInstance.updateInstanceState({ isGridMode: isGrid }); } catch { /* метод может отсутствовать в этой версии tldraw */ }
       }
       if (typeof editorInstance.setGridMode === 'function') {
-        try { editorInstance.setGridMode(isGrid); } catch (e) {}
+        try { editorInstance.setGridMode(isGrid); } catch { /* метод может отсутствовать в этой версии tldraw */ }
       }
     }
 
@@ -389,15 +389,14 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 value={formData.bgPattern || 'none'} 
                 onChange={(pat) => {
                   setFormData(p => ({...p, bgPattern: pat}));
-                  globalBgPattern = pat;
                   // Pattern change triggers grid mode toggle
                   const isGrid = pat !== 'none';
                   if (editor) {
                     if (typeof editor.updateInstanceState === 'function') {
-                      try { editor.updateInstanceState({ isGridMode: isGrid }); } catch (e) {}
+                      try { editor.updateInstanceState({ isGridMode: isGrid }); } catch { /* метод может отсутствовать в этой версии tldraw */ }
                     }
                     if (typeof editor.setGridMode === 'function') {
-                      try { editor.setGridMode(isGrid); } catch (e) {}
+                      try { editor.setGridMode(isGrid); } catch { /* метод может отсутствовать в этой версии tldraw */ }
                     }
                   }
                 }}
@@ -435,7 +434,9 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           </div>
         </div>
         <div style={{ flex: 1, position: 'relative', touchAction: 'none', background: formData.canvasBg || '#ffffff', transition: 'background 0.3s ease' }}>
-          <Tldraw autoFocus={false} forceMobile={false} onMount={handleMount} components={customComponents} assetUrls={customAssetUrls} />
+          <BgPatternContext.Provider value={formData.bgPattern || 'none'}>
+            <Tldraw autoFocus={false} forceMobile={false} onMount={handleMount} components={customComponents} assetUrls={customAssetUrls} />
+          </BgPatternContext.Provider>
         </div>
       </div>
     );

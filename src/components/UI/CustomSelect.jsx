@@ -34,7 +34,6 @@ const CustomSelect = ({
 
   useEffect(() => {
     if (isOpen) {
-      setSearchTerm('');
       if (dropdownRef.current) {
         const rect = dropdownRef.current.getBoundingClientRect();
         const spaceBelow = window.innerHeight - rect.bottom - 16;
@@ -95,7 +94,7 @@ const CustomSelect = ({
           position: isCentered ? 'relative' : 'static',
           ...innerStyle 
         }}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => { if (!isOpen) setSearchTerm(''); setIsOpen(!isOpen); }}
       >
         <div style={{ 
           display: 'flex', 

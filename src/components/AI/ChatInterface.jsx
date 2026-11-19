@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useAIAssistant } from '../../context/AIAssistantContext';
-import { Send, Bot, User, Loader2, Sparkles, Plus, Trash2 } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { useAIAssistant } from '../../context/useAIAssistant';
+import { Send, Bot, User, Loader2, Sparkles, Plus } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import '../UI/UI.css';
 

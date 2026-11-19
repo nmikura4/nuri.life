@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
+import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { 
   DndContext, 
   useDroppable, 
@@ -232,15 +233,15 @@ const DroppableColumn = ({ col, tasks, isCollapsed, toggleCollapse, onEditTask, 
   );
 };
 
-const KanbanView = ({ tasks, onEditTask, setTasks, onStatusChange, onReorderTasks, statuses = [], onAddTaskWithStatus }) => {
+const KanbanView = ({ tasks, onEditTask, onStatusChange, onReorderTasks, statuses = [], onAddTaskWithStatus }) => {
   const [activeId, setActiveId] = useState(null);
   const [boardTasks, setBoardTasks] = useState([]);
   
-  useEffect(() => {
-    if (!activeId) {
-      setBoardTasks([...tasks].sort((a, b) => (a.order || 0) - (b.order || 0)));
-    }
-  }, [tasks, activeId]);
+  // Пока карточку тащат, доска живёт своим порядком; иначе — синхронизируется с задачами
+  const boardSourceChanged = useChangedDuringRender([tasks, activeId]);
+  if (boardSourceChanged && !activeId) {
+    setBoardTasks([...tasks].sort((a, b) => (a.order || 0) - (b.order || 0)));
+  }
 
   const [collapsedCols, setCollapsedCols] = useState(() => {
     return statuses.length > 0 ? [statuses[statuses.length - 1]] : ['done'];

@@ -1,22 +1,24 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect, useEffectEvent } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { useChangedDuringRender } from '../hooks/useChangedDuringRender';
 import { collection, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 
-const AIAssistantContext = createContext();
-
-export const useAIAssistant = () => useContext(AIAssistantContext);
+import { AIAssistantContext } from './useAIAssistant';
 
 export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSaveNote }) => {
   const [messages, setMessages] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
   const [chatSession, setChatSession] = useState(null);
 
-  const initSession = async () => {
-    if (!apiKey) {
-      setChatSession(null);
-      return;
-    }
+  // Ключ удалили — старая сессия больше не должна работать
+  const keyChanged = useChangedDuringRender([apiKey]);
+  if (keyChanged && !apiKey && chatSession) setChatSession(null);
+
+  // Собирает сессию чата и загружает историю; состояние не трогает — его выставляет applySession
+  const buildSession = async () => {
+    if (!apiKey) return null;
+    let loadedHistory = null;
     
     try {
       let contextStr = "No context available.";
@@ -28,7 +30,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
           const historySnap = await getDoc(doc(db, "users", user.uid, "ai_chat", "history"));
           if (historySnap.exists()) {
             chatHistory = historySnap.data().messages || [];
-            setMessages(chatHistory);
+            loadedHistory = chatHistory;
           }
         } catch(e) { console.error("Error loading chat history:", e); }
 
@@ -88,7 +90,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
       ];
 
       const model = genAI.getGenerativeModel({
-        model: "gemini-1.5-flash",
+        model: "gemini-3.8-flash",
         tools,
         systemInstruction: "You are an AI Coach and psychologist embedded within a personal planner app (nuri.life). Your goal is to help the user brainstorm ideas, resolve problems, and organize their life. Be concise, empathetic, and highly actionable. If the user comes up with a concrete action, you MUST use the 'createTask' tool to add it to their planner. If the user wants to save an insight or write down thoughts, use the 'createNote' tool. Always inform the user when you create a task or note.\n\n" + contextStr
       });
@@ -100,14 +102,30 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
       }));
 
       const session = model.startChat({ history: formattedHistory });
-      setChatSession(session);
+      return { session, history: loadedHistory };
     } catch (error) {
       console.error("Error initializing Gemini:", error);
+      return null;
     }
   };
 
+  const applySession = (result) => {
+    if (!result) return;
+    if (result.history) setMessages(result.history);
+    setChatSession(result.session);
+  };
+
+  const initSession = () => buildSession().then(applySession);
+
+  // Пересоздание сессии чата при смене ключа или пользователя
+  // (ответ для старого пользователя/ключа, пришедший позже нового, отбрасывается)
+  const startBuild = useEffectEvent(() => buildSession());
+  const onSessionReady = useEffectEvent((result) => applySession(result));
+
   useEffect(() => {
-    initSession();
+    let cancelled = false;
+    startBuild().then(result => { if (!cancelled) onSessionReady(result); });
+    return () => { cancelled = true; };
   }, [apiKey, user]);
 
   const saveHistoryToFirebase = async (newMessages) => {

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import GlassCard from './GlassCard';
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import './UI.css';
@@ -42,7 +43,8 @@ const CustomDatePicker = ({
   const [displayYear, setDisplayYear] = useState(initial.y);
   const [displayMonth, setDisplayMonth] = useState(initial.m);
 
-  useEffect(() => {
+  const pickerInitChanged = useChangedDuringRender([value, defaultMonth, isOpen]);
+  if (pickerInitChanged) {
     if (value) {
       const d = new Date(value + 'T12:00:00');
       if (!isNaN(d.getTime())) {
@@ -56,7 +58,7 @@ const CustomDatePicker = ({
         setDisplayMonth(m - 1);
       }
     }
-  }, [value, defaultMonth, isOpen]);
+  }
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -196,7 +198,7 @@ const CustomDatePicker = ({
 
   const handleTimeBlur = (rawVal, callback) => {
     if (!rawVal || !callback) return;
-    let h = 0, m = 0;
+    let h, m;
     if (!rawVal.includes(':') && rawVal.length > 2) {
       h = parseInt(rawVal.substring(0, 2), 10);
       m = parseInt(rawVal.substring(2, 4), 10);

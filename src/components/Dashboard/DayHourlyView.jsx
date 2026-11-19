@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useEffectEvent, useRef, useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
-import { Plus, Clock, CheckCircle2, Circle, Calendar as CalendarIcon, Tag, CheckSquare, FileText } from 'lucide-react';
+import { Clock, CheckCircle2, Circle, Calendar as CalendarIcon, Tag, CheckSquare } from 'lucide-react';
 import { isTaskOnDate } from '../../utils/recurrence';
 
 const QUARTERS = ['00', '15', '30', '45'];
@@ -69,8 +69,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
       const hasEnd = task.deadlineTime && /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(task.deadlineTime.trim());
 
       if (hasStart || hasEnd) {
-        let startM = 0;
-        let endM = 0;
+        let startM;
+        let endM;
 
         if (hasStart) {
           const [sh, sm] = task.startTime.trim().split(':').map(Number);
@@ -142,7 +142,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
   }, [dayTasks, doneStatus, startHourMinutes, endHourMinutes]);
 
   // Scroll to current hour or first task on mount/date change
-  useEffect(() => {
+  // Прокрутка только при смене дня/часов, а не при каждом изменении задач — задачи читаются через useEffectEvent
+  const scrollToStart = useEffectEvent(() => {
     const currentH = new Date().getHours();
     const targetHour = isToday 
       ? Math.max(validStartHour, Math.min(validEndHour, currentH - 1))
@@ -155,6 +156,10 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
       const scrollOffset = elTop - containerTop + timelineRef.current.scrollTop - 10;
       timelineRef.current.scrollTo({ top: Math.max(0, scrollOffset), behavior: 'smooth' });
     }
+  });
+
+  useEffect(() => {
+    scrollToStart();
   }, [dateStr, isToday, validStartHour, validEndHour]);
 
   const currentMinutesFromMidnight = currentTime.getHours() * 60 + currentTime.getMinutes();

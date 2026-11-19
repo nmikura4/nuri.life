@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
-import { X, Save, Activity, Trash2 } from 'lucide-react';
+import { X, Activity } from 'lucide-react';
 import { useConfirm } from '../../hooks/useConfirm';
 import '../UI/UI.css';
 
@@ -15,7 +16,8 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
   const [color, setColor] = useState('default');
   const [archived, setArchived] = useState(false);
 
-  useEffect(() => {
+  const habitInitChanged = useChangedDuringRender([isOpen, habit]);
+  if (habitInitChanged) {
     if (isOpen) {
       if (habit) {
         setName(habit.name || '');
@@ -31,7 +33,7 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
         setArchived(false);
       }
     }
-  }, [isOpen, habit]);
+  }
 
   if (!isOpen) return null;
 

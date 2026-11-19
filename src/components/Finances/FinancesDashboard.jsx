@@ -1,10 +1,38 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import GlassCard from '../UI/GlassCard';
-import { useFinance } from './FinancesView';
+import { useFinance } from './financeContext';
 import TransactionsToolbar from './TransactionsToolbar';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid, Sector } from 'recharts';
 import { ArrowUpRight, ArrowDownRight, Wallet, CheckCircle, Clock, ChevronDown, ChevronUp, CreditCard, Banknote, X, Check } from 'lucide-react';
 import safeStorage from '../../utils/safeStorage';
+import { computeFinanceStats } from '../../utils/financeStats';
+
+// Вынесен из компонента: компонент, созданный при каждом рендере, сбрасывает своё состояние
+const CustomTooltip = ({ active, payload, label, totalChartExpense = 0, formatMoney }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div style={{ 
+        background: 'var(--solid-card-bg)', 
+        border: '1px solid var(--card-border)', 
+        borderRadius: '16px', 
+        padding: '12px 16px', 
+        boxShadow: 'var(--shadow-modal)' 
+      }}>
+        {label && <p style={{ margin: '0 0 8px 0', fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>{label}</p>}
+        {payload.map((entry, index) => {
+          const pct = totalChartExpense > 0 ? Math.round((Number(entry.value) / totalChartExpense) * 100) : 0;
+          const color = entry.payload?.fill || entry.color || 'var(--text-main)';
+          return (
+            <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '4px 0', fontSize: '13px', fontWeight: 700, color }}>
+              {entry.name}: {formatMoney(entry.value)} {pct > 0 && `(${pct}%)`}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  return null;
+};
 
 const FinancesDashboard = () => {
   const { 
@@ -91,74 +119,10 @@ const FinancesDashboard = () => {
     );
   };
 
-  const stats = useMemo(() => {
-    let income = 0;
-    let expense = 0;
-    const expenseByCategory = {};
-    const categorySpending = {};
-
-    (allMonthTransactions || transactions).forEach(t => {
-      const amount = Number(t.amount) || 0;
-      if (t.type === 'income') {
-        income += amount;
-      } else {
-        expense += amount;
-        const catName = categories.find(c => c.id === t.categoryId)?.name || 'Uncategorized';
-        expenseByCategory[catName] = (expenseByCategory[catName] || 0) + amount;
-        categorySpending[t.categoryId] = (categorySpending[t.categoryId] || 0) + amount;
-      }
-    });
-
-    const chartData = Object.keys(expenseByCategory).map(name => ({
-      name,
-      value: expenseByCategory[name]
-    })).sort((a, b) => b.value - a.value);
-
-    // Cumulative balances including initial balances for card and cash
-    let allTimeIncome = 0;
-    let allTimeExpense = 0;
-    let cardIncome = 0;
-    let cardExpense = 0;
-    let cashIncome = 0;
-    let cashExpense = 0;
-
-    const allTx = allTransactions && allTransactions.length > 0 ? allTransactions : (allMonthTransactions || transactions);
-    allTx.forEach(t => {
-      const amount = Number(t.amount) || 0;
-      const isCash = t.paymentMethod === 'cash';
-      if (t.type === 'income') {
-        allTimeIncome += amount;
-        if (isCash) cashIncome += amount;
-        else cardIncome += amount;
-      } else {
-        allTimeExpense += amount;
-        if (isCash) cashExpense += amount;
-        else cardExpense += amount;
-      }
-    });
-
-    const cardStart = initialCardBalance !== undefined 
-      ? (Number(initialCardBalance) || 0) 
-      : (Number(initialBalance) || 0);
-    const cashStart = Number(initialCashBalance) || 0;
-
-    const cardBalance = cardStart + cardIncome - cardExpense;
-    const cashBalance = cashStart + cashIncome - cashExpense;
-    const netBalance = cardBalance + cashBalance;
-
-    return { 
-      income, 
-      expense, 
-      balance: netBalance, 
-      cardBalance,
-      cashBalance,
-      cardStart,
-      cashStart,
-      monthCashflow: income - expense, 
-      chartData, 
-      categorySpending 
-    };
-  }, [allMonthTransactions, allTransactions, transactions, categories, initialBalance, initialCardBalance, initialCashBalance]);
+  const stats = useMemo(() => computeFinanceStats({
+    transactions, allMonthTransactions, allTransactions, categories, initialBalance, initialCardBalance, initialCashBalance,
+  }), [allMonthTransactions, allTransactions, transactions, categories, initialBalance, initialCardBalance, initialCashBalance]);
+  const totalChartExpense = stats.chartData.reduce((sum, item) => sum + item.value, 0);
 
   // Recurring logic
   const dueRecurring = useMemo(() => {
@@ -252,32 +216,6 @@ const FinancesDashboard = () => {
 
   const categoriesWithBudgets = categories ? categories.filter(c => c.type === 'expense' && c.budget > 0) : [];
 
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      const totalChartExpense = stats.chartData.reduce((sum, item) => sum + item.value, 0);
-      return (
-        <div style={{ 
-          background: 'var(--solid-card-bg)', 
-          border: '1px solid var(--card-border)', 
-          borderRadius: '16px', 
-          padding: '12px 16px', 
-          boxShadow: 'var(--shadow-modal)' 
-        }}>
-          {label && <p style={{ margin: '0 0 8px 0', fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>{label}</p>}
-          {payload.map((entry, index) => {
-            const pct = totalChartExpense > 0 ? Math.round((Number(entry.value) / totalChartExpense) * 100) : 0;
-            const color = entry.payload?.fill || entry.color || 'var(--text-main)';
-            return (
-              <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '4px 0', fontSize: '13px', fontWeight: 700, color }}>
-                {entry.name}: {formatMoney(entry.value)} {pct > 0 && `(${pct}%)`}
-              </div>
-            );
-          })}
-        </div>
-      );
-    }
-    return null;
-  };
 
   const COLORS = [
     '#f26a5b', // Warm Coral
@@ -552,7 +490,7 @@ const FinancesDashboard = () => {
                       );
                     })}
                   </Pie>
-                  <RechartsTooltip content={<CustomTooltip />} />
+                  <RechartsTooltip content={<CustomTooltip totalChartExpense={totalChartExpense} formatMoney={formatMoney} />} />
                   <Legend content={renderCustomLegend} />
                 </PieChart>
               </ResponsiveContainer>
@@ -644,7 +582,7 @@ const FinancesDashboard = () => {
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} tickFormatter={(val) => val >= 1000 ? `${(val/1000).toFixed(0)}k` : val} />
                   <RechartsTooltip 
                     cursor={{ fill: 'rgba(0,0,0,0.05)' }}
-                    content={<CustomTooltip />}
+                    content={<CustomTooltip totalChartExpense={totalChartExpense} formatMoney={formatMoney} />}
                   />
                   <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }} />
                   <Bar dataKey="Income" fill="var(--accent-blue)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />

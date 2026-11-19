@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { X, Search, Tag, Check } from 'lucide-react';
 import GlassCard from '../UI/GlassCard';
 import { ICON_OPTIONS } from '../Settings/icons';

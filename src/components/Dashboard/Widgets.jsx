@@ -1,8 +1,9 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useReducer } from 'react';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
-import { X, ChevronLeft, ChevronRight, Edit2, Plus, Eye, Play, Pause, RotateCcw } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Eye, Play, Pause, RotateCcw } from 'lucide-react';
 import { isTaskOnDate } from '../../utils/recurrence';
+import { pomodoroReducer, WORK_SECONDS } from '../../utils/pomodoro';
 
 export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
   const [timeframe, setTimeframe] = useState('day');
@@ -177,9 +178,6 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
   const emptySlots = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
 
   const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
-  const taskDates = new Set(
-    tasks.filter(t => t.deadline && t.status !== doneStatus).map(t => t.deadline)
-  );
 
   const handleDateClick = (dateObj) => {
     if (selectedDate && selectedDate.toDateString() === dateObj.toDateString()) {
@@ -471,39 +469,25 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
 };
 
 export const PomodoroWidget = () => {
-  const [mode, setMode] = useState('work');
-  const [timeLeft, setTimeLeft] = useState(25 * 60);
-  const [isRunning, setIsRunning] = useState(false);
+  const [{ mode, timeLeft, isRunning, finished, finishedCount }, dispatch] = useReducer(pomodoroReducer, {
+    mode: 'work', timeLeft: WORK_SECONDS, isRunning: false, finished: null, finishedCount: 0,
+  });
 
   useEffect(() => {
-    let interval;
-    if (isRunning && timeLeft > 0) {
-      interval = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
-    } else if (isRunning && timeLeft === 0) {
-      if (mode === 'work') {
-        setMode('break');
-        setTimeLeft(5 * 60);
-        if (Notification.permission === 'granted') {
-          new Notification('nuri.life', { body: 'Work time is over! Take a 5 minute break.', icon: '/favicon.ico' });
-        }
-      } else {
-        setMode('work');
-        setTimeLeft(25 * 60);
-        setIsRunning(false);
-        if (Notification.permission === 'granted') {
-          new Notification('nuri.life', { body: 'Break is over! Ready to work?', icon: '/favicon.ico' });
-        }
-      }
-    }
+    if (!isRunning) return;
+    const interval = setInterval(() => dispatch({ type: 'tick' }), 1000);
     return () => clearInterval(interval);
-  }, [isRunning, timeLeft, mode]);
+  }, [isRunning]);
 
-  const toggleTimer = () => setIsRunning(!isRunning);
-  
-  const resetTimer = () => {
-    setIsRunning(false);
-    setTimeLeft(mode === 'work' ? 25 * 60 : 5 * 60);
-  };
+  // Уведомление о завершении режима (только побочный эффект, состояние не меняет)
+  useEffect(() => {
+    if (!finishedCount || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const body = finished === 'work' ? 'Work time is over! Take a 5 minute break.' : 'Break is over! Ready to work?';
+    new Notification('nuri.life', { body, icon: '/favicon.ico' });
+  }, [finishedCount, finished]);
+
+  const toggleTimer = () => dispatch({ type: 'toggle' });
+  const resetTimer = () => dispatch({ type: 'reset' });
 
   const mins = Math.floor(timeLeft / 60);
   const secs = timeLeft % 60;

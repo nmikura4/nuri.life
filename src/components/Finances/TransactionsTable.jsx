@@ -1,6 +1,7 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
+import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import GlassCard from '../UI/GlassCard';
-import { useFinance } from './FinancesView';
+import { useFinance } from './financeContext';
 import { Edit2, Trash2, Tag as TagIcon, Paperclip, CreditCard, Banknote, ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { ICON_OPTIONS } from '../Settings/icons';
 import CustomDatePicker from '../UI/CustomDatePicker';
@@ -41,12 +42,12 @@ const TransactionsTable = () => {
     setCurrentPage(1);
   };
 
-  useEffect(() => {
-    if (selectedDate && !selectedDate.startsWith(selectedMonth)) {
-      setSelectedDate('');
-      setCurrentPage(1);
-    }
-  }, [selectedMonth]);
+  // При смене месяца сбрасываем выбранный день, если он из другого месяца
+  const monthChanged = useChangedDuringRender([selectedMonth]);
+  if (monthChanged && selectedDate && !selectedDate.startsWith(selectedMonth)) {
+    setSelectedDate('');
+    setCurrentPage(1);
+  }
 
   const dateFilteredTransactions = useMemo(() => {
     if (!selectedDate) return transactions;

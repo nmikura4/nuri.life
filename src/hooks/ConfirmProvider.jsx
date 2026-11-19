@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import GlassCard from '../components/UI/GlassCard';
 
-const ConfirmContext = createContext();
+import { ConfirmContext } from './useConfirm';
 
 export const ConfirmProvider = ({ children }) => {
   const [confirmState, setConfirmState] = useState(null);
@@ -45,4 +45,3 @@ export const ConfirmProvider = ({ children }) => {
   );
 };
 
-export const useConfirm = () => useContext(ConfirmContext);

@@ -1,5 +1,4 @@
-import React from 'react';
-import { useFinance } from './FinancesView';
+import { useFinance } from './financeContext';
 import { Plus, Download, CreditCard, Banknote } from 'lucide-react';
 import CustomMonthPicker from '../UI/CustomMonthPicker';
 import CustomSelect from '../UI/CustomSelect';

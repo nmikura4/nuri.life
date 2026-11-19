@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from 'firebase/firestore';
+import { collection, doc, setDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { Plus, Trash2, Edit2, Check, X, Tag, ChevronDown, ChevronUp, ChevronRight, CreditCard, Banknote } from 'lucide-react';
 import { ICON_OPTIONS } from './icons';

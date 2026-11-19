@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 
 const GlassCard = forwardRef(({ children, className = '', style = {}, ...props }, ref) => {
   return (

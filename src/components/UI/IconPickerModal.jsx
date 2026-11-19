@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { X, Search, Tag } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { X, Search } from 'lucide-react';
 import GlassCard from './GlassCard';
 import { ICON_OPTIONS } from '../Settings/icons';
 import { useEscapeKey } from '../../hooks/useEscapeKey';

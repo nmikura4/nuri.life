@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import GlassCard from '../UI/GlassCard';
-import { X, Tag as TagIcon, ChevronDown, ChevronUp, ChevronRight, CreditCard, Banknote } from 'lucide-react';
+import { X, Tag as TagIcon, ChevronDown, ChevronUp, CreditCard, Banknote } from 'lucide-react';
 import CustomDatePicker from '../UI/CustomDatePicker';
 import CustomSelect from '../UI/CustomSelect';
 import FileUploader from '../UI/FileUploader';
@@ -53,7 +54,8 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     }
   }, [formData.comment, isCommentOpen]);
 
-  useEffect(() => {
+  const transactionInitChanged = useChangedDuringRender([transaction, categories, isOpen]);
+  if (transactionInitChanged) {
     if (transaction) {
       setFormData({
         ...transaction,
@@ -66,7 +68,6 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
       const lastType = safeStorage.getItem('lastTxType', 'expense');
       const lastCatId = safeStorage.getItem('lastTxCatId', null);
       const lastCounterparty = safeStorage.getItem('lastTxCounterparty', '');
-      const lastPaymentMethod = safeStorage.getItem('lastTxPaymentMethod', 'card');
 
       const fallbackCat = categories.find(c => c.type === lastType) || categories.find(c => c.type === 'expense');
       const validCat = lastCatId ? categories.find(c => c.id === lastCatId && c.type === lastType) : null;
@@ -90,7 +91,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
       }));
       setIsCommentOpen(false);
     }
-  }, [transaction, categories, isOpen]);
+  }
 
   useEscapeKey(() => {
     if (!isCategoryPickerOpen && !isSubcategoryPickerOpen) {

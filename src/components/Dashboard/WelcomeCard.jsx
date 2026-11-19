@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import GlassCard from '../UI/GlassCard';
 import { Search, Plus, List, Columns, X, Eye, EyeOff, Sun, Moon } from 'lucide-react';
 import CustomSelect from '../UI/CustomSelect';
@@ -14,7 +14,7 @@ const WelcomeCard = ({
 }) => {
   // Debounce logic
   const [localSearch, setLocalSearch] = useState(searchQuery);
-  const [notified, setNotified] = useState(false);
+  const notifiedRef = useRef(false); // уведомление показывается один раз, перерисовка не нужна
 
   const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
 
@@ -31,13 +31,13 @@ const WelcomeCard = ({
   }, [allTasks, doneStatus]);
 
   useEffect(() => {
-    if (dueTasks.length > 0 && !notified) {
+    if (dueTasks.length > 0 && !notifiedRef.current) {
       if (Notification.permission === 'granted') {
         new Notification('nuri.life', {
           body: `You have ${dueTasks.length} task(s) due today or overdue!`,
           icon: '/favicon.ico'
         });
-        setNotified(true);
+        notifiedRef.current = true;
       } else if (Notification.permission !== 'denied') {
         Notification.requestPermission().then(permission => {
           if (permission === 'granted') {
@@ -45,12 +45,12 @@ const WelcomeCard = ({
               body: `You have ${dueTasks.length} task(s) due today or overdue!`,
               icon: '/favicon.ico'
             });
-            setNotified(true);
+            notifiedRef.current = true;
           }
         });
       }
     }
-  }, [dueTasks, notified]);
+  }, [dueTasks]);
 
   useEffect(() => {
     const handler = setTimeout(() => {

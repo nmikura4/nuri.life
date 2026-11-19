@@ -38,13 +38,14 @@ export const isTaskOnDate = (task, targetDateStr) => {
     case 'weekly':
       return taskDate.getDay() === targetDate.getDay();
 
-    case 'monthly':
+    case 'monthly': {
       // Matches same day of the month (e.g. the 15th of every month)
       if (taskDate.getDate() === targetDate.getDate()) return true;
       // Handle edge cases where target month has fewer days than initial task date (e.g. 31st on Feb/Apr)
       const lastDayOfTargetMonth = new Date(cY, cM, 0).getDate();
       if (tD > lastDayOfTargetMonth && cD === lastDayOfTargetMonth) return true;
       return false;
+    }
 
     case 'yearly':
       return taskDate.getMonth() === targetDate.getMonth() && taskDate.getDate() === targetDate.getDate();

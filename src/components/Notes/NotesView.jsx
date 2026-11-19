@@ -1,9 +1,7 @@
-import { useState, useEffect, useMemo } from 'react';
-import { collection, doc, setDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { useState, useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
 import CustomDatePicker from '../UI/CustomDatePicker';
-import { Plus, Search, FileText, Tag, Calendar, X, Smile, Meh, Frown, Zap, Coffee, CloudRain, CheckSquare, PenTool, Pin } from 'lucide-react';
+import { Plus, Search, FileText, Tag, X, Smile, Meh, Frown, Zap, Coffee, CloudRain, CheckSquare, PenTool, Pin } from 'lucide-react';
 import React from 'react';
 import DOMPurify from 'dompurify';
 import '../UI/UI.css';
@@ -28,7 +26,7 @@ const COLORS = {
   gray: 'rgba(150, 150, 150, 0.2)'
 };
 
-const NotesView = ({ tasks = [], notes = [], onSaveNote, onDeleteNote, onAddNote, onEditNote }) => {
+const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [showAddMenu, setShowAddMenu] = useState(false);

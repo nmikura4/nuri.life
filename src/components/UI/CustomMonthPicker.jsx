@@ -12,7 +12,7 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
 
   // value is YYYY-MM
   const initialYear = value ? parseInt(value.split('-')[0], 10) : new Date().getFullYear();
-  const [displayYear, setDisplayYear] = useState(initialYear);
+  const [displayYear] = useState(initialYear);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

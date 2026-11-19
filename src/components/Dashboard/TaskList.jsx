@@ -118,11 +118,6 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
 
               <div className="task-row-meta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flexShrink: 0, minWidth: '90px' }}>
                 {task.deadline && (() => {
-                    const [y, m, d] = task.deadline.split('-');
-                    const deadlineDate = new Date(y, m - 1, d);
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    const isOverdue = deadlineDate < today;
                     return (
                       <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--accent-coral)', lineHeight: '20px', whiteSpace: 'nowrap' }}>
                         {formatDisplayDate(task.deadline)}{task.deadlineTime ? ` ${task.deadlineTime}` : ''}

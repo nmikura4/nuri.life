@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
-import { ConfirmProvider } from './hooks/useConfirm.jsx'
-import { AlertProvider } from './hooks/useAlert.jsx'
+import { ConfirmProvider } from './hooks/ConfirmProvider.jsx'
+import { AlertProvider } from './hooks/AlertProvider.jsx'
 import ErrorBoundary from './components/UI/ErrorBoundary.jsx'
 
 createRoot(document.getElementById('root')).render(

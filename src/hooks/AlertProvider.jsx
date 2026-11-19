@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import GlassCard from '../components/UI/GlassCard';
 
-const AlertContext = createContext();
+import { AlertContext } from './useAlert';
 
 export const AlertProvider = ({ children }) => {
   const [alertState, setAlertState] = useState(null);
@@ -32,4 +32,3 @@ export const AlertProvider = ({ children }) => {
   );
 };
 
-export const useAlert = () => useContext(AlertContext);

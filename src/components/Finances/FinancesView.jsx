@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { collection, onSnapshot, doc, setDoc, deleteDoc } from 'firebase/firestore';
 import { ref, deleteObject } from 'firebase/storage';
 import { db, storage } from '../../firebase';
@@ -7,9 +7,7 @@ import TransactionsTable from './TransactionsTable';
 import TransactionModal from './TransactionModal';
 import { useConfirm } from '../../hooks/useConfirm';
 
-export const FinanceContext = createContext();
-
-export const useFinance = () => useContext(FinanceContext);
+import { FinanceContext } from './financeContext';
 
 const FinancesView = ({ user }) => {
   const confirm = useConfirm();
