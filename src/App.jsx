@@ -21,6 +21,7 @@ import CalendarView from './components/Dashboard/CalendarView';
 import SettingsView from './components/Settings/SettingsView';
 import KanbanView from './components/Kanban/KanbanView';
 import FinancesView from './components/Finances/FinancesView';
+import TasksBoardView from './components/Tasks/TasksBoardView';
 import NotesView from './components/Notes/NotesView';
 import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
@@ -202,10 +203,14 @@ function App() {
     if (!user) return;
     try {
       const id = taskData.id || crypto.randomUUID();
+      const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
+      const previous = tasks.find(t => t.id === taskData.id);
       const updatedTask = { 
         ...taskData, 
         id,
-        createdAt: taskData.createdAt || Date.now()
+        createdAt: taskData.createdAt || Date.now(),
+        // дата выполнения: сохраняем прежнюю, ставим при переходе в «готово», убираем при возврате
+        completedAt: taskData.status === doneStatus ? (taskData.completedAt || previous?.completedAt || Date.now()) : null
       };
       await setDoc(doc(db, "users", user.uid, "tasks", id.toString()), updatedTask);
 
@@ -300,7 +305,7 @@ function App() {
       return;
     }
 
-    await setDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { ...task, status: newStatus });
+    await setDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { ...task, status: newStatus, completedAt: isBecomingDone ? Date.now() : null });
 
     if (isBecomingDone && task.recurrence && task.recurrence !== 'none') {
       const nextDeadline = calculateNextDeadline(task.deadline, task.recurrence);
@@ -310,6 +315,7 @@ function App() {
           ...task,
           id: newId,
           status: statuses[0] || 'todo',
+          completedAt: null,
           deadline: nextDeadline,
           recurrence: task.recurrence,
           recurrenceEndDate: task.recurrenceEndDate || '',
@@ -496,7 +502,23 @@ function App() {
               </div>
             } />
 
+            {/* Новый вид задач. Чтобы вернуть прежний, поменяйте местами path="/tasks" и path="/tasks/classic". */}
             <Route path="/tasks" element={
+              <TasksBoardView
+                tasks={tasks}
+                statuses={statuses}
+                priorities={priorities}
+                projects={projects}
+                theme={theme}
+                onThemeChange={handleThemeChange}
+                onEditTask={(t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); }}
+                onToggleStatus={handleToggleTaskStatus}
+                onAddTask={handleOpenNewTask}
+              />
+            } />
+
+            {/* Прежняя страница задач — сохранена без изменений */}
+            <Route path="/tasks/classic" element={
               <div className="main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <WelcomeCard 
                   user={user}

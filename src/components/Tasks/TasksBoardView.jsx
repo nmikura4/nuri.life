@@ -1,0 +1,357 @@
+import { useMemo, useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Plus, Repeat, Pencil, RotateCcw, History, Sun, Moon } from 'lucide-react';
+import CustomSelect from '../UI/CustomSelect';
+import safeStorage from '../../utils/safeStorage';
+import { formatDisplayDate } from '../../utils/recurrence';
+import {
+  DEFAULT_BOARD_FILTERS, filterBoardTasks, sortBoardTasks, buildSections, boardStats, statusKind,
+  priorityTone, daysLeft, leftLabel, chartMonths, chartSeries, smoothPath, localDateStr,
+} from '../../utils/tasksBoard';
+import './TasksBoard.css';
+
+const FILTERS_KEY = 'tasks_board_filters';
+const MONTH_KEY = 'tasks_board_month';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const loadFilters = () => {
+  try {
+    const saved = JSON.parse(safeStorage.getItem(FILTERS_KEY, 'null'));
+    return saved && typeof saved === 'object' ? { ...DEFAULT_BOARD_FILTERS, ...saved } : DEFAULT_BOARD_FILTERS;
+  } catch {
+    return DEFAULT_BOARD_FILTERS;
+  }
+};
+
+const StatusIcon = ({ kind, size = 17 }) => {
+  if (kind === 'done') return <CircleCheck size={size} className="tb-ic tb-ic-done" />;
+  if (kind === 'progress') return <RefreshCw size={size} className="tb-ic tb-ic-progress" />;
+  return <CircleDashed size={size} className="tb-ic tb-ic-todo" />;
+};
+
+const Dot = ({ tone, title }) => <span className={`tb-dot tb-dot-${tone}`} title={title} aria-label={title} />;
+
+const capitalize = (s) => (s ? `${s.charAt(0).toUpperCase()}${s.slice(1)}` : '');
+
+/** Срок в формате таблицы задач: 21.11.26 */
+const shortDate = (iso) => {
+  const [y, m, d] = String(iso).split('-');
+  return y && m && d ? `${d}.${m}.${y.slice(2)}` : iso;
+};
+
+/** Постоянный цвет плашки проекта (один из трёх тонов) */
+const projectTone = (name) => `t${([...String(name)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 3) + 1}`;
+
+/** Обёртка CustomSelect: подсвечивается, когда фильтр отличается от значения по умолчанию */
+const FilterSelect = ({ label, isSet, minWidth, ...props }) => (
+  <label className="tb-label">{label}
+    <span className={`tb-sel${isSet ? ' is-set' : ''}`} style={{ minWidth }}><CustomSelect {...props} /></span>
+  </label>
+);
+
+/* ---------- График «Tasks by day» ---------- */
+const TasksChart = ({ tasks }) => {
+  const [now] = useState(() => Date.now()); // «сегодня» фиксируется при открытии страницы
+  const months = useMemo(() => chartMonths(tasks, now), [tasks, now]);
+  const current = localDateStr(now).slice(0, 7);
+  const [month, setMonth] = useState(() => {
+    const saved = safeStorage.getItem(MONTH_KEY, '');
+    return /^\d{4}-\d{2}$/.test(saved) ? saved : current;
+  });
+  const shownMonth = months.includes(month) ? month : current;
+  const plotRef = useRef(null);
+  const [width, setWidth] = useState(800);
+  const [hover, setHover] = useState(null);
+
+  useEffect(() => {
+    const el = plotRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(320, entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const list = useMemo(() => chartSeries(tasks, shownMonth, now), [tasks, shownMonth, now]);
+  const today = localDateStr(now);
+  const W = width, H = 230, L = 34, R = 10, T = 14, B = 24;
+  const n = list.length;
+  const maxV = Math.max(4, ...list.map(p => Math.max(p.planned, p.done || 0)));
+  const step = Math.max(1, Math.ceil(maxV / 4)), top = step * 4;
+  const x = d => L + (W - L - R) * (n === 1 ? 0.5 : (d - 1) / (n - 1));
+  const yv = v => T + (H - T - B) * (1 - v / top);
+  const plan = list.map(p => [x(p.day), yv(p.planned)]);
+  const done = list.filter(p => p.done !== null).map(p => [x(p.day), yv(p.done)]);
+  const todayPoint = list.find(p => p.key === today);
+  const monthIdx = Number(shownMonth.slice(5, 7)) - 1;
+
+  const onMove = (e) => {
+    const r = plotRef.current.getBoundingClientRect();
+    const px = (e.clientX - r.left) * (W / r.width);
+    setHover(list.reduce((a, b) => (Math.abs(x(b.day) - px) < Math.abs(x(a.day) - px) ? b : a), list[0]));
+  };
+
+  return (
+    <section className="tb-panel tb-chart" aria-label="Tasks by day">
+      <div className="tb-chart-head">
+        <h2>Tasks by day</h2>
+        <div className="tb-legend"><span className="tb-lg tb-lg-plan">Planned for the day</span><span className="tb-lg tb-lg-done">Done that day</span></div>
+        <FilterSelect
+          label="Month" minWidth={150}
+          value={shownMonth}
+          onChange={(v) => { setMonth(v); safeStorage.setItem(MONTH_KEY, v); }}
+          options={months.map(m => ({ value: m, label: `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}` }))}
+        />
+      </div>
+      <div className="tb-plot" ref={plotRef} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Planned and done tasks by day">
+          {[0, 1, 2, 3, 4].map(i => (
+            <g key={i}>
+              <line className="tb-grid" x1={L} x2={W - R} y1={yv(step * i)} y2={yv(step * i)} />
+              <text className="tb-ax" x={L - 6} y={yv(step * i) + 3} textAnchor="end">{step * i}</text>
+            </g>
+          ))}
+          {list.filter(p => n <= 20 || (p.day - 1) % 3 === 0).map(p => (
+            <text key={p.day} className="tb-ax" x={x(p.day)} y={H - 6} textAnchor="middle">{p.day}</text>
+          ))}
+          {todayPoint && (
+            <g>
+              <line x1={x(todayPoint.day)} x2={x(todayPoint.day)} y1={T} y2={H - B} className="tb-today-line" />
+              <text className="tb-ax" x={x(todayPoint.day)} y={T - 3} textAnchor="middle">today</text>
+            </g>
+          )}
+          <path d={smoothPath(plan)} className="tb-line tb-line-plan" />
+          <path d={smoothPath(done)} className="tb-line tb-line-done" />
+          {hover && <line x1={x(hover.day)} x2={x(hover.day)} y1={T} y2={H - B} className="tb-cursor" />}
+        </svg>
+        {hover && (
+          <div className="tb-tip" style={{ left: `${(x(hover.day) / W) * 100}%`, top: `${(yv(Math.max(hover.planned, hover.done || 0)) / H) * 100}%` }}>
+            <b>{hover.day} {MONTHS[monthIdx]}</b><br />Planned: {hover.planned}<br />Done: {hover.done ?? '—'}
+          </div>
+        )}
+      </div>
+      <p className="tb-note">“Planned” — tasks with a deadline on that day. “Done” — tasks completed that day; the completion date is recorded for tasks finished from now on.</p>
+    </section>
+  );
+};
+
+/* ---------- Строка задачи ---------- */
+const TaskRow = ({ task, statuses, expanded, onToggleExpand, onToggleStatus, onEditTask }) => {
+  const kind = statusKind(task.status, statuses);
+  const left = kind === 'done' ? null : daysLeft(task.deadline);
+  const leftCls = left === null ? '' : left < 0 ? 'late' : left === 0 ? 'today' : left <= 7 ? 'soon' : '';
+  const tone = priorityTone(task.priority);
+  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+  const tags = Array.isArray(task.tags) ? task.tags : (task.tags ? [task.tags] : []);
+  const details = [
+    task.desc && ['Description', <p className="tb-pre">{task.desc}</p>],
+    tags.length > 0 && ['Tags', <p>{tags.map(t => <span key={t} className="tb-tag">#{t}</span>)}</p>],
+    subtasks.length > 0 && ['Subtasks', (
+      <div>
+        <p className="tb-muted">{subtasks.filter(s => s.isCompleted).length} of {subtasks.length} done</p>
+        <ul className="tb-subtasks">{subtasks.map((s, i) => <li key={s.id || i} className={s.isCompleted ? 'is-done' : ''}>{s.title || s.text || 'Subtask'}</li>)}</ul>
+      </div>
+    )],
+    (task.startTime || task.deadlineTime) && ['Time', <p>{[task.startTime, task.deadlineTime].filter(Boolean).join(' – ')}</p>],
+    task.recurrence && task.recurrence !== 'none' && ['Repeats', <p>{capitalize(task.recurrence)}{task.recurrenceEndDate ? ` until ${formatDisplayDate(task.recurrenceEndDate)}` : ''}</p>],
+    task.createdAt && ['Created', <p>{formatDisplayDate(new Date(task.createdAt))}</p>],
+    task.completedAt && ['Completed', <p>{formatDisplayDate(new Date(task.completedAt))}</p>],
+  ].filter(Boolean);
+
+  const toggle = () => onToggleExpand(task.id);
+  return (
+    <>
+      <tr className={`tb-row${kind === 'done' ? ' is-done' : ''}`} tabIndex={0} aria-expanded={expanded}
+        onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>
+        <td className="tb-t">
+          <span className="tb-caret"><ChevronRight size={13} /></span>
+          {task.title || 'Untitled'}
+          {task.recurrence && task.recurrence !== 'none' && <Repeat size={12} className="tb-repeat" aria-label="Repeats" />}
+        </td>
+        <td className="tb-proj">{task.project ? <span className={`tb-badge ${projectTone(task.project)}`}>{task.project}</span> : <span className="tb-muted">—</span>}</td>
+        <td className="tb-st">
+          <button type="button" className="tb-status-btn"
+            title={`${capitalize(task.status)} — ${kind === 'done' ? 'click to reopen' : 'click to mark as done'}`}
+            aria-label={kind === 'done' ? 'Reopen' : 'Mark as done'}
+            onClick={(e) => { e.stopPropagation(); onToggleStatus(task.id, e); }}>
+            <StatusIcon kind={kind} />
+          </button>
+        </td>
+        <td className="tb-pr"><Dot tone={tone} title={capitalize(task.priority) || 'No priority'} /></td>
+        <td className="tb-due">{task.deadline ? shortDate(task.deadline) : <span className="tb-muted">—</span>}</td>
+        <td className="tb-left">{left !== null && <span className={`tb-pill ${leftCls}`}>{leftLabel(left)}</span>}</td>
+      </tr>
+      {expanded && (
+        <tr className="tb-detail">
+          <td colSpan={6}>
+            <div className="tb-box">
+              {details.length ? details.map(([label, node]) => (
+                <div key={label} className="tb-box-row"><b>{label}</b><div>{node}</div></div>
+              )) : <p className="tb-muted">No details yet.</p>}
+              <div className="tb-box-actions">
+                <button type="button" className="tb-btn" onClick={() => onEditTask(task)}><Pencil size={14} /> Edit</button>
+                <button type="button" className="tb-btn" onClick={(e) => onToggleStatus(task.id, e)}>
+                  {kind === 'done' ? <><RotateCcw size={14} /> Reopen</> : <><CircleCheck size={14} /> Mark as done</>}
+                </button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+};
+
+/* ---------- Страница ---------- */
+const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects = [], theme, onThemeChange, onEditTask, onToggleStatus, onAddTask }) => {
+  const [filters, setFiltersState] = useState(loadFilters);
+  const [expanded, setExpanded] = useState(() => new Set());
+  const sectionRefs = useRef({});
+  const rootRef = useRef(null);
+  const topRef = useRef(null);
+
+  // Палитра страницы задач действует, пока страница открыта (фон, сайдбар, модалки)
+  useEffect(() => {
+    document.body.classList.add('tb-body');
+    return () => document.body.classList.remove('tb-body');
+  }, []);
+
+  // Высота липкой шапки — чтобы панель фильтров прилипала сразу под ней
+  useEffect(() => {
+    const top = topRef.current, root = rootRef.current;
+    if (!top || !root || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => root.style.setProperty('--tb-top-h', `${top.offsetHeight}px`));
+    ro.observe(top);
+    return () => ro.disconnect();
+  }, []);
+
+  const setFilters = (patch) => {
+    setFiltersState(prev => {
+      const next = { ...prev, ...patch };
+      safeStorage.setItem(FILTERS_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const stats = useMemo(() => boardStats(tasks, statuses), [tasks, statuses]);
+  const allSections = useMemo(() => buildSections(tasks, { priorities, statuses }), [tasks, priorities, statuses]);
+  const visible = useMemo(
+    () => sortBoardTasks(filterBoardTasks(tasks, filters, statuses), filters.sort),
+    [tasks, filters, statuses]
+  );
+  const sections = useMemo(() => buildSections(visible, { priorities, statuses }), [visible, priorities, statuses]);
+
+  const isDefault = Object.keys(DEFAULT_BOARD_FILTERS).every(k => filters[k] === DEFAULT_BOARD_FILTERS[k]);
+  const allExpanded = visible.length > 0 && visible.every(t => expanded.has(t.id));
+
+  const toggleExpand = (id) => setExpanded(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+
+  const jumpTo = (key) => {
+    if (!sections.some(s => s.key === key)) setFilters({ ...DEFAULT_BOARD_FILTERS, status: '' });
+    requestAnimationFrame(() => sectionRefs.current[key]?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  const projectOptions = [{ value: '', label: 'All' }, ...[...new Set([...projects, ...tasks.map(t => t.project).filter(Boolean)])].map(p => ({ value: p, label: p })), { value: '__none__', label: 'No project' }];
+  const statusOptions = [{ value: 'open', label: 'Open' }, ...statuses.map(s => ({ value: s, label: capitalize(s) })), { value: '', label: 'All' }];
+  const priorityOptions = [{ value: '', label: 'All' }, ...[...priorities].reverse().map(p => ({ value: p, label: capitalize(p) }))];
+  const sortOptions = [{ value: '', label: 'Newest first' }, { value: 'asc', label: 'Deadline: soonest' }, { value: 'desc', label: 'Deadline: latest' }];
+
+  return (
+    <div className="main-content tb" ref={rootRef}>
+      <div className="tb-top" ref={topRef}>
+        <header className="tb-header">
+          <h1>Tasks</h1>
+          <details className="tb-info">
+            <summary title="Legend" aria-label="Legend">i</summary>
+            <ul>
+              <li><b>Status:</b> <StatusIcon kind="todo" size={14} /> not started · <StatusIcon kind="progress" size={14} /> in progress · <StatusIcon kind="done" size={14} /> done. Click the icon to mark a task done or reopen it.</li>
+              <li><b>Priority:</b> <Dot tone="high" title="High" /> high · <Dot tone="mid" title="Medium" /> medium · <Dot tone="low" title="Low" /> low.</li>
+              <li><b>Left:</b> days until the deadline; due within a week is highlighted, overdue is red.</li>
+              <li>Click a row to see description, subtasks and actions. Filters are remembered on this device.</li>
+            </ul>
+          </details>
+          <div className="tb-header-actions">
+            {onThemeChange && (
+              <div className="tb-theme" role="group" aria-label="Theme">
+                <button type="button" className={theme !== 'dark' ? 'on' : ''} title="Light" aria-label="Light theme" onClick={() => onThemeChange('light')}><Sun size={14} /></button>
+                <button type="button" className={theme === 'dark' ? 'on' : ''} title="Dark" aria-label="Dark theme" onClick={() => onThemeChange('dark')}><Moon size={14} /></button>
+              </div>
+            )}
+            <Link to="/tasks/classic" className="tb-btn" title="The previous task page"><History size={14} /> Classic view</Link>
+            <button type="button" className="tb-btn tb-btn-primary" onClick={onAddTask}><Plus size={15} /> New task</button>
+          </div>
+        </header>
+        <div className="tb-stats">
+          <div className="tb-card tb-card-accent"><b>{stats.open}</b><small>open tasks</small></div>
+          <div className="tb-card"><b>{stats.high}</b><small><Dot tone="high" title="High" /> high priority</small></div>
+          <div className="tb-card"><b>{stats.progress}</b><small><StatusIcon kind="progress" size={13} /> in progress</small></div>
+          <div className="tb-card tb-card-split">
+            <div><b className={stats.overdue ? 'is-late' : ''}>{stats.overdue}</b><small>overdue</small></div>
+            <div><b>{stats.today}</b><small>today</small></div>
+            <div><b>{stats.week}</b><small>this week</small></div>
+          </div>
+          <div className="tb-card"><b>{stats.done}</b><small><StatusIcon kind="done" size={13} /> done</small></div>
+        </div>
+      </div>
+
+      <TasksChart tasks={tasks} />
+
+      <nav className="tb-toc" aria-label="Sections">
+        {allSections.map(s => (
+          <button type="button" key={s.key} onClick={() => jumpTo(s.key)}>
+            {s.tone === 'done' ? <StatusIcon kind="done" size={13} /> : <Dot tone={s.tone} title={s.title} />}
+            {s.title} <span>{s.tasks.length}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="tb-bar">
+        <input className="tb-search" type="search" placeholder="Search…" aria-label="Search"
+          value={filters.query} onChange={(e) => setFilters({ query: e.target.value })} />
+        <FilterSelect label="Project" minWidth={110} isSet={filters.project !== DEFAULT_BOARD_FILTERS.project}
+          value={filters.project} onChange={(v) => setFilters({ project: v })} options={projectOptions} searchable={projectOptions.length > 8} />
+        <FilterSelect label="Status" minWidth={110} isSet={filters.status !== DEFAULT_BOARD_FILTERS.status}
+          value={filters.status} onChange={(v) => setFilters({ status: v })} options={statusOptions} />
+        <FilterSelect label="Priority" minWidth={100} isSet={filters.priority !== DEFAULT_BOARD_FILTERS.priority}
+          value={filters.priority} onChange={(v) => setFilters({ priority: v })} options={priorityOptions} />
+        <FilterSelect label="Sort" minWidth={150} isSet={filters.sort !== DEFAULT_BOARD_FILTERS.sort}
+          value={filters.sort} onChange={(v) => setFilters({ sort: v })} options={sortOptions} />
+        {!isDefault && <button type="button" className="tb-btn tb-btn-primary" onClick={() => setFilters(DEFAULT_BOARD_FILTERS)}>✕ Reset</button>}
+        <button type="button" className="tb-btn" onClick={() => setExpanded(allExpanded ? new Set() : new Set(visible.map(t => t.id)))}>
+          {allExpanded ? 'Collapse all' : 'Expand all'}
+        </button>
+      </div>
+
+      {sections.length === 0 && (
+        <p className="tb-empty">{tasks.length === 0 ? 'No tasks yet — create the first one.' : 'Nothing found — press “Reset”.'}</p>
+      )}
+
+      {sections.map(sec => (
+        <section key={sec.key} className={`tb-sec${sec.key === 'done' ? ' is-done' : ''}`} ref={el => { sectionRefs.current[sec.key] = el; }}>
+          <h2>
+            {sec.tone === 'done' ? <StatusIcon kind="done" size={16} /> : <Dot tone={sec.tone} title={sec.title} />}
+            {sec.title} <span className="tb-cnt">{sec.tasks.length}</span>
+          </h2>
+          <div className="tb-panel tb-wrap">
+            <table>
+              <thead>
+                <tr><th>Task</th><th>Project</th><th>Status</th><th>Priority</th><th>Deadline</th><th>Left</th></tr>
+              </thead>
+              <tbody>
+                {sec.tasks.map(t => (
+                  <TaskRow key={t.id} task={t} statuses={statuses} expanded={expanded.has(t.id)}
+                    onToggleExpand={toggleExpand} onToggleStatus={onToggleStatus} onEditTask={onEditTask} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+};
+
+export default TasksBoardView;
