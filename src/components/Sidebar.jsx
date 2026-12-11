@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import GlassCard from './UI/GlassCard';
 import NeumorphicButton from './UI/NeumorphicButton';
-import { Home, CheckSquare, Settings, Wallet, StickyNote, Activity, LogOut, Brain, Menu, Calendar, ListChecks } from 'lucide-react';
+import { Home, CheckSquare, Settings, Wallet, StickyNote, Activity, LogOut, Brain, Menu, Calendar } from 'lucide-react';
 
 const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
   const content = (
@@ -113,7 +113,6 @@ const Sidebar = ({ avatarUrl, onLogout, onMenuToggle }) => {
               zIndex: 101,
               animation: 'slideUp 0.2s ease'
             }}>
-              <TooltipButton label="All tasks" icon={ListChecks} to="/all-tasks" onClick={() => setIsMoreMenuOpen(false)} />
               <TooltipButton label="Habits" icon={Activity} to="/habits" onClick={() => setIsMoreMenuOpen(false)} />
               <TooltipButton label="AI Coach" icon={Brain} to="/ai" onClick={() => setIsMoreMenuOpen(false)} />
               <TooltipButton label="Settings" icon={Settings} to="/settings" onClick={() => setIsMoreMenuOpen(false)} />
@@ -168,7 +167,6 @@ const Sidebar = ({ avatarUrl, onLogout, onMenuToggle }) => {
         <TooltipButton label="Calendar" icon={Calendar} to="/calendar" />
         <TooltipButton label="Finances" icon={Wallet} to="/finances" />
         <TooltipButton label="Notes" icon={StickyNote} to="/notes" />
-        <TooltipButton label="All tasks" icon={ListChecks} to="/all-tasks" />
         <TooltipButton label="Habits" icon={Activity} to="/habits" />
         <TooltipButton label="AI Coach" icon={Brain} to="/ai" />
       </div>

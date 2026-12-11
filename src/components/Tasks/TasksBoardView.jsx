@@ -288,7 +288,7 @@ const TaskRow = ({ task, statuses, expanded, onToggleExpand, onToggleStatus, onE
 };
 
 /* ---------- Страница ---------- */
-const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects = [], theme, onThemeChange, onEditTask, onToggleStatus, onAddTask }) => {
+const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects = [], theme, onThemeChange, onEditTask, onToggleStatus, onAddTask, viewSwitch = null }) => {
   const [filters, setFiltersState] = useState(loadFilters);
   const [expanded, setExpanded] = useState(() => new Set());
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -368,6 +368,7 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
       <div className="tb-top" ref={topRef}>
         <header className="tb-header">
           <h1>Tasks</h1>
+          {viewSwitch}
           <details className="tb-info">
             <summary title="Legend" aria-label="Legend">i</summary>
             <ul>

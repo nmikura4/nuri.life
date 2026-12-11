@@ -8,7 +8,7 @@ import AllTasksBoard from './AllTasksBoard';
  * Данные для «All tasks»: снимок задач (users/{uid}/taskBoard, пишет служба на компьютере шефа)
  * и последние просьбы об изменении (users/{uid}/taskActions, пишет сайт, статус ставит служба).
  */
-const AllTasksView = ({ user }) => {
+const AllTasksView = ({ user, viewSwitch = null }) => {
   const uid = user?.uid;
   const [docs, setDocs] = useState({});
   const [loading, setLoading] = useState(true);
@@ -45,7 +45,7 @@ const AllTasksView = ({ user }) => {
 
   return (
     <AllTasksBoard tasks={board.tasks} threads={board.threads} meta={board.meta} missing={board.missing}
-      actions={actions} loading={loading} loadError={loadError} onSend={onSend} />
+      actions={actions} loading={loading} loadError={loadError} onSend={onSend} viewSwitch={viewSwitch} />
   );
 };
 

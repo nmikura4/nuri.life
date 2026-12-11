@@ -16,8 +16,7 @@ import TaskModal from './components/Dashboard/TaskModal';
 import CalendarView from './components/Dashboard/CalendarView';
 import SettingsView from './components/Settings/SettingsView';
 import FinancesView from './components/Finances/FinancesView';
-import TasksBoardView from './components/Tasks/TasksBoardView';
-import AllTasksView from './components/AllTasks/AllTasksView';
+import TasksHub from './components/Tasks/TasksHub';
 import NotesView from './components/Notes/NotesView';
 import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
@@ -164,7 +163,8 @@ function App() {
 
             {/* Новый вид задач. Чтобы вернуть прежний, поменяйте местами path="/tasks" и path="/tasks/classic". */}
             <Route path="/tasks" element={
-              <TasksBoardView
+              <TasksHub
+                user={user}
                 tasks={tasks}
                 statuses={statuses}
                 priorities={priorities}
@@ -209,7 +209,7 @@ function App() {
             <Route path="/notes" element={<NotesView user={user} notes={notes} onOpenTask={handleOpenNewTask} tasks={tasks} onSaveNote={actions.handleSaveNote} onDeleteNote={actions.handleDeleteNote} onAddNote={(type = 'text') => openNoteForEdit({ type })} onEditNote={openNoteForEdit} />} />
             <Route path="/habits" element={<HabitsView />} />
             <Route path="/ai" element={<AICoachView />} />
-            <Route path="/all-tasks" element={<AllTasksView user={user} />} />
+            <Route path="/all-tasks" element={<Navigate to="/tasks?view=projects" replace />} />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -204,7 +204,7 @@ const AddForm = ({ onSend, onDone }) => {
   );
 };
 
-const AllTasksBoard = ({ tasks = [], threads = {}, meta = null, missing = [], actions = [], loading = false, loadError = '', onSend }) => {
+const AllTasksBoard = ({ tasks = [], threads = {}, meta = null, missing = [], actions = [], loading = false, loadError = '', onSend, viewSwitch = null }) => {
   const [project, setProject] = useState('');
   const [show, setShow] = useState('open');
   const [query, setQuery] = useState('');
@@ -232,7 +232,8 @@ const AllTasksBoard = ({ tasks = [], threads = {}, meta = null, missing = [], ac
     <div className="main-content tb at">
       <div className="tb-top">
         <header className="tb-header">
-          <h1>All tasks</h1>
+          <h1>{viewSwitch ? 'Tasks' : 'All tasks'}</h1>
+          {viewSwitch}
           <div className="tb-header-actions">
             {synced && <span className="tb-muted at-synced" title="When the computer last sent the task list">Updated {synced}</span>}
             <button type="button" className="tb-btn tb-btn-primary" onClick={() => setAdding(a => !a)}>
