@@ -7,6 +7,8 @@ import {
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
 import ProjectCharts from './ProjectCharts';
+import { IconText, SectionTitle, WhoCell } from './taskIcons';
+import { splitEmoji } from '../../utils/taskEmoji';
 
 const PAGE = 150; // строк на раздел до «Show more»: в файле Veyvo сотни закрытых задач
 
@@ -65,7 +67,7 @@ const EditForm = ({ task, onSend, onDone }) => {
         <label className="at-field">
           <span>Priority section</span>
           <select value={move} onChange={(e) => setMove(e.target.value)}>
-            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
           </select>
         </label>
       )}
@@ -138,11 +140,11 @@ const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
         <td className="at-code">{task.code}-{task.num.replace(/^[NЛ]/, '')}</td>
         <td className="tb-t">
           <span className="tb-caret"><ChevronRight size={13} /></span>
-          {task.title || 'Untitled'}
+          {task.title ? <IconText value={task.title} /> : 'Untitled'}
           {openThread && <MessageCircle size={13} className="at-q" aria-label="Open question" />}
         </td>
         <td className="tb-st"><StatusIcon kind={task.status} /></td>
-        <td className="at-who">{WHO_LABELS[task.who] || <span className="tb-muted">—</span>}</td>
+        <td className="at-who">{WHO_LABELS[task.who] ? <WhoCell who={task.who} label={WHO_LABELS[task.who]} /> : <span className="tb-muted">—</span>}</td>
         <td className="tb-due">{task.due && task.due !== '-' && task.due !== '—' ? task.due : <span className="tb-muted">—</span>}</td>
       </tr>
       {expanded && (
@@ -186,7 +188,7 @@ const AddForm = ({ onSend, onDone }) => {
           <select value={form.project} onChange={set('project')}>{ADD_PROJECTS.map(p => <option key={p}>{p}</option>)}</select></label>
         <label className="at-field"><span>Priority</span>
           <select value={form.section} onChange={set('section')}>
-            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
           </select></label>
         {form.project !== 'Yuvam' && (
           <label className="at-field"><span>Who</span>
@@ -292,7 +294,7 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
         const limit = limits[sec.key] || PAGE;
         return (
           <section key={sec.key} className={`tb-sec${sec.title.startsWith('✅') ? ' is-done' : ''}`}>
-            <h2>{sec.project} · {sec.title} <span className="tb-cnt">{sec.tasks.length}</span></h2>
+            <h2>{sec.project} · <SectionTitle title={sec.title} /> <span className="tb-cnt">{sec.tasks.length}</span></h2>
             <div className="tb-panel tb-wrap">
               <table>
                 <thead><tr><th>№</th><th>Task</th><th>Status</th><th>Who</th><th>Due</th></tr></thead>
