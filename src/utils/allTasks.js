@@ -14,20 +14,22 @@ export const PRIORITY_SECTIONS = {
 };
 export const LIMITS = { text: 20000, title: 200, description: 2000, answer: 4000, result: 2000 };
 
-/** Документы taskBoard → { tasks, threads, meta }. Документы, которых нет в meta.chunks, — устаревшие, их не берём. */
+/** Документы taskBoard → { tasks, threads, charts, meta }. Документы, которых нет в meta.chunks, — устаревшие, их не берём. */
 export function readBoard(docs) {
   const meta = docs.meta || null;
   const chunks = meta && Array.isArray(meta.chunks) ? meta.chunks : Object.keys(docs).filter(k => k !== 'meta');
   const tasks = [];
   let threads = {};
+  let charts = null;
   for (const id of chunks) {
     const doc = docs[id];
     if (!doc) continue;
     if (doc.part === 'threads') threads = doc.threads || {};
+    else if (doc.part === 'charts') charts = doc;
     else if (Array.isArray(doc.tasks)) tasks.push(...doc.tasks);
   }
   const missing = chunks.filter(id => !docs[id]);
-  return { tasks, threads, meta, missing };
+  return { tasks, threads, charts, meta, missing };
 }
 
 /** Значение столбца по его названию */

@@ -44,7 +44,7 @@ const AllTasksView = ({ user, viewSwitch = null }) => {
   }, [uid]);
 
   return (
-    <AllTasksBoard tasks={board.tasks} threads={board.threads} meta={board.meta} missing={board.missing}
+    <AllTasksBoard tasks={board.tasks} threads={board.threads} charts={board.charts} meta={board.meta} missing={board.missing}
       actions={actions} loading={loading} loadError={loadError} onSend={onSend} viewSwitch={viewSwitch} />
   );
 };

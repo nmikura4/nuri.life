@@ -6,6 +6,7 @@ import {
 } from '../../utils/allTasks';
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
+import ProjectCharts from './ProjectCharts';
 
 const PAGE = 150; // строк на раздел до «Show more»: в файле Veyvo сотни закрытых задач
 
@@ -204,7 +205,7 @@ const AddForm = ({ onSend, onDone }) => {
   );
 };
 
-const AllTasksBoard = ({ tasks = [], threads = {}, meta = null, missing = [], actions = [], loading = false, loadError = '', onSend, viewSwitch = null }) => {
+const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, missing = [], actions = [], loading = false, loadError = '', onSend, viewSwitch = null }) => {
   const [project, setProject] = useState('');
   const [show, setShow] = useState('open');
   const [query, setQuery] = useState('');
@@ -257,6 +258,8 @@ const AllTasksBoard = ({ tasks = [], threads = {}, meta = null, missing = [], ac
       {loadError && <p className="at-error" role="alert">{loadError}</p>}
       {meta?.problems?.length > 0 && <p className="at-error">Computer reports: {meta.problems.join('; ')}</p>}
       {missing.length > 0 && <p className="tb-note">Still loading: {missing.join(', ')}</p>}
+
+      <ProjectCharts charts={charts} />
 
       <nav className="tb-toc" aria-label="Projects">
         <button type="button" className={project === '' ? 'on' : ''} aria-pressed={project === ''} onClick={() => setProject('')}>
