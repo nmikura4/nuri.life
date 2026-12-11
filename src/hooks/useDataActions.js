@@ -1,0 +1,216 @@
+import { doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { ref, deleteObject } from 'firebase/storage';
+import { db, storage } from '../firebase';
+import { useAlert } from './useAlert';
+import { calculateNextDeadline } from '../utils/recurrence';
+import { statusKind } from '../utils/tasksBoard';
+
+/**
+ * Запись задач, заметок и списков настроек (проекты, приоритеты, статусы) в Firestore.
+ * Принимает данные из useUserData; ничего не хранит сам.
+ */
+export function useDataActions({ user, tasks, notes, projects, priorities, statuses, syncSettings }) {
+  const showAlert = useAlert();
+
+  const handleSaveTask = async (taskData) => {
+    if (!user) return;
+    try {
+      const id = taskData.id || crypto.randomUUID();
+      const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
+      const previous = tasks.find(t => t.id === taskData.id);
+      const updatedTask = {
+        ...taskData,
+        id,
+        createdAt: taskData.createdAt || Date.now(),
+        // дата выполнения: сохраняем прежнюю, ставим при переходе в «готово», убираем при возврате
+        completedAt: taskData.status === doneStatus ? (taskData.completedAt || previous?.completedAt || Date.now()) : null
+      };
+      await setDoc(doc(db, "users", user.uid, "tasks", id.toString()), updatedTask);
+
+      // Bidirectional sync for linkedNotes
+      if (updatedTask.linkedNotes && Array.isArray(updatedTask.linkedNotes)) {
+        updatedTask.linkedNotes.forEach(noteId => {
+          const note = notes.find(n => n.id === noteId);
+          if (note) {
+            const currentLinkedTasks = Array.isArray(note.linkedTasks) ? note.linkedTasks : [];
+            if (!currentLinkedTasks.includes(id)) {
+              setDoc(doc(db, "users", user.uid, "notes", noteId.toString()), {
+                ...note,
+                linkedTasks: [...currentLinkedTasks, id]
+              });
+            }
+          }
+        });
+      }
+    } catch (e) {
+      alert("Error saving task: " + e.message);
+      console.error(e);
+    }
+  };
+
+  const handleDeleteTask = async (id) => {
+    const taskToDelete = tasks.find(t => t.id === id);
+    if (taskToDelete?.file?.path) {
+      try {
+        const fileRef = ref(storage, taskToDelete.file.path);
+        await deleteObject(fileRef);
+      } catch (err) {
+        console.error("Failed to delete attached file: ", err);
+      }
+    }
+    await deleteDoc(doc(db, "users", user?.uid, "tasks", id.toString()));
+  };
+
+  const handleReorderTasks = async (reorderedTasks) => {
+    if (!user) return;
+    try {
+      const batch = writeBatch(db);
+      reorderedTasks.forEach(t => {
+        batch.set(doc(db, "users", user.uid, "tasks", t.id.toString()), { ...t }, { merge: true });
+      });
+      await batch.commit();
+    } catch (e) {
+      console.error("Error saving task order:", e);
+      alert("Error saving task order.");
+    }
+  };
+
+  const handleSaveNote = async (noteData) => {
+    if (!user) return;
+    try {
+      const id = noteData.id || crypto.randomUUID();
+      const updatedNote = { ...noteData, id };
+      await setDoc(doc(db, "users", user.uid, "notes", id.toString()), updatedNote);
+
+      // Bidirectional sync for linkedTasks
+      if (updatedNote.linkedTasks && Array.isArray(updatedNote.linkedTasks)) {
+        updatedNote.linkedTasks.forEach(taskId => {
+          const task = tasks.find(t => t.id === taskId);
+          if (task) {
+            const currentLinkedNotes = Array.isArray(task.linkedNotes) ? task.linkedNotes : [];
+            if (!currentLinkedNotes.includes(id)) {
+              setDoc(doc(db, "users", user.uid, "tasks", taskId.toString()), {
+                ...task,
+                linkedNotes: [...currentLinkedNotes, id]
+              });
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.error("Error saving note: ", e);
+    }
+  };
+
+  const handleDeleteNote = async (id) => {
+    if (!user) return;
+    try {
+      const noteToDelete = notes.find(n => n.id === id);
+      if (noteToDelete?.file?.path) {
+        try {
+          const fileRef = ref(storage, noteToDelete.file.path);
+          await deleteObject(fileRef);
+        } catch (err) {
+          console.error("Failed to delete attached file: ", err);
+        }
+      }
+      await deleteDoc(doc(db, "users", user.uid, "notes", id.toString()));
+    } catch (e) {
+      console.error("Error deleting note: ", e);
+    }
+  };
+
+  const updateTaskStatus = async (id, newStatus) => {
+    const task = tasks.find(t => t.id === id || t.id.toString() === id.toString());
+    if (!task || task.status === newStatus) return;
+
+    const isBecomingDone = newStatus === (statuses.length > 0 ? statuses[statuses.length - 1] : 'done');
+
+    if (isBecomingDone && task.subtasks && task.subtasks.some(s => !s.isCompleted)) {
+      showAlert('There is an unfinished subtask!');
+      return;
+    }
+
+    await setDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { ...task, status: newStatus, completedAt: isBecomingDone ? Date.now() : null });
+
+    if (isBecomingDone && task.recurrence && task.recurrence !== 'none') {
+      const nextDeadline = calculateNextDeadline(task.deadline, task.recurrence);
+      if (nextDeadline && (!task.recurrenceEndDate || nextDeadline <= task.recurrenceEndDate)) {
+        const newId = crypto.randomUUID();
+        await setDoc(doc(db, "users", user?.uid, "tasks", newId.toString()), {
+          ...task,
+          id: newId,
+          status: statuses[0] || 'todo',
+          completedAt: null,
+          deadline: nextDeadline,
+          recurrence: task.recurrence,
+          recurrenceEndDate: task.recurrenceEndDate || '',
+          subtasks: task.subtasks ? task.subtasks.map(s => ({ ...s, isCompleted: false })) : []
+        });
+      }
+    }
+  };
+
+  const handleToggleTaskStatus = (id, e) => {
+    if (e) e.stopPropagation();
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    const isCurrentlyDone = statusKind(task.status, statuses) === 'done'; // учитывает старые 'Done', 'completed'
+    const newStatus = isCurrentlyDone ? (statuses[0] || 'todo') : (statuses[statuses.length - 1] || 'done');
+    updateTaskStatus(id, newStatus);
+  };
+
+  // Списки настроек: переименование меняет поле у задач, удаление ставит запасное значение
+  const saveTaskField = (t, field, value) =>
+    setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, [field]: value });
+
+  const handleRenameProject = (oldName, newName) => {
+    if (projects.includes(newName)) return;
+    const updated = projects.map(p => p === oldName ? newName : p);
+    syncSettings({ projects: updated });
+    tasks.filter(t => t.project === oldName).forEach(t => saveTaskField(t, 'project', newName));
+  };
+
+  const handleDeleteProject = (proj) => {
+    const updated = projects.filter(p => p !== proj);
+    syncSettings({ projects: updated });
+    tasks.filter(t => t.project === proj).forEach(t => saveTaskField(t, 'project', ''));
+  };
+
+  const handleRenamePriority = (oldName, newName) => {
+    if (priorities.includes(newName)) return;
+    const updated = priorities.map(p => p === oldName ? newName : p);
+    syncSettings({ priorities: updated });
+    tasks.filter(t => t.priority === oldName).forEach(t => saveTaskField(t, 'priority', newName));
+  };
+
+  const handleDeletePriority = (pri) => {
+    const updated = priorities.filter(p => p !== pri);
+    const fallback = updated[0] || 'low';
+    syncSettings({ priorities: updated });
+    tasks.filter(t => t.priority === pri).forEach(t => saveTaskField(t, 'priority', fallback));
+  };
+
+  const handleRenameStatus = (oldName, newName) => {
+    if (statuses.includes(newName)) return;
+    const updated = statuses.map(s => s === oldName ? newName : s);
+    syncSettings({ statuses: updated });
+    tasks.filter(t => t.status === oldName).forEach(t => saveTaskField(t, 'status', newName));
+  };
+
+  const handleDeleteStatus = (stat) => {
+    const updated = statuses.filter(s => s !== stat);
+    const fallback = updated[0] || 'todo';
+    syncSettings({ statuses: updated });
+    tasks.filter(t => t.status === stat).forEach(t => saveTaskField(t, 'status', fallback));
+  };
+
+  return {
+    handleSaveTask, handleDeleteTask, handleReorderTasks,
+    handleSaveNote, handleDeleteNote,
+    updateTaskStatus, handleToggleTaskStatus,
+    handleRenameProject, handleDeleteProject,
+    handleRenamePriority, handleDeletePriority,
+    handleRenameStatus, handleDeleteStatus,
+  };
+}

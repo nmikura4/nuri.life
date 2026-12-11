@@ -1,52 +1,39 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
-import { useChangedDuringRender } from './hooks/useChangedDuringRender';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { filterAndSortTasks } from './utils/taskFilters';
-import { collection, doc, setDoc, onSnapshot, deleteDoc, writeBatch } from 'firebase/firestore';
-import { db, auth, storage } from './firebase';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { ref, deleteObject } from 'firebase/storage';
+import { auth } from './firebase';
+import { signOut } from 'firebase/auth';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useAlert } from './hooks/useAlert';
 import safeStorage from './utils/safeStorage';
-import { calculateNextDeadline } from './utils/recurrence';
+import { useUserData } from './hooks/useUserData';
+import { useDataActions } from './hooks/useDataActions';
 
 import AuthView from './components/Auth/AuthView';
-
+import BackgroundBlobs from './components/Layout/BackgroundBlobs';
 import Sidebar from './components/Sidebar';
-import WelcomeCard from './components/Dashboard/WelcomeCard';
-import TaskList from './components/Dashboard/TaskList';
-import { ProgressWidget, MiniCalendarWidget, WeeklyCalendarWidget, PomodoroWidget } from './components/Dashboard/Widgets';
+import DashboardPage from './components/Dashboard/DashboardPage';
+import ClassicTasksPage from './components/Dashboard/ClassicTasksPage';
 import TaskModal from './components/Dashboard/TaskModal';
 import CalendarView from './components/Dashboard/CalendarView';
 import SettingsView from './components/Settings/SettingsView';
-import KanbanView from './components/Kanban/KanbanView';
 import FinancesView from './components/Finances/FinancesView';
 import TasksBoardView from './components/Tasks/TasksBoardView';
-import { statusKind } from './utils/tasksBoard';
 import NotesView from './components/Notes/NotesView';
 import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
 import AICoachView from './components/AI/AICoachView';
-import ChatInterface from './components/AI/ChatInterface';
-import { Brain, X } from 'lucide-react';
+import AIChatPopupButton from './components/AI/AIChatPopupButton';
 
 const NoteModal = lazy(() => import('./components/Notes/NoteModal'));
 
 function App() {
-  const showAlert = useAlert();
-  const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [tasks, setTasks] = useState([]);
-  const [notes, setNotes] = useState([]);
-  const [projects, setProjects] = useState(['Work', 'Personal', 'Shopping']);
-  const [priorities, setPriorities] = useState(['low', 'medium', 'high']);
-  const [statuses, setStatuses] = useState(['todo', 'progress', 'done']);
-  const [theme, setTheme] = useState(() => safeStorage.getItem('nuri_theme', 'light'));
-  const [avatarUrl, setAvatarUrl] = useState(() => safeStorage.getItem('nuri_avatar', null));
-  const [geminiApiKey, setGeminiApiKey] = useState('');
-  const [calendarStartHour, setCalendarStartHour] = useState(() => Number(safeStorage.getItem('nuri_cal_start_hour', 0)));
-  const [calendarEndHour, setCalendarEndHour] = useState(() => Number(safeStorage.getItem('nuri_cal_end_hour', 23)));
-  
+  const data = useUserData();
+  const {
+    user, authLoading, tasks, setTasks, notes, projects, priorities, statuses, theme, avatarUrl,
+    geminiApiKey, setGeminiApiKey, calendarStartHour, setCalendarStartHour, calendarEndHour, setCalendarEndHour,
+    syncSettings,
+  } = data;
+  const actions = useDataActions(data);
+
   // UI State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [initialTaskStatus, setInitialTaskStatus] = useState('');
@@ -69,329 +56,27 @@ function App() {
 
   const location = useLocation();
 
-  // Класс dark-theme на body ставит эффект ниже (classList): className здесь не перезаписывать —
-  // иначе стираются классы страниц, например tb-body с палитрой доски задач
-  useEffect(() => {
-    safeStorage.setItem('nuri_theme', theme);
-  }, [theme]);
-
-  // Auth & DB Initialization
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  // Load data from Firebase
-  // При выходе из аккаунта очищаем задачи сразу во время рендера
-  const userChanged = useChangedDuringRender([user]);
-  if (userChanged && !user && tasks.length > 0) setTasks([]);
-
-  useEffect(() => {
-    if (!user) return;
-
-    const unsubSettings = onSnapshot(doc(db, "users", user.uid, "settings", "global"), (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        if (data.projects) setProjects(data.projects);
-        if (data.priorities) setPriorities(data.priorities);
-        if (data.statuses) setStatuses(data.statuses);
-        if (data.theme) {
-          setTheme(data.theme);
-          safeStorage.setItem('nuri_theme', data.theme);
-        }
-        if (data.avatarUrl !== undefined) {
-          setAvatarUrl(data.avatarUrl);
-          if (data.avatarUrl) safeStorage.setItem('nuri_avatar', data.avatarUrl);
-          else safeStorage.removeItem('nuri_avatar');
-        }
-        if (data.geminiApiKey !== undefined) setGeminiApiKey(data.geminiApiKey);
-        if (data.calendarStartHour !== undefined) {
-          const sh = Number(data.calendarStartHour);
-          setCalendarStartHour(sh);
-          safeStorage.setItem('nuri_cal_start_hour', sh);
-        }
-        if (data.calendarEndHour !== undefined) {
-          const eh = Number(data.calendarEndHour);
-          setCalendarEndHour(eh);
-          safeStorage.setItem('nuri_cal_end_hour', eh);
-        }
-      } else {
-        setDoc(doc(db, "users", user.uid, "settings", "global"), {
-          projects: ['Work', 'Personal', 'Shopping'],
-          priorities: ['low', 'medium', 'high'],
-          statuses: ['todo', 'progress', 'done'],
-          theme: 'light',
-          avatarUrl: null,
-          geminiApiKey: '',
-          calendarStartHour: 0,
-          calendarEndHour: 23
-        });
-      }
-    });
-
-    const unsubTasks = onSnapshot(collection(db, "users", user.uid, "tasks"), (snapshot) => {
-      const loadedTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      setTasks(loadedTasks);
-    }, (error) => {
-      alert("Error loading tasks: " + error.message);
-      console.error(error);
-    });
-
-    const unsubNotes = onSnapshot(collection(db, "users", user.uid, "notes"), (snapshot) => {
-      const loadedNotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      loadedNotes.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-      setNotes(loadedNotes);
-    }, (error) => {
-      console.error("Error loading notes:", error);
-    });
-
-    return () => {
-      unsubSettings();
-      unsubTasks();
-      unsubNotes();
-    };
-  }, [user]);
-
-  const syncSettings = (updates) => {
-    if (!user) return;
-    setDoc(doc(db, "users", user.uid, "settings", "global"), updates, { merge: true }).catch(console.error);
-  };
-
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.body.classList.add('dark-theme');
-    } else {
-      document.body.classList.remove('dark-theme');
-    }
-  }, [theme]);
-
   const handleThemeChange = (newTheme) => {
     syncSettings({ theme: newTheme });
   };
-  const handleOpenNewTask = () => {
-    setEditingTask(null);
-    setInitialTaskStatus('');
-    setInitialTaskDeadline('');
-    setInitialTaskStartTime('');
-    setInitialTaskDeadlineTime('');
-    setIsModalOpen(true);
-    setTopModal('task');
-  };
 
-  const handleOpenNewTaskWithStatus = (status) => {
+  // Новая задача: пустая или с заранее заданным статусом / сроком (из Kanban и календаря)
+  const openNewTask = ({ status = '', deadline = '', startTime = '', deadlineTime = '' } = {}) => {
     setEditingTask(null);
     setInitialTaskStatus(status);
-    setInitialTaskDeadline('');
-    setInitialTaskStartTime('');
-    setInitialTaskDeadlineTime('');
-    setIsModalOpen(true);
-    setTopModal('task');
-  };
-
-  const handleOpenNewTaskWithDeadline = (dateStr, startTime = '', deadlineTime = '') => {
-    setEditingTask(null);
-    setInitialTaskStatus('');
-    setInitialTaskDeadline(dateStr);
+    setInitialTaskDeadline(deadline);
     setInitialTaskStartTime(startTime);
     setInitialTaskDeadlineTime(deadlineTime);
     setIsModalOpen(true);
     setTopModal('task');
   };
+  const handleOpenNewTask = () => openNewTask();
+  const handleOpenNewTaskWithStatus = (status) => openNewTask({ status });
+  const handleOpenNewTaskWithDeadline = (dateStr, startTime = '', deadlineTime = '') =>
+    openNewTask({ deadline: dateStr, startTime, deadlineTime });
 
-  const handleSaveTask = async (taskData) => {
-    if (!user) return;
-    try {
-      const id = taskData.id || crypto.randomUUID();
-      const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
-      const previous = tasks.find(t => t.id === taskData.id);
-      const updatedTask = { 
-        ...taskData, 
-        id,
-        createdAt: taskData.createdAt || Date.now(),
-        // дата выполнения: сохраняем прежнюю, ставим при переходе в «готово», убираем при возврате
-        completedAt: taskData.status === doneStatus ? (taskData.completedAt || previous?.completedAt || Date.now()) : null
-      };
-      await setDoc(doc(db, "users", user.uid, "tasks", id.toString()), updatedTask);
-
-      // Bidirectional sync for linkedNotes
-      if (updatedTask.linkedNotes && Array.isArray(updatedTask.linkedNotes)) {
-        updatedTask.linkedNotes.forEach(noteId => {
-          const note = notes.find(n => n.id === noteId);
-          if (note) {
-            const currentLinkedTasks = Array.isArray(note.linkedTasks) ? note.linkedTasks : [];
-            if (!currentLinkedTasks.includes(id)) {
-              setDoc(doc(db, "users", user.uid, "notes", noteId.toString()), { 
-                ...note, 
-                linkedTasks: [...currentLinkedTasks, id] 
-              });
-            }
-          }
-        });
-      }
-    } catch (e) {
-      alert("Error saving task: " + e.message);
-      console.error(e);
-    }
-  };
-
-  const handleReorderTasks = async (reorderedTasks) => {
-    if (!user) return;
-    try {
-      const batch = writeBatch(db);
-      reorderedTasks.forEach(t => {
-        batch.set(doc(db, "users", user.uid, "tasks", t.id.toString()), { ...t }, { merge: true });
-      });
-      await batch.commit();
-    } catch (e) {
-      console.error("Error saving task order:", e);
-      alert("Error saving task order.");
-    }
-  };
-
-  const handleSaveNote = async (noteData) => {
-    if (!user) return;
-    try {
-      const id = noteData.id || crypto.randomUUID();
-      const updatedNote = { ...noteData, id };
-      await setDoc(doc(db, "users", user.uid, "notes", id.toString()), updatedNote);
-
-      // Bidirectional sync for linkedTasks
-      if (updatedNote.linkedTasks && Array.isArray(updatedNote.linkedTasks)) {
-        updatedNote.linkedTasks.forEach(taskId => {
-          const task = tasks.find(t => t.id === taskId);
-          if (task) {
-            const currentLinkedNotes = Array.isArray(task.linkedNotes) ? task.linkedNotes : [];
-            if (!currentLinkedNotes.includes(id)) {
-              setDoc(doc(db, "users", user.uid, "tasks", taskId.toString()), { 
-                ...task, 
-                linkedNotes: [...currentLinkedNotes, id] 
-              });
-            }
-          }
-        });
-      }
-    } catch (e) {
-      console.error("Error saving note: ", e);
-    }
-  };
-
-  const handleDeleteNote = async (id) => {
-    if (!user) return;
-    try {
-      const noteToDelete = notes.find(n => n.id === id);
-      if (noteToDelete?.file?.path) {
-        try {
-          const fileRef = ref(storage, noteToDelete.file.path);
-          await deleteObject(fileRef);
-        } catch (err) {
-          console.error("Failed to delete attached file: ", err);
-        }
-      }
-      await deleteDoc(doc(db, "users", user.uid, "notes", id.toString()));
-    } catch (e) {
-      console.error("Error deleting note: ", e);
-    }
-  };
-
-  const updateTaskStatus = async (id, newStatus) => {
-    const task = tasks.find(t => t.id === id || t.id.toString() === id.toString());
-    if (!task || task.status === newStatus) return;
-
-    const isBecomingDone = newStatus === (statuses.length > 0 ? statuses[statuses.length - 1] : 'done');
-
-    if (isBecomingDone && task.subtasks && task.subtasks.some(s => !s.isCompleted)) {
-      showAlert('There is an unfinished subtask!');
-      return;
-    }
-
-    await setDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { ...task, status: newStatus, completedAt: isBecomingDone ? Date.now() : null });
-
-    if (isBecomingDone && task.recurrence && task.recurrence !== 'none') {
-      const nextDeadline = calculateNextDeadline(task.deadline, task.recurrence);
-      if (nextDeadline && (!task.recurrenceEndDate || nextDeadline <= task.recurrenceEndDate)) {
-        const newId = crypto.randomUUID();
-        await setDoc(doc(db, "users", user?.uid, "tasks", newId.toString()), {
-          ...task,
-          id: newId,
-          status: statuses[0] || 'todo',
-          completedAt: null,
-          deadline: nextDeadline,
-          recurrence: task.recurrence,
-          recurrenceEndDate: task.recurrenceEndDate || '',
-          subtasks: task.subtasks ? task.subtasks.map(s => ({ ...s, isCompleted: false })) : []
-        });
-      }
-    }
-  };
-
-  const handleToggleTaskStatus = (id, e) => {
-    if (e) e.stopPropagation();
-    const task = tasks.find(t => t.id === id);
-    if (!task) return;
-    const isCurrentlyDone = statusKind(task.status, statuses) === 'done'; // учитывает старые 'Done', 'completed'
-    const newStatus = isCurrentlyDone ? (statuses[0] || 'todo') : (statuses[statuses.length - 1] || 'done');
-    updateTaskStatus(id, newStatus);
-  };
-
-  const handleRenameProject = (oldName, newName) => {
-    if (projects.includes(newName)) return;
-    const updated = projects.map(p => p === oldName ? newName : p);
-    syncSettings({ projects: updated });
-    tasks.filter(t => t.project === oldName).forEach(t => {
-      setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, project: newName });
-    });
-  };
-
-  const handleDeleteProject = (proj) => {
-    const updated = projects.filter(p => p !== proj);
-    syncSettings({ projects: updated });
-    tasks.filter(t => t.project === proj).forEach(t => {
-      setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, project: '' });
-    });
-  };
-
-  const handleRenamePriority = (oldName, newName) => {
-    if (priorities.includes(newName)) return;
-    const updated = priorities.map(p => p === oldName ? newName : p);
-    syncSettings({ priorities: updated });
-    tasks.filter(t => t.priority === oldName).forEach(t => {
-      setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, priority: newName });
-    });
-  };
-
-  const handleDeletePriority = (pri) => {
-    const updated = priorities.filter(p => p !== pri);
-    const fallback = updated[0] || 'low';
-    syncSettings({ priorities: updated });
-    tasks.filter(t => t.priority === pri).forEach(t => {
-      setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, priority: fallback });
-    });
-  };
-
-  const handleRenameStatus = (oldName, newName) => {
-    if (statuses.includes(newName)) return;
-    const updated = statuses.map(s => s === oldName ? newName : s);
-    syncSettings({ statuses: updated });
-    tasks.filter(t => t.status === oldName).forEach(t => {
-      setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, status: newName });
-    });
-  };
-
-  const handleDeleteStatus = (stat) => {
-    const updated = statuses.filter(s => s !== stat);
-    const fallback = updated[0] || 'todo';
-    syncSettings({ statuses: updated });
-    tasks.filter(t => t.status === stat).forEach(t => {
-      setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, status: fallback });
-    });
-  };
-
-  const handleSetAvatarUrl = (url) => {
-    syncSettings({ avatarUrl: url });
-  };
+  const openTaskForEdit = (t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); };
+  const openNoteForEdit = (n) => { setEditingNote(n); setIsNoteModalOpen(true); setTopModal('note'); };
 
   const handleSelectDate = (date) => {
     setSelectedDate(date);
@@ -417,91 +102,63 @@ function App() {
   if (!user) {
     return (
       <>
-        <div className="bg-blobs">
-          <div className="blob blob-1"></div>
-          <div className="blob blob-2"></div>
-          <div className="blob blob-3"></div>
-        </div>
+        <BackgroundBlobs />
         <AuthView />
       </>
     );
   }
 
+  // Общие для главной и прежней страницы задач
+  const welcomeProps = {
+    user,
+    onAddTask: handleOpenNewTask,
+    tasksCount: tasks.filter(t => t.status !== (statuses.length > 0 ? statuses[statuses.length - 1] : 'done')).length,
+    allTasks: tasks,
+    statuses,
+    searchQuery, setSearchQuery,
+    theme, onThemeChange: handleThemeChange,
+    sortBy, setSortBy,
+    showDone, setShowDone,
+  };
+  const taskListProps = {
+    tasks: filteredTasks,
+    onEditTask: openTaskForEdit,
+    onToggleStatus: actions.handleToggleTaskStatus,
+    showDone, setShowDone,
+    sortBy, setSortBy,
+    statuses,
+    onClearDate: () => setSelectedDate(null),
+  };
+
   return (
-    <AIAssistantProvider apiKey={geminiApiKey} user={user} onSaveTask={handleSaveTask} onSaveNote={handleSaveNote}>
-      <div className="bg-blobs">
-        <div className="blob blob-1"></div>
-        <div className="blob blob-2"></div>
-        <div className="blob blob-3"></div>
-      </div>
+    <AIAssistantProvider apiKey={geminiApiKey} user={user} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
+      <BackgroundBlobs />
 
       <div className="app-container" style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', gap: '30px', minHeight: '100dvh' }}>
         <Sidebar theme={theme} onThemeChange={handleThemeChange} avatarUrl={avatarUrl} onLogout={handleLogout} onMenuToggle={setIsSidebarMenuOpen} />
 
         <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', width: '100%' }}>
-          
+
           <Routes>
             <Route path="/" element={
-              <div className="main-content dashboard-page" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <WelcomeCard 
-                  user={user}
-                  onAddTask={handleOpenNewTask} 
-                  tasksCount={tasks.filter(t => t.status !== (statuses.length > 0 ? statuses[statuses.length - 1] : 'done')).length}
-                  allTasks={tasks}
-                  statuses={statuses}
-                  searchQuery={searchQuery}
-                  setSearchQuery={setSearchQuery}
-                  viewMode={viewMode}
-                  setViewMode={setViewMode}
-                  theme={theme}
-                  onThemeChange={handleThemeChange}
-                  sortBy={sortBy}
-                  setSortBy={setSortBy}
-                  showDone={showDone}
-                  setShowDone={setShowDone}
-                />
-                
-                {viewMode === 'list' ? (
-                  <div className="dashboard-grid">
-                    <TaskList 
-                      tasks={filteredTasks} 
-                      onEditTask={(t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); }} 
-                      onToggleStatus={handleToggleTaskStatus}
-                      showDone={showDone}
-                      setShowDone={setShowDone}
-                      sortBy={sortBy}
-                      setSortBy={setSortBy}
-                      statuses={statuses}
-                      onClearDate={() => setSelectedDate(null)}
-                    />
-                    <div className="dashboard-right-col">
-                      <div className="calendar-widget-container">
-                        {calendarType === 'weekly' ? (
-                          <WeeklyCalendarWidget tasks={tasks} statuses={statuses} selectedDate={selectedDate} onSelectDate={handleSelectDate} onToggleCalendar={() => setCalendarType('mini')} />
-                        ) : (
-                          <MiniCalendarWidget tasks={tasks} statuses={statuses} selectedDate={selectedDate} onSelectDate={handleSelectDate} onToggleCalendar={() => setCalendarType('weekly')} />
-                        )}
-                      </div>
-                      <div className="progress-widget-container">
-                        <ProgressWidget tasks={tasks} statuses={statuses} />
-                      </div>
-                      <div className="pomodoro-widget-container">
-                        <PomodoroWidget />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <KanbanView 
-                    tasks={filteredTasks} 
-                    setTasks={setTasks} 
-                    onStatusChange={updateTaskStatus} 
-                    onReorderTasks={handleReorderTasks}
-                    onEditTask={(t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); }} 
-                    onAddTaskWithStatus={handleOpenNewTaskWithStatus}
-                    statuses={statuses} 
-                  />
-                )}
-              </div>
+              <DashboardPage
+                welcomeProps={welcomeProps}
+                taskListProps={taskListProps}
+                viewMode={viewMode}
+                setViewMode={setViewMode}
+                tasks={tasks}
+                filteredTasks={filteredTasks}
+                setTasks={setTasks}
+                statuses={statuses}
+                selectedDate={selectedDate}
+                onSelectDate={handleSelectDate}
+                calendarType={calendarType}
+                setCalendarType={setCalendarType}
+                onStatusChange={actions.updateTaskStatus}
+                onReorderTasks={actions.handleReorderTasks}
+                onEditTask={openTaskForEdit}
+                onAddTaskWithStatus={handleOpenNewTaskWithStatus}
+              />
             } />
 
             {/* Новый вид задач. Чтобы вернуть прежний, поменяйте местами path="/tasks" и path="/tasks/classic". */}
@@ -513,53 +170,24 @@ function App() {
                 projects={projects}
                 theme={theme}
                 onThemeChange={handleThemeChange}
-                onEditTask={(t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); }}
-                onToggleStatus={handleToggleTaskStatus}
+                onEditTask={openTaskForEdit}
+                onToggleStatus={actions.handleToggleTaskStatus}
                 onAddTask={handleOpenNewTask}
               />
             } />
 
             {/* Прежняя страница задач — сохранена без изменений */}
             <Route path="/tasks/classic" element={
-              <div className="main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <WelcomeCard 
-                  user={user}
-                  onAddTask={handleOpenNewTask} 
-                  tasksCount={tasks.filter(t => t.status !== (statuses.length > 0 ? statuses[statuses.length - 1] : 'done')).length}
-                  allTasks={tasks}
-                  statuses={statuses}
-                  searchQuery={searchQuery}
-                  setSearchQuery={setSearchQuery}
-                  viewMode={'list'}
-                  setViewMode={null}
-                  theme={theme}
-                  onThemeChange={handleThemeChange}
-                  sortBy={sortBy}
-                  setSortBy={setSortBy}
-                  showDone={showDone}
-                  setShowDone={setShowDone}
-                />
-                <TaskList 
-                  tasks={filteredTasks} 
-                  onEditTask={(t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); }} 
-                  onToggleStatus={handleToggleTaskStatus}
-                  showDone={showDone}
-                  setShowDone={setShowDone}
-                  sortBy={sortBy}
-                  setSortBy={setSortBy}
-                  statuses={statuses}
-                  onClearDate={() => setSelectedDate(null)}
-                />
-              </div>
+              <ClassicTasksPage welcomeProps={welcomeProps} taskListProps={taskListProps} />
             } />
 
             <Route path="/settings" element={
-              <SettingsView 
+              <SettingsView
                 user={user}
-                projects={projects} setProjects={(arr) => syncSettings({ projects: arr })} onRenameProject={handleRenameProject} onDeleteProject={handleDeleteProject}
-                priorities={priorities} setPriorities={(arr) => syncSettings({ priorities: arr })} onRenamePriority={handleRenamePriority} onDeletePriority={handleDeletePriority}
-                statuses={statuses} setStatuses={(arr) => syncSettings({ statuses: arr })} onRenameStatus={handleRenameStatus} onDeleteStatus={handleDeleteStatus}
-                avatarUrl={avatarUrl} setAvatarUrl={handleSetAvatarUrl}
+                projects={projects} setProjects={(arr) => syncSettings({ projects: arr })} onRenameProject={actions.handleRenameProject} onDeleteProject={actions.handleDeleteProject}
+                priorities={priorities} setPriorities={(arr) => syncSettings({ priorities: arr })} onRenamePriority={actions.handleRenamePriority} onDeletePriority={actions.handleDeletePriority}
+                statuses={statuses} setStatuses={(arr) => syncSettings({ statuses: arr })} onRenameStatus={actions.handleRenameStatus} onDeleteStatus={actions.handleDeleteStatus}
+                avatarUrl={avatarUrl} setAvatarUrl={(url) => syncSettings({ avatarUrl: url })}
                 geminiApiKey={geminiApiKey} setGeminiApiKey={(k) => { setGeminiApiKey(k); syncSettings({ geminiApiKey: k }); }}
                 calendarStartHour={calendarStartHour} setCalendarStartHour={(sh) => { setCalendarStartHour(sh); safeStorage.setItem('nuri_cal_start_hour', sh); syncSettings({ calendarStartHour: sh }); }}
                 calendarEndHour={calendarEndHour} setCalendarEndHour={(eh) => { setCalendarEndHour(eh); safeStorage.setItem('nuri_cal_end_hour', eh); syncSettings({ calendarEndHour: eh }); }}
@@ -568,71 +196,28 @@ function App() {
 
             <Route path="/finances" element={<FinancesView user={user} />} />
             <Route path="/calendar" element={
-              <CalendarView 
-                tasks={tasks} 
-                statuses={statuses} 
-                onEditTask={(t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); }} 
+              <CalendarView
+                tasks={tasks}
+                statuses={statuses}
+                onEditTask={openTaskForEdit}
                 onAddTask={handleOpenNewTaskWithDeadline}
                 startHour={calendarStartHour}
                 endHour={calendarEndHour}
               />
             } />
-            <Route path="/notes" element={<NotesView user={user} notes={notes} onOpenTask={handleOpenNewTask} tasks={tasks} onSaveNote={handleSaveNote} onDeleteNote={handleDeleteNote} onAddNote={(type = 'text') => { setEditingNote({ type }); setIsNoteModalOpen(true); setTopModal('note'); }} onEditNote={(n) => { setEditingNote(n); setIsNoteModalOpen(true); setTopModal('note'); }} />} />
+            <Route path="/notes" element={<NotesView user={user} notes={notes} onOpenTask={handleOpenNewTask} tasks={tasks} onSaveNote={actions.handleSaveNote} onDeleteNote={actions.handleDeleteNote} onAddNote={(type = 'text') => openNoteForEdit({ type })} onEditNote={openNoteForEdit} />} />
             <Route path="/habits" element={<HabitsView />} />
             <Route path="/ai" element={<AICoachView />} />
-            
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>
-        
-        {/* Floating AI Button & Popup Container */}
-        <div className="ai-chat-btn" style={{
-          position: 'fixed',
-          zIndex: 9999,
-          pointerEvents: 'none',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-        }}>
-          {/* AI Chat Popup */}
-          {isAIChatOpen && (
-            <div className="glass-panel ai-chat-modal" style={{
-              animation: 'slideUp 0.3s ease',
-              padding: 0,
-              pointerEvents: 'auto',
-            }}>
-              <ChatInterface isPopup={true} />
-            </div>
-          )}
 
-          <div style={{
-            transform: isSidebarMenuOpen ? 'translateX(-80px)' : 'translateX(0)',
-            transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
-          }}>
-            <button 
-              onClick={() => setIsAIChatOpen(!isAIChatOpen)}
-            style={{
-              width: '60px',
-              height: '60px',
-              borderRadius: '50%',
-              background: 'var(--primary-gradient)',
-              color: 'white',
-              border: 'none',
-              boxShadow: 'var(--shadow-card)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              pointerEvents: 'auto',
-              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
-            }}
-              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-            >
-              {isAIChatOpen ? <X size={28} /> : <Brain size={28} />}
-            </button>
-          </div>
-        </div>
+        <AIChatPopupButton
+          isOpen={isAIChatOpen}
+          onToggle={() => setIsAIChatOpen(!isAIChatOpen)}
+          isSidebarMenuOpen={isSidebarMenuOpen}
+        />
 
       </div>
 
@@ -644,59 +229,40 @@ function App() {
       `}</style>
 
       {/* Global Modals */}
-      <TaskModal 
-        isOpen={isModalOpen || !!editingTask} 
+      <TaskModal
+        isOpen={isModalOpen || !!editingTask}
         zIndex={topModal === 'task' ? 2000 : 1000}
         initialStatus={initialTaskStatus}
         initialDeadline={initialTaskDeadline}
         initialStartTime={initialTaskStartTime}
         initialDeadlineTime={initialTaskDeadlineTime}
-        onClose={() => { setIsModalOpen(false); setEditingTask(null); setInitialTaskStatus(''); setInitialTaskDeadline(''); setInitialTaskStartTime(''); setInitialTaskDeadlineTime(''); }} 
-        onSave={handleSaveTask} 
-        onDelete={async (id) => {
-          const taskToDelete = tasks.find(t => t.id === id);
-          if (taskToDelete?.file?.path) {
-            try {
-              const fileRef = ref(storage, taskToDelete.file.path);
-              await deleteObject(fileRef);
-            } catch (err) {
-              console.error("Failed to delete attached file: ", err);
-            }
-          }
-          await deleteDoc(doc(db, "users", user?.uid, "tasks", id.toString()));
-        }} 
-        task={editingTask} 
+        onClose={() => { setIsModalOpen(false); setEditingTask(null); setInitialTaskStatus(''); setInitialTaskDeadline(''); setInitialTaskStartTime(''); setInitialTaskDeadlineTime(''); }}
+        onSave={actions.handleSaveTask}
+        onDelete={actions.handleDeleteTask}
+        task={editingTask}
         projects={projects}
         priorities={priorities}
         statuses={statuses}
         notes={notes}
         onOpenNote={(noteId) => {
           const n = notes.find(x => x.id === noteId);
-          if (n) {
-            setEditingNote(n);
-            setIsNoteModalOpen(true);
-            setTopModal('note');
-          }
+          if (n) openNoteForEdit(n);
         }}
       />
 
       {(isNoteModalOpen || !!editingNote) && (
         <Suspense fallback={null}>
-          <NoteModal 
+          <NoteModal
             isOpen={isNoteModalOpen || !!editingNote}
             zIndex={topModal === 'note' ? 2000 : 1000}
             onClose={() => { setIsNoteModalOpen(false); setEditingNote(null); }}
-            onSave={handleSaveNote}
-            onDelete={handleDeleteNote}
+            onSave={actions.handleSaveNote}
+            onDelete={actions.handleDeleteNote}
             note={editingNote}
             tasks={tasks}
             onOpenTask={(taskId) => {
               const t = tasks.find(x => x.id === taskId);
-              if (t) {
-                setEditingTask(t);
-                setIsModalOpen(true);
-                setTopModal('task');
-              }
+              if (t) openTaskForEdit(t);
             }}
           />
         </Suspense>
