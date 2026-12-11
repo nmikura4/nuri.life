@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   statusKind, daysLeft, priorityTone, filterBoardTasks, sortBoardTasks, buildSections,
   boardStats, chartMonths, chartSeries, leftLabel, smoothPath, DEFAULT_BOARD_FILTERS,
+  canonicalStatus, canonicalPriority, completionDays, hourBuckets,
 } from './tasksBoard';
 
 const statuses = ['todo', 'progress', 'review', 'done'];
@@ -105,5 +106,62 @@ describe('график', () => {
     expect(smoothPath([])).toBe('');
     expect(smoothPath([[0, 0]])).toBe('M0,0');
     expect(smoothPath([[0, 10], [10, 0], [20, 0]])).toMatch(/^M0,10 C/);
+  });
+});
+
+describe('старые написания статусов и приоритетов', () => {
+  const base = ['todo', 'progress', 'done'];
+  it('Done, To-do, In progress сводятся к статусам из настроек', () => {
+    expect(canonicalStatus('Done', base)).toBe('done');
+    expect(canonicalStatus('To-do', base)).toBe('todo');
+    expect(canonicalStatus('Todo', base)).toBe('todo');
+    expect(canonicalStatus('In progress', base)).toBe('progress');
+    expect(canonicalStatus('completed', ['new', 'doing', 'closed'])).toBe('closed');
+    expect(canonicalStatus('что-то своё', base)).toBe('что-то своё');
+    expect(statusKind('Done', base)).toBe('done');
+    expect(statusKind('To-do', base)).toBe('todo');
+    expect(statusKind('In progress', base)).toBe('progress');
+  });
+  it('High и Medium считаются приоритетами high и medium', () => {
+    expect(canonicalPriority('High', priorities)).toBe('high');
+    expect(canonicalPriority('', priorities)).toBe('');
+    expect(canonicalPriority('urgent', priorities)).toBe('urgent');
+  });
+  it('итоги, разделы и фильтры учитывают старые написания', () => {
+    const old = [
+      { id: 1, status: 'Done', priority: 'High', createdAt: 1 },
+      { id: 2, status: 'To-do', priority: 'High', createdAt: 2 },
+      { id: 3, status: 'In progress', priority: 'Medium', createdAt: 3 },
+    ];
+    const st = boardStats(old, base, NOW);
+    expect(st).toMatchObject({ open: 2, done: 1, progress: 1, high: 1 });
+    const secs = buildSections(old, { priorities, statuses: base });
+    expect(secs.map(s => [s.key, s.tasks.map(t => t.id)])).toEqual([['p:high', [2]], ['p:medium', [3]], ['done', [1]]]);
+    const f = (x) => filterBoardTasks(old, { ...DEFAULT_BOARD_FILTERS, ...x }, base, priorities).map(t => t.id);
+    expect(f({ status: 'done' })).toEqual([1]);
+    expect(f({ status: '', priority: 'high' })).toEqual([1, 2]);
+  });
+});
+
+describe('Done by hour', () => {
+  const at = (d, h, m = 0) => new Date(2026, 10, d, h, m).getTime();
+  const done = [
+    { id: 1, title: 'a', completedAt: at(19, 9, 30) },
+    { id: 2, title: 'b', completedAt: at(19, 9, 5) },
+    { id: 3, title: 'c', completedAt: at(19, 23, 59) },
+    { id: 4, title: 'd', completedAt: at(18, 0, 0) },
+    { id: 5, title: 'нет даты' },
+  ];
+  it('дни с выполненными задачами, новые сверху', () => {
+    expect(completionDays(done)).toEqual([{ day: '2026-11-19', count: 3 }, { day: '2026-11-18', count: 1 }]);
+    expect(completionDays([])).toEqual([]);
+  });
+  it('раскладка по часам: 24 корзины, внутри по времени', () => {
+    const h = hourBuckets(done, '2026-11-19');
+    expect(h).toHaveLength(24);
+    expect(h[9].map(t => t.id)).toEqual([2, 1]);
+    expect(h[23].map(t => t.id)).toEqual([3]);
+    expect(h[0]).toEqual([]);
+    expect(hourBuckets(done, '2026-11-18')[0].map(t => t.id)).toEqual([4]);
   });
 });

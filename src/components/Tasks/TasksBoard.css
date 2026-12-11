@@ -274,3 +274,45 @@ body.tb-body.dark-theme {
   .tb-bar { position: static; border-radius: 20px; }
   .tb-top { position: static; margin: 0; padding: 0 0 12px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Сворачиваемые блоки графиков (как «Задачи по дням» и «Сделано по часам» в таблице задач Veyvo) */
+.tb-fold {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line); background: var(--soft); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tb-fold:hover { background: var(--accent-2); color: #fff; }
+.tb-fold:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.tb-chart.is-collapsed { padding-bottom: 14px; }
+.tb-chart + .tb-chart { margin-top: 10px; }
+.tb-chart + .tb-toc, .tb-chart.is-collapsed + .tb-toc { margin-top: 10px; }
+
+/* «Done by hour» */
+.tb-hours { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 16px; margin-top: 8px; align-items: start; }
+.tb-hours svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tb-hbar { fill: var(--c-done); opacity: .75; cursor: pointer; }
+.tb-hbar:hover, .tb-hbar.is-on { opacity: 1; }
+.tb-hbar.is-on { fill: var(--accent-2); }
+.tb-hbar.is-empty { fill: var(--line); cursor: default; opacity: 1; }
+.tb-hlist { list-style: none; margin: 0; padding: 0; font-size: 13px; max-height: 170px; overflow: auto; }
+.tb-hlist li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.tb-hlist li:last-child { border-bottom: 0; }
+.tb-hl-head { font-weight: 500; color: var(--muted); }
+@media (max-width: 800px) { .tb-hours { grid-template-columns: 1fr; } }
+
+/* Кнопка «Filter» и панель фильтров */
+.tb-fwrap { position: relative; }
+.tb-fcount {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
+  margin-left: 2px; border-radius: 999px; background: #fff; color: var(--accent-2); font-size: 11px; font-weight: 600;
+}
+.tb-fpanel {
+  position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; width: min(560px, 90vw);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 14px 16px;
+  background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-modal);
+}
+.tb-fpanel .tb-label { justify-content: space-between; }
+.tb-fpanel .tb-sel { flex: 1; }
+@media (max-width: 700px) {
+  .tb-fpanel { grid-template-columns: 1fr; left: 0; right: auto; }
+}

@@ -22,6 +22,7 @@ import SettingsView from './components/Settings/SettingsView';
 import KanbanView from './components/Kanban/KanbanView';
 import FinancesView from './components/Finances/FinancesView';
 import TasksBoardView from './components/Tasks/TasksBoardView';
+import { statusKind } from './utils/tasksBoard';
 import NotesView from './components/Notes/NotesView';
 import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
@@ -329,7 +330,7 @@ function App() {
     if (e) e.stopPropagation();
     const task = tasks.find(t => t.id === id);
     if (!task) return;
-    const isCurrentlyDone = statuses.length > 0 && task.status === statuses[statuses.length - 1];
+    const isCurrentlyDone = statusKind(task.status, statuses) === 'done'; // учитывает старые 'Done', 'completed'
     const newStatus = isCurrentlyDone ? (statuses[0] || 'todo') : (statuses[statuses.length - 1] || 'done');
     updateTaskStatus(id, newStatus);
   };

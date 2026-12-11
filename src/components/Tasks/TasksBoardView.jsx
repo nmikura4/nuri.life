@@ -1,17 +1,19 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Plus, Repeat, Pencil, RotateCcw, History, Sun, Moon } from 'lucide-react';
+import { ChevronRight, ChevronDown, ListFilter, CircleCheck, CircleDashed, RefreshCw, Plus, Repeat, Pencil, RotateCcw, History, Sun, Moon } from 'lucide-react';
 import CustomSelect from '../UI/CustomSelect';
 import safeStorage from '../../utils/safeStorage';
 import { formatDisplayDate } from '../../utils/recurrence';
 import {
   DEFAULT_BOARD_FILTERS, filterBoardTasks, sortBoardTasks, buildSections, boardStats, statusKind,
-  priorityTone, daysLeft, leftLabel, chartMonths, chartSeries, smoothPath, localDateStr,
+  priorityTone, daysLeft, leftLabel, chartMonths, chartSeries, smoothPath, localDateStr, completionDays, hourBuckets,
 } from '../../utils/tasksBoard';
 import './TasksBoard.css';
 
 const FILTERS_KEY = 'tasks_board_filters';
 const MONTH_KEY = 'tasks_board_month';
+const CHART_OPEN_KEY = 'tasks_board_chart_open';
+const HOURS_OPEN_KEY = 'tasks_board_hours_open';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const loadFilters = () => {
@@ -49,8 +51,25 @@ const FilterSelect = ({ label, isSet, minWidth, ...props }) => (
   </label>
 );
 
+/** Открыт ли сворачиваемый блок; выбор запоминается на этом устройстве (как в таблице задач Veyvo) */
+const useOpen = (key, defaultOpen) => {
+  const [open, setOpenState] = useState(() => {
+    const saved = safeStorage.getItem(key, '');
+    return saved === '1' ? true : saved === '0' ? false : defaultOpen;
+  });
+  const setOpen = (v) => { setOpenState(v); safeStorage.setItem(key, v ? '1' : '0'); };
+  return [open, setOpen];
+};
+
+const FoldButton = ({ open, onToggle }) => (
+  <button type="button" className="tb-fold" aria-expanded={open} title={open ? 'Collapse' : 'Expand'} onClick={onToggle}>
+    {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+  </button>
+);
+
 /* ---------- График «Tasks by day» ---------- */
 const TasksChart = ({ tasks }) => {
+  const [open, setOpen] = useOpen(CHART_OPEN_KEY, true);
   const [now] = useState(() => Date.now()); // «сегодня» фиксируется при открытии страницы
   const months = useMemo(() => chartMonths(tasks, now), [tasks, now]);
   const current = localDateStr(now).slice(0, 7);
@@ -69,7 +88,7 @@ const TasksChart = ({ tasks }) => {
     const ro = new ResizeObserver(([entry]) => setWidth(Math.max(320, entry.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [open]);
 
   const list = useMemo(() => chartSeries(tasks, shownMonth, now), [tasks, shownMonth, now]);
   const today = localDateStr(now);
@@ -91,9 +110,11 @@ const TasksChart = ({ tasks }) => {
   };
 
   return (
-    <section className="tb-panel tb-chart" aria-label="Tasks by day">
+    <section className={`tb-panel tb-chart${open ? '' : ' is-collapsed'}`} aria-label="Tasks by day">
       <div className="tb-chart-head">
+        <FoldButton open={open} onToggle={() => setOpen(!open)} />
         <h2>Tasks by day</h2>
+        {open && <>
         <div className="tb-legend"><span className="tb-lg tb-lg-plan">Planned for the day</span><span className="tb-lg tb-lg-done">Done that day</span></div>
         <FilterSelect
           label="Month" minWidth={150}
@@ -101,7 +122,9 @@ const TasksChart = ({ tasks }) => {
           onChange={(v) => { setMonth(v); safeStorage.setItem(MONTH_KEY, v); }}
           options={months.map(m => ({ value: m, label: `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}` }))}
         />
+        </>}
       </div>
+      {open && <>
       <div className="tb-plot" ref={plotRef} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Planned and done tasks by day">
           {[0, 1, 2, 3, 4].map(i => (
@@ -130,6 +153,69 @@ const TasksChart = ({ tasks }) => {
         )}
       </div>
       <p className="tb-note">“Planned” — tasks with a deadline on that day. “Done” — tasks completed that day; the completion date is recorded for tasks finished from now on.</p>
+      </>}
+    </section>
+  );
+};
+
+/* ---------- «Done by hour»: задачи, выполненные в выбранный день, по часам ---------- */
+const pad2 = (n) => String(n).padStart(2, '0');
+const dayLabel = (iso) => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; };
+
+const HoursChart = ({ tasks }) => {
+  const [open, setOpen] = useOpen(HOURS_OPEN_KEY, false);
+  const days = useMemo(() => completionDays(tasks), [tasks]);
+  const [now] = useState(() => Date.now());
+  const today = localDateStr(now);
+  const [pickedDay, setPickedDay] = useState('');
+  const day = days.some(d => d.day === pickedDay) ? pickedDay : (days.find(d => d.day === today) || days[0])?.day || '';
+  const buckets = useMemo(() => (day ? hourBuckets(tasks, day) : []), [tasks, day]);
+  const counts = buckets.map(b => b.length);
+  const busiest = counts.length ? counts.indexOf(Math.max(...counts)) : 0;
+  const [pickedHour, setPickedHour] = useState(null);
+  const hour = pickedHour !== null && counts[pickedHour] ? pickedHour : busiest;
+  const items = buckets[hour] || [];
+  const W = 720, H = 160, B = 22, T = 14, bw = W / 24;
+  const max = Math.max(1, ...counts);
+
+  return (
+    <section className={`tb-panel tb-chart${open ? '' : ' is-collapsed'}`} aria-label="Done by hour">
+      <div className="tb-chart-head">
+        <FoldButton open={open} onToggle={() => setOpen(!open)} />
+        <h2>Done by hour</h2>
+        {open && days.length > 0 && (
+          <FilterSelect label="Day" minWidth={150} value={day}
+            onChange={(v) => { setPickedDay(v); setPickedHour(null); }}
+            options={days.map(d => ({ value: d.day, label: `${dayLabel(d.day)} — ${d.count}` }))} />
+        )}
+      </div>
+      {open && (days.length === 0 ? (
+        <p className="tb-note">No tasks with a completion time yet. The time is recorded for tasks finished from now on.</p>
+      ) : (
+        <div className="tb-hours">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Tasks done by hour on ${dayLabel(day)}`}>
+            {counts.map((c, h) => {
+              const bh = ((H - B - T) * c) / max, x = h * bw + 3, y = H - B - bh;
+              return (
+                <g key={h}>
+                  <rect className={`tb-hbar${c ? '' : ' is-empty'}${c && h === hour ? ' is-on' : ''}`} x={x} y={c ? y : H - B - 1}
+                    width={bw - 6} height={c ? bh : 1} rx={3} onClick={() => c && setPickedHour(h)}>
+                    <title>{`${pad2(h)}:00 — ${c}`}</title>
+                  </rect>
+                  {c > 0 && <text className="tb-ax" x={x + (bw - 6) / 2} y={y - 3} textAnchor="middle">{c}</text>}
+                  {h % 3 === 0 && <text className="tb-ax" x={x + (bw - 6) / 2} y={H - 6} textAnchor="middle">{pad2(h)}</text>}
+                </g>
+              );
+            })}
+          </svg>
+          <ul className="tb-hlist">
+            <li className="tb-hl-head">{pad2(hour)}:00–{pad2(hour)}:59 · {items.length}</li>
+            {items.map(t => (
+              <li key={t.id}><span>{t.title || 'Untitled'}</span><span className="tb-muted">{new Date(t.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 };
@@ -205,6 +291,23 @@ const TaskRow = ({ task, statuses, expanded, onToggleExpand, onToggleStatus, onE
 const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects = [], theme, onThemeChange, onEditTask, onToggleStatus, onAddTask }) => {
   const [filters, setFiltersState] = useState(loadFilters);
   const [expanded, setExpanded] = useState(() => new Set());
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterRef = useRef(null);
+  const filterBtnRef = useRef(null);
+
+  // Панель фильтров закрывается кликом мимо неё и клавишей Escape
+  useEffect(() => {
+    if (!filtersOpen) return undefined;
+    const onDown = (e) => {
+      if (filterRef.current?.contains(e.target) || filterBtnRef.current?.contains(e.target)) return;
+      if (e.target.closest?.('.custom-select-dropdown')) return; // выпадающий список внутри панели
+      setFiltersOpen(false);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { setFiltersOpen(false); filterBtnRef.current?.focus(); } };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [filtersOpen]);
   const sectionRefs = useRef({});
   const rootRef = useRef(null);
   const topRef = useRef(null);
@@ -235,12 +338,13 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
   const stats = useMemo(() => boardStats(tasks, statuses), [tasks, statuses]);
   const allSections = useMemo(() => buildSections(tasks, { priorities, statuses }), [tasks, priorities, statuses]);
   const visible = useMemo(
-    () => sortBoardTasks(filterBoardTasks(tasks, filters, statuses), filters.sort),
-    [tasks, filters, statuses]
+    () => sortBoardTasks(filterBoardTasks(tasks, filters, statuses, priorities), filters.sort),
+    [tasks, filters, statuses, priorities]
   );
   const sections = useMemo(() => buildSections(visible, { priorities, statuses }), [visible, priorities, statuses]);
 
   const isDefault = Object.keys(DEFAULT_BOARD_FILTERS).every(k => filters[k] === DEFAULT_BOARD_FILTERS[k]);
+  const setCount = ['project', 'status', 'priority', 'sort'].filter(k => filters[k] !== DEFAULT_BOARD_FILTERS[k]).length;
   const allExpanded = visible.length > 0 && visible.every(t => expanded.has(t.id));
 
   const toggleExpand = (id) => setExpanded(prev => {
@@ -298,6 +402,7 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
       </div>
 
       <TasksChart tasks={tasks} />
+      <HoursChart tasks={tasks} />
 
       <nav className="tb-toc" aria-label="Sections">
         {allSections.map(s => (
@@ -311,14 +416,24 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
       <div className="tb-bar">
         <input className="tb-search" type="search" placeholder="Search…" aria-label="Search"
           value={filters.query} onChange={(e) => setFilters({ query: e.target.value })} />
-        <FilterSelect label="Project" minWidth={110} isSet={filters.project !== DEFAULT_BOARD_FILTERS.project}
-          value={filters.project} onChange={(v) => setFilters({ project: v })} options={projectOptions} searchable={projectOptions.length > 8} />
-        <FilterSelect label="Status" minWidth={110} isSet={filters.status !== DEFAULT_BOARD_FILTERS.status}
-          value={filters.status} onChange={(v) => setFilters({ status: v })} options={statusOptions} />
-        <FilterSelect label="Priority" minWidth={100} isSet={filters.priority !== DEFAULT_BOARD_FILTERS.priority}
-          value={filters.priority} onChange={(v) => setFilters({ priority: v })} options={priorityOptions} />
-        <FilterSelect label="Sort" minWidth={150} isSet={filters.sort !== DEFAULT_BOARD_FILTERS.sort}
-          value={filters.sort} onChange={(v) => setFilters({ sort: v })} options={sortOptions} />
+        <div className="tb-fwrap">
+          <button type="button" ref={filterBtnRef} className={`tb-btn${filtersOpen || setCount ? ' tb-btn-primary' : ''}`}
+            aria-expanded={filtersOpen} aria-controls="tb-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+            <ListFilter size={14} /> Filter{setCount > 0 && <span className="tb-fcount">{setCount}</span>}
+          </button>
+          {filtersOpen && (
+            <div className="tb-fpanel" id="tb-filters" ref={filterRef} role="dialog" aria-label="Filters">
+              <FilterSelect label="Project" minWidth={110} isSet={filters.project !== DEFAULT_BOARD_FILTERS.project}
+                value={filters.project} onChange={(v) => setFilters({ project: v })} options={projectOptions} searchable={projectOptions.length > 8} />
+              <FilterSelect label="Status" minWidth={110} isSet={filters.status !== DEFAULT_BOARD_FILTERS.status}
+                value={filters.status} onChange={(v) => setFilters({ status: v })} options={statusOptions} />
+              <FilterSelect label="Priority" minWidth={100} isSet={filters.priority !== DEFAULT_BOARD_FILTERS.priority}
+                value={filters.priority} onChange={(v) => setFilters({ priority: v })} options={priorityOptions} />
+              <FilterSelect label="Sort" minWidth={150} isSet={filters.sort !== DEFAULT_BOARD_FILTERS.sort}
+                value={filters.sort} onChange={(v) => setFilters({ sort: v })} options={sortOptions} />
+            </div>
+          )}
+        </div>
         {!isDefault && <button type="button" className="tb-btn tb-btn-primary" onClick={() => setFilters(DEFAULT_BOARD_FILTERS)}>✕ Reset</button>}
         <button type="button" className="tb-btn" onClick={() => setExpanded(allExpanded ? new Set() : new Set(visible.map(t => t.id)))}>
           {allExpanded ? 'Collapse all' : 'Expand all'}

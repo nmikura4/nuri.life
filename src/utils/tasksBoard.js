@@ -5,12 +5,46 @@
 
 export const getDoneStatus = (statuses = []) => (statuses.length > 0 ? statuses[statuses.length - 1] : 'done');
 
+/** Ключ для сравнения статусов и приоритетов: 'To-do' → 'todo', 'In progress' → 'inprogress' */
+const normKey = (value) => String(value ?? '').toLowerCase().replace(/[\s_-]+/g, '');
+const DONE_WORDS = ['done', 'completed', 'complete', 'finished', 'closed'];
+const TODO_WORDS = ['todo', 'backlog', 'new', 'notstarted', 'open'];
+const PROGRESS_WORDS = ['progress', 'inprogress', 'doing', 'wip', 'started'];
+
+/**
+ * Статус задачи → статус из настроек. В старых данных встречаются 'Done', 'To-do', 'In progress',
+ * а в настройках 'todo' / 'progress' / 'done': сравнение без регистра, пробелов и дефисов, плюс синонимы.
+ * Незнакомый статус возвращается как есть.
+ */
+export const canonicalStatus = (status, statuses = []) => {
+  const k = normKey(status);
+  const hit = statuses.find(s => normKey(s) === k);
+  if (hit !== undefined) return hit;
+  if (DONE_WORDS.includes(k)) return getDoneStatus(statuses);
+  if (TODO_WORDS.includes(k)) return statuses[0] ?? 'todo';
+  if (PROGRESS_WORDS.includes(k)) {
+    return statuses.find(s => PROGRESS_WORDS.includes(normKey(s))) ?? (statuses.length > 2 ? statuses[1] : 'progress');
+  }
+  return status;
+};
+
+/** Приоритет задачи → приоритет из настроек без учёта регистра ('High' → 'high') */
+export const canonicalPriority = (priority, priorities = []) => {
+  const k = normKey(priority);
+  if (!k) return priority;
+  return priorities.find(p => normKey(p) === k) ?? priority;
+};
+
 /** 'todo' — первый статус, 'done' — последний, всё между ними — 'progress' */
 export const statusKind = (status, statuses = []) => {
-  if (status === getDoneStatus(statuses) || status === 'done') return 'done';
-  if (!statuses.length) return status === 'todo' ? 'todo' : 'progress';
-  return status === statuses[0] ? 'todo' : 'progress';
+  const c = canonicalStatus(status, statuses);
+  if (c === getDoneStatus(statuses) || DONE_WORDS.includes(normKey(c))) return 'done';
+  if (!statuses.length) return TODO_WORDS.includes(normKey(c)) ? 'todo' : 'progress';
+  return c === statuses[0] ? 'todo' : 'progress';
 };
+
+/** Выполнена ли задача (с учётом старых написаний статуса) */
+export const isTaskDone = (task, statuses = []) => statusKind(task.status, statuses) === 'done';
 
 /** Date → 'YYYY-MM-DD' по местному времени */
 export const localDateStr = (date) => {
@@ -51,15 +85,14 @@ export const DEFAULT_BOARD_FILTERS = { query: '', project: '', status: 'open', p
  * status: 'open' — все кроме готовых, '' — все, иначе конкретный статус.
  * project: '' — все, '__none__' — без проекта.
  */
-export const filterBoardTasks = (tasks = [], filters = {}, statuses = []) => {
+export const filterBoardTasks = (tasks = [], filters = {}, statuses = [], priorities = []) => {
   const { query = '', project = '', status = 'open', priority = '' } = filters;
   const q = query.trim().toLowerCase();
-  const doneStatus = getDoneStatus(statuses);
   return tasks.filter(t => {
-    if (status === 'open' && (t.status === doneStatus || t.status === 'done')) return false;
-    if (status && status !== 'open' && t.status !== status) return false;
+    if (status === 'open' && isTaskDone(t, statuses)) return false;
+    if (status && status !== 'open' && canonicalStatus(t.status, statuses) !== status) return false;
     if (project === '__none__' ? !!t.project : project && t.project !== project) return false;
-    if (priority && t.priority !== priority) return false;
+    if (priority && canonicalPriority(t.priority, priorities) !== priority) return false;
     return matchesQuery(t, q);
   });
 };
@@ -84,15 +117,15 @@ export const sortBoardTasks = (tasks = [], sort = '') => {
  * priorities в настройках идут от низкого к высокому, поэтому порядок разворачивается.
  */
 export const buildSections = (tasks = [], { priorities = [], statuses = [] } = {}) => {
-  const doneStatus = getDoneStatus(statuses);
-  const isDone = t => t.status === doneStatus || t.status === 'done';
+  const isDone = t => isTaskDone(t, statuses);
   const open = tasks.filter(t => !isDone(t));
+  const prio = t => canonicalPriority(t.priority, priorities);
   const order = [...priorities].reverse();
   const sections = order.map(p => ({
     key: `p:${p}`, title: `${p.charAt(0).toUpperCase()}${p.slice(1)} priority`, tone: priorityTone(p),
-    tasks: open.filter(t => t.priority === p),
+    tasks: open.filter(t => prio(t) === p),
   }));
-  sections.push({ key: 'p:none', title: 'No priority', tone: 'none', tasks: open.filter(t => !priorities.includes(t.priority)) });
+  sections.push({ key: 'p:none', title: 'No priority', tone: 'none', tasks: open.filter(t => !priorities.includes(prio(t))) });
   sections.push({ key: 'done', title: 'Done', tone: 'done', tasks: tasks.filter(isDone) });
   return sections.filter(s => s.tasks.length > 0);
 };
@@ -177,4 +210,26 @@ export const leftLabel = (left) => {
   if (left === 0) return 'today';
   if (left > 0) return `${left} ${plural(left)}`;
   return `overdue ${-left} ${plural(-left)}`;
+};
+
+/** Дни, в которые были выполнены задачи (по completedAt): [{ day: 'YYYY-MM-DD', count }], новые сверху */
+export const completionDays = (tasks = []) => {
+  const counts = {};
+  tasks.forEach(t => {
+    if (!t.completedAt) return;
+    const d = localDateStr(t.completedAt);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) counts[d] = (counts[d] || 0) + 1;
+  });
+  return Object.keys(counts).sort().reverse().map(day => ({ day, count: counts[day] }));
+};
+
+/** Задачи, выполненные в день 'YYYY-MM-DD', по часам: массив из 24 списков (по местному времени) */
+export const hourBuckets = (tasks = [], day) => {
+  const hours = Array.from({ length: 24 }, () => []);
+  tasks.forEach(t => {
+    if (!t.completedAt || localDateStr(t.completedAt) !== day) return;
+    hours[new Date(t.completedAt).getHours()].push(t);
+  });
+  hours.forEach(list => list.sort((a, b) => a.completedAt - b.completedAt));
+  return hours;
 };
