@@ -5,8 +5,10 @@ import CustomSelect from '../UI/CustomSelect';
 import '../UI/UI.css';
 import FinanceCategoriesManager from './FinanceCategoriesManager';
 import { useConfirm } from '../../hooks/useConfirm';
-import { collection, getDocs } from 'firebase/firestore';
+import { useAlert } from '../../hooks/useAlert';
+import { collection, getDocs, doc, writeBatch } from 'firebase/firestore';
 import { db } from '../../firebase';
+import { parseImportFile } from '../../utils/importData';
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({
   value: i,
@@ -172,6 +174,10 @@ const SettingsView = ({
   calendarStartHour = 0, setCalendarStartHour,
   calendarEndHour = 23, setCalendarEndHour
 }) => {
+  const confirm = useConfirm();
+  const showAlert = useAlert();
+  const [importing, setImporting] = useState(false);
+
 
   const handleAvatarUpload = (e) => {
     const file = e.target.files[0];
@@ -302,6 +308,51 @@ const SettingsView = ({
                 >
                   <ArrowDown size={18} /> Export Data (JSON)
                 </button>
+                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '10px 0 0 0' }}>
+                  Import a JSON export into this account{user?.email ? ` (${user.email})` : ''}. Items with the same id are overwritten; nothing is deleted.
+                </p>
+                <label
+                  className="pill-btn"
+                  style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px', opacity: importing ? 0.6 : 1, pointerEvents: importing ? 'none' : 'auto' }}
+                >
+                  <ArrowUp size={18} /> {importing ? 'Importing…' : 'Import Data (JSON)'}
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    style={{ display: 'none' }}
+                    onChange={async (e) => {
+                      const file = e.target.files && e.target.files[0];
+                      e.target.value = '';
+                      if (!file || !user) return;
+                      let parsed;
+                      try {
+                        parsed = parseImportFile(await file.text());
+                      } catch (err) {
+                        showAlert('Cannot read this file: ' + err.message);
+                        return;
+                      }
+                      const summary = Object.entries(parsed.counts).map(([k, v]) => `${k}: ${v}`).join(', ');
+                      if (!(await confirm(`Import into ${user.email || 'this account'}? ${summary}.`))) return;
+                      setImporting(true);
+                      try {
+                        for (let i = 0; i < parsed.writes.length; i += 400) {
+                          const batch = writeBatch(db);
+                          parsed.writes.slice(i, i + 400).forEach(w => {
+                            const ref = doc(db, 'users', user.uid, ...w.path);
+                            if (w.merge) batch.set(ref, w.data, { merge: true });
+                            else batch.set(ref, w.data);
+                          });
+                          await batch.commit();
+                        }
+                        showAlert(`Imported: ${summary}.`);
+                      } catch (err) {
+                        showAlert('Import failed: ' + err.message);
+                      } finally {
+                        setImporting(false);
+                      }
+                    }}
+                  />
+                </label>
               </div>
             </div>
           </div>
