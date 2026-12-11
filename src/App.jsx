@@ -69,8 +69,9 @@ function App() {
 
   const location = useLocation();
 
+  // Класс dark-theme на body ставит эффект ниже (classList): className здесь не перезаписывать —
+  // иначе стираются классы страниц, например tb-body с палитрой доски задач
   useEffect(() => {
-    document.body.className = theme === 'dark' ? 'dark-theme' : '';
     safeStorage.setItem('nuri_theme', theme);
   }, [theme]);
 
