@@ -12,10 +12,16 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "rewrites": [
+    "redirects": [
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/",
+        "destination": "https://www.nuri.life/",
+        "type": 301
+      },
+      {
+        "source": "/:path*",
+        "destination": "https://www.nuri.life/:path",
+        "type": 301
       }
     ],
     "headers": [
