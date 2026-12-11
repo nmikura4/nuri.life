@@ -29,7 +29,8 @@ export default defineConfig({
     include: ['src/**/*.test.{js,jsx}'],
   },
   server: {
-    host: true, // Listen on all network interfaces for mobile/local testing
+    // Only this computer by default. For a phone on the same Wi-Fi run `npm run dev -- --host` temporarily.
+    host: 'localhost',
     port: 3000,
     strictPort: true,
   },
