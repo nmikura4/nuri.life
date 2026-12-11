@@ -218,20 +218,20 @@ const FinancesDashboard = () => {
 
 
   const COLORS = [
-    '#f26a5b', // Warm Coral
-    '#3a86ff', // Royal Blue
-    '#2ec4b6', // Turquoise Teal
-    '#ff9f1c', // Vibrant Amber
-    '#8338ec', // Purple
-    '#06d6a0', // Mint Green
-    '#ff006e', // Magenta Pink
-    '#4cc9f0', // Sky Blue
-    '#e76f51', // Terracotta
-    '#9d4edd', // Orchid
-    '#588157', // Forest Sage
-    '#f77f00', // Deep Orange
-    '#4895ef', // Cornflower Blue
-    '#d62828'  // Crimson
+    '#6e819a', // Slate blue
+    '#c4a77d', // Sand
+    '#8c6f5a', // Clay
+    '#8fa596', // Sage
+    '#a3889f', // Mauve
+    '#5c6b7a', // Deep slate
+    '#d4b88f', // Wheat
+    '#7f9bab', // Steel sky
+    '#b08470', // Muted terracotta
+    '#9aa37a', // Olive
+    '#786a8a', // Dusk
+    '#c9967a', // Apricot
+    '#5f8a86', // Muted teal
+    '#a06b6b'  // Rosewood
   ];
 
   const renderActiveShape = (props) => {
@@ -432,7 +432,7 @@ const FinancesDashboard = () => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '20px' }}>
             <GlassCard style={{ padding: isSmallScreen ? '14px 16px' : '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                <div style={{ background: 'rgba(164, 201, 229, 0.2)', padding: '8px', borderRadius: '50%' }}>
+                <div style={{ background: 'rgba(110, 129, 154, 0.15)', padding: '8px', borderRadius: '50%' }}>
                   <ArrowUpRight size={20} color="var(--accent-blue)" />
                 </div>
                 <p style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 600 }}>INCOME</p>
@@ -442,7 +442,7 @@ const FinancesDashboard = () => {
 
             <GlassCard style={{ padding: isSmallScreen ? '14px 16px' : '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                <div style={{ background: 'rgba(239, 154, 138, 0.2)', padding: '8px', borderRadius: '50%' }}>
+                <div style={{ background: 'rgba(156, 124, 94, 0.15)', padding: '8px', borderRadius: '50%' }}>
                   <ArrowDownRight size={20} color="var(--accent-coral)" />
                 </div>
                 <p style={{ color: 'var(--text-muted)', fontSize: '13px', fontWeight: 600 }}>EXPENSES</p>

@@ -1,6 +1,6 @@
 @import url(https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap);
-:root{--bg-gradient-start:#fbf1ed;--bg-gradient-end:#ecd9d2;--card-bg:rgba(255, 255, 252, 0.75);--solid-card-bg:#fffaf6;--card-border:rgba(255, 255, 255, 0.7);--table-row-border:rgba(190, 168, 159, 0.3);--table-row-zebra:rgba(190, 168, 159, 0.04);--accent-peach:#fbbba1;--accent-coral:#ef9a8a;--accent-blue:#a4c9e5;--accent-blue-wave:#b7d5ec;--accent-pink:#f4c2c2;--accent-cream:#fffaf0;--item-bg:rgba(255, 255, 255, 0.4);--item-bg-hover:rgba(255, 255, 255, 0.5);--text-main:#5d5351;--text-muted:#8d8381;--shadow-color:rgba(190, 168, 159, 0.4);--highlight-color:rgba(255, 255, 255, 0.9);--shadow-soft:10px 10px 20px var(--shadow-color),-10px -10px 20px var(--highlight-color);--shadow-inner:inset 4px 4px 10px var(--shadow-color),inset -4px -4px 10px var(--highlight-color);--shadow-card:20px 20px 40px rgba(190, 168, 159, 0.25),-5px -5px 20px rgba(255, 255, 255, 0.6),inset 0 0 0 1px rgba(190, 168, 159, 0.2);--shadow-modal:15px 15px 30px rgba(190, 168, 159, 0.2),-3px -3px 12px rgba(255, 255, 255, 0.4),inset 0 0 0 1px rgba(190, 168, 159, 0.15)}
-body.dark-theme{color-scheme:dark;--bg-gradient-start:#0a0f1c;--bg-gradient-end:#121b2f;--card-bg:rgba(18, 27, 47, 0.65);--solid-card-bg:#121b2f;--card-border:rgba(255, 255, 255, 0.1);--table-row-border:rgba(255, 255, 255, 0.1);--table-row-zebra:rgba(255, 255, 255, 0.025);--accent-peach:#d97b5e;--accent-coral:#d46f5b;--accent-blue:#5b8fb9;--accent-blue-wave:#3a5f80;--accent-pink:#bc7575;--accent-cream:#1e293b;--item-bg:rgba(255, 255, 255, 0.06);--item-bg-hover:rgba(255, 255, 255, 0.1);--text-main:#e2e8f0;--text-muted:#94a3b8;--shadow-color:rgba(0, 0, 0, 0.6);--highlight-color:rgba(255, 255, 255, 0.05);--shadow-soft:10px 10px 20px var(--shadow-color),-10px -10px 20px var(--highlight-color);--shadow-inner:inset 4px 4px 10px var(--shadow-color),inset -4px -4px 10px var(--highlight-color);--shadow-card:20px 20px 40px rgba(0, 0, 0, 0.5),-10px -10px 30px rgba(255, 255, 255, 0.03),inset 0 0 0 1px var(--card-border);--shadow-modal:15px 15px 30px rgba(0, 0, 0, 0.4),-3px -3px 12px rgba(255, 255, 255, 0.02),inset 0 0 0 1px var(--card-border)}
+:root{--bg-gradient-start:#f3efe7;--bg-gradient-end:#e6ded1;--card-bg:rgba(249, 246, 239, 0.82);--solid-card-bg:#f8f5ee;--card-border:rgba(255, 253, 248, 0.7);--table-row-border:rgba(160, 145, 120, 0.25);--table-row-zebra:rgba(160, 145, 120, 0.05);--accent-peach:#d2c1a6;--accent-coral:#9c7c5e;--accent-blue:#6e819a;--accent-blue-wave:#aebaca;--accent-pink:#dccdb6;--accent-cream:#eee7da;--primary-gradient:linear-gradient(135deg, #6e819a, #8b9bb0);--btn-solid-bg:#6e819a;--btn-solid-fg:#fbf9f4;--item-bg:rgba(255, 253, 247, 0.45);--item-bg-hover:rgba(255, 253, 247, 0.62);--text-main:#4a5260;--text-muted:#8a877f;--shadow-color:rgba(160, 142, 114, 0.3);--highlight-color:rgba(255, 253, 248, 0.9);--shadow-soft:6px 6px 14px var(--shadow-color),-6px -6px 14px var(--highlight-color);--shadow-inner:inset 3px 3px 7px var(--shadow-color),inset -3px -3px 7px var(--highlight-color);--shadow-card:0 14px 32px rgba(140, 122, 94, 0.16),0 2px 6px rgba(140, 122, 94, 0.08),-4px -4px 14px rgba(255, 253, 248, 0.55),inset 0 0 0 1px rgba(255, 253, 248, 0.6);--shadow-modal:0 16px 36px rgba(140, 122, 94, 0.18),0 2px 8px rgba(140, 122, 94, 0.08),inset 0 0 0 1px rgba(255, 253, 248, 0.6)}
+body.dark-theme{color-scheme:dark;--bg-gradient-start:#0a0f1c;--bg-gradient-end:#121b2f;--card-bg:rgba(18, 27, 47, 0.65);--solid-card-bg:#121b2f;--card-border:rgba(255, 255, 255, 0.1);--table-row-border:rgba(255, 255, 255, 0.1);--table-row-zebra:rgba(255, 255, 255, 0.025);--accent-peach:#d97b5e;--accent-coral:#d46f5b;--accent-blue:#5b8fb9;--accent-blue-wave:#3a5f80;--accent-pink:#bc7575;--accent-cream:#1e293b;--item-bg:rgba(255, 255, 255, 0.06);--item-bg-hover:rgba(255, 255, 255, 0.1);--text-main:#e2e8f0;--text-muted:#94a3b8;--shadow-color:rgba(0, 0, 0, 0.6);--highlight-color:rgba(255, 255, 255, 0.05);--shadow-soft:10px 10px 20px var(--shadow-color),-10px -10px 20px var(--highlight-color);--shadow-inner:inset 4px 4px 10px var(--shadow-color),inset -4px -4px 10px var(--highlight-color);--shadow-card:20px 20px 40px rgba(0, 0, 0, 0.5),-10px -10px 30px rgba(255, 255, 255, 0.03),inset 0 0 0 1px var(--card-border);--shadow-modal:15px 15px 30px rgba(0, 0, 0, 0.4),-3px -3px 12px rgba(255, 255, 255, 0.02),inset 0 0 0 1px var(--card-border);--primary-gradient:linear-gradient(135deg, var(--accent-coral), var(--accent-pink));--btn-solid-bg:var(--text-main);--btn-solid-fg:var(--solid-card-bg)}
 .app-container{padding:30px 30px 30px 30px}
 @media (max-width:900px){
   #root,body,html{max-width:100vw;overflow-x:hidden}
@@ -66,23 +66,21 @@ body.dark-theme{color-scheme:dark;--bg-gradient-start:#0a0f1c;--bg-gradient-end:
 }
 .responsive-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .task-row {
-  background: #ffffff;
+  background: #fbf9f4;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 253, 248, 0.9);
   box-shadow: 
-    14px 8px 26px rgba(190, 145, 132, 0.36),
-    6px 14px 28px rgba(195, 150, 138, 0.26),
-    0 2px 8px rgba(200, 155, 142, 0.15),
-    -5px -5px 15px rgba(255, 255, 255, 0.95);
+    0 10px 24px rgba(140, 122, 94, 0.16),
+    0 2px 6px rgba(140, 122, 94, 0.08),
+    -4px -4px 12px rgba(255, 253, 248, 0.9);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .task-row:hover {
   transform: translateY(-2px);
   box-shadow: 
-    18px 10px 32px rgba(185, 135, 122, 0.44),
-    8px 18px 34px rgba(190, 140, 128, 0.32),
-    0 4px 10px rgba(195, 145, 132, 0.2),
-    -7px -7px 18px #ffffff;
+    0 14px 30px rgba(140, 122, 94, 0.22),
+    0 4px 10px rgba(140, 122, 94, 0.1),
+    -5px -5px 14px rgba(255, 253, 248, 0.95);
 }
 body.dark-theme .task-row {
   background: var(--solid-card-bg);
@@ -104,7 +102,7 @@ body.dark-theme .task-row:hover {
 .task-row-meta{flex-direction:column!important;align-items:flex-end!important;gap:6px!important}
 }
 dialog.native-modal{margin:auto;padding:0;border:none;background:0 0;color:var(--text-main);max-width:500px;width:90vw;max-height:90vh;overflow-y:auto;overflow-x:hidden;border-radius:32px}
-dialog.native-modal::backdrop{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+dialog.native-modal::backdrop{background:rgba(74,70,62,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @media (max-width:900px){
 dialog.native-modal::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
@@ -146,13 +144,15 @@ body{background:linear-gradient(135deg,var(--bg-gradient-start),var(--bg-gradien
 .custom-scroll::-webkit-scrollbar-track,
 .hourly-timeline-card::-webkit-scrollbar-track{margin:24px 0}
 .quarter-slot-bg{transition:background .15s ease,box-shadow .15s ease}
-.quarter-slot-bg:hover{background:rgba(190, 168, 159, 0.16)!important;box-shadow:inset 0 0 0 1px rgba(190, 168, 159, 0.2)}
+.quarter-slot-bg:hover{background:rgba(160, 145, 120, 0.14)!important;box-shadow:inset 0 0 0 1px rgba(160, 145, 120, 0.2)}
 body.dark-theme .quarter-slot-bg:hover{background:rgba(255, 255, 255, 0.07)!important;box-shadow:inset 0 0 0 1px rgba(255, 255, 255, 0.1)}
 .bg-blobs{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;overflow:hidden}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.6}
 .blob-1{width:400px;height:400px;background:var(--accent-peach);top:-100px;left:-100px}
 .blob-2{width:500px;height:500px;background:var(--accent-blue);bottom:-150px;right:-150px}
 .blob-3{width:300px;height:300px;background:var(--accent-pink);top:40%;left:30%}
+body:not(.dark-theme) .blob{opacity:.45}
+body:not(.dark-theme) .blob-2{background:var(--accent-blue-wave)}
 .glass-panel{background:var(--card-bg);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:32px;box-shadow:var(--shadow-card);position:relative;overflow:visible}
 .neu-input,.neu-select,.neu-textarea{background:0 0;border:none;padding:12px 20px;border-radius:16px;font-family:inherit;font-size:14px;color:var(--text-main);box-shadow:var(--shadow-inner);transition:all .3s ease}
 .neu-input:focus,.neu-select:focus,.neu-textarea:focus{outline:0;box-shadow:inset 2px 2px 5px var(--shadow-color),inset -2px -2px 5px var(--highlight-color),0 0 0 2px var(--accent-blue)}

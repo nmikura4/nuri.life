@@ -72,13 +72,13 @@ const HabitsHeatmap = ({ habits = [] }) => {
     if (count === 0) return 'var(--item-bg)';
     
     // 4 levels of green
-    if (maxCompletions === 1) return 'rgba(143, 185, 168, 0.8)'; // default green
+    if (maxCompletions === 1) return 'rgba(110, 129, 154, 0.8)'; // default green
     
     const ratio = count / maxCompletions;
-    if (ratio <= 0.25) return 'rgba(143, 185, 168, 0.3)';
-    if (ratio <= 0.5) return 'rgba(143, 185, 168, 0.6)';
-    if (ratio <= 0.75) return 'rgba(143, 185, 168, 0.8)';
-    return 'rgba(143, 185, 168, 1)'; // darkest
+    if (ratio <= 0.25) return 'rgba(110, 129, 154, 0.3)';
+    if (ratio <= 0.5) return 'rgba(110, 129, 154, 0.6)';
+    if (ratio <= 0.75) return 'rgba(110, 129, 154, 0.8)';
+    return 'rgba(110, 129, 154, 1)'; // darkest
   };
 
   return (
@@ -125,10 +125,10 @@ const HabitsHeatmap = ({ habits = [] }) => {
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
         Less
         <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'var(--item-bg)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(143, 185, 168, 0.3)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(143, 185, 168, 0.6)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(143, 185, 168, 0.8)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(143, 185, 168, 1)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.3)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.6)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.8)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 1)' }}></div>
         More
       </div>
     </GlassCard>

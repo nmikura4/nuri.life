@@ -45,7 +45,7 @@ const ChatInterface = ({ isPopup = false }) => {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ 
-            background: 'linear-gradient(135deg, var(--accent-coral), var(--accent-pink))', 
+            background: 'var(--primary-gradient)', 
             padding: '10px', 
             borderRadius: '50%',
             color: 'white',

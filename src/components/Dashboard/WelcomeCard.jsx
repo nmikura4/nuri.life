@@ -166,7 +166,7 @@ const WelcomeCard = ({
               left: theme === 'dark' ? 'calc(100% - 28px)' : '4px',
               transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
             }}>
-              {theme === 'dark' ? <Moon size={14} color="var(--accent-blue)" /> : <Sun size={14} color="#f59e0b" />}
+              {theme === 'dark' ? <Moon size={14} color="var(--accent-blue)" /> : <Sun size={14} color="#b89a6e" />}
             </div>
           </button>
         </div>

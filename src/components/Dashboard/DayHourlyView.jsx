@@ -283,12 +283,12 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     alignItems: 'center',
                     gap: '10px',
                     padding: '8px 14px',
-                    background: isDone ? 'var(--item-bg)' : 'linear-gradient(135deg, rgba(255, 235, 208, 0.85), rgba(246, 222, 193, 0.7))',
+                    background: isDone ? 'var(--item-bg)' : 'linear-gradient(135deg, rgba(238, 229, 213, 0.92), rgba(225, 213, 193, 0.78))',
                     WebkitBackdropFilter: 'blur(20px)',
                     backdropFilter: 'blur(20px)',
                     borderRadius: '16px',
                     boxShadow: 'var(--shadow-soft)',
-                    border: '1px solid rgba(230, 200, 168, 0.65)',
+                    border: '1px solid rgba(196, 178, 150, 0.6)',
                     borderLeft: `4px solid ${priorityColor}`,
                     cursor: 'pointer',
                     fontSize: '13px',
@@ -355,7 +355,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                   minHeight: `${SLOT_HEIGHT * 4}px`,
                   borderTop: '1px solid var(--card-border)',
                   position: 'relative',
-                  background: isCurrentHour ? 'rgba(164, 201, 229, 0.04)' : 'transparent'
+                  background: isCurrentHour ? 'rgba(110, 129, 154, 0.05)' : 'transparent'
                 }}
               >
                 {/* Hour / 15-min Time Marks Column */}
@@ -374,7 +374,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                       background: isCurrentHour ? 'var(--accent-blue)' : 'var(--item-bg)',
                       padding: '2px 6px',
                       borderRadius: '8px',
-                      boxShadow: isCurrentHour ? '0 2px 6px rgba(164, 201, 229, 0.5)' : 'var(--shadow-inner)',
+                      boxShadow: isCurrentHour ? '0 2px 6px rgba(110, 129, 154, 0.45)' : 'var(--shadow-inner)',
                       transition: 'all 0.2s ease',
                       width: '100%',
                       textAlign: 'center',
@@ -418,7 +418,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                         className="quarter-slot-bg"
                         style={{
                           height: `${SLOT_HEIGHT}px`,
-                          borderBottom: quarterIdx < 3 ? '1px dashed rgba(190, 168, 159, 0.15)' : 'none',
+                          borderBottom: quarterIdx < 3 ? '1px dashed rgba(160, 145, 120, 0.15)' : 'none',
                           padding: '0 8px',
                           display: 'flex',
                           alignItems: 'center',
@@ -520,12 +520,12 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     height: `${heightPx}px`,
                     left: `calc(${leftPercent}% + 4px)`,
                     width: `calc(${colWidthPercent}% - 8px)`,
-                    background: isDone ? 'var(--item-bg)' : 'linear-gradient(135deg, rgba(255, 235, 208, 0.85), rgba(246, 222, 193, 0.7))',
+                    background: isDone ? 'var(--item-bg)' : 'linear-gradient(135deg, rgba(238, 229, 213, 0.92), rgba(225, 213, 193, 0.78))',
                     WebkitBackdropFilter: 'blur(20px)',
                     backdropFilter: 'blur(20px)',
                     borderRadius: '16px',
                     boxShadow: 'var(--shadow-card)',
-                    border: '1px solid rgba(230, 200, 168, 0.65)',
+                    border: '1px solid rgba(196, 178, 150, 0.6)',
                     borderLeft: `4px solid ${priorityColor}`,
                     padding: heightPx < 50 ? '4px 12px' : '10px 14px',
                     display: 'flex',
@@ -709,7 +709,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                 fontWeight: 800,
                 padding: '2px 6px',
                 borderRadius: '6px',
-                boxShadow: '0 2px 6px rgba(239, 154, 138, 0.6)',
+                boxShadow: '0 2px 6px rgba(110, 129, 154, 0.5)',
                 marginRight: '4px',
                 flexShrink: 0
               }}>
@@ -722,7 +722,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                 height: '8px',
                 borderRadius: '50%',
                 background: 'var(--accent-coral)',
-                boxShadow: '0 0 8px 2px rgba(239, 154, 138, 0.8)',
+                boxShadow: '0 0 8px 2px rgba(110, 129, 154, 0.6)',
                 flexShrink: 0
               }} />
 
@@ -730,8 +730,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
               <div style={{
                 flex: 1,
                 height: '2px',
-                background: 'linear-gradient(90deg, var(--accent-coral), var(--accent-pink))',
-                boxShadow: '0 0 6px rgba(239, 154, 138, 0.7)',
+                background: 'var(--primary-gradient)',
+                boxShadow: '0 0 6px rgba(110, 129, 154, 0.55)',
                 marginLeft: '4px'
               }} />
             </div>

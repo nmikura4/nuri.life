@@ -613,7 +613,7 @@ function App() {
               width: '60px',
               height: '60px',
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--accent-coral), var(--accent-pink))',
+              background: 'var(--primary-gradient)',
               color: 'white',
               border: 'none',
               boxShadow: 'var(--shadow-card)',

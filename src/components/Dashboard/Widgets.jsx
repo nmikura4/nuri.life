@@ -411,7 +411,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                       borderRadius: '50%',
                       fontSize: '14px',
                       fontWeight: 700,
-                      background: item.active ? 'linear-gradient(135deg, var(--accent-coral), var(--accent-pink))' : 'transparent',
+                      background: item.active ? 'var(--primary-gradient)' : 'transparent',
                       color: item.active ? '#fff' : 'var(--text-main)',
                       boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                       marginTop: item.active ? '-2px' : '0'
@@ -452,7 +452,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  background: item.active ? 'linear-gradient(135deg, var(--accent-coral), var(--accent-pink))' : 'transparent',
+                  background: item.active ? 'var(--primary-gradient)' : 'transparent',
                   color: item.active ? '#fff' : 'var(--text-main)',
                   boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                   transition: 'all 0.2s'
@@ -498,7 +498,7 @@ export const PomodoroWidget = () => {
     <GlassCard className="responsive-card dashboard-widget-card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '260px', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>Focus Timer</h3>
-        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--accent-coral)' : 'var(--accent-green)', background: mode === 'work' ? 'rgba(239, 154, 138, 0.2)' : 'rgba(164, 201, 229, 0.2)', padding: '3px 8px', borderRadius: '10px' }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--accent-coral)' : 'var(--accent-green)', background: mode === 'work' ? 'rgba(156, 124, 94, 0.15)' : 'rgba(164, 201, 229, 0.2)', padding: '3px 8px', borderRadius: '10px' }}>
           {mode === 'work' ? 'WORK' : 'BREAK'}
         </span>
       </div>
