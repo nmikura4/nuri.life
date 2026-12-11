@@ -64,6 +64,21 @@ describe('AllTasksBoard', () => {
     expect(screen.getByText(/view only/)).toBeTruthy();
   });
 
+  it('Yuvam: правка с переносом раздела; новая задача без «Кто»', async () => {
+    const yuvam = { id: 'Y-7', code: 'Y', project: 'Yuvam', num: '7', section: '🔴 Высокий приоритет',
+      head: ['№', 'Задача', 'Приоритет', 'Статус'], cells: ['7', 'Battery', '🔴', '⬜'], title: 'Battery',
+      status: 'todo', who: '', due: '', done: false, editable: true, order: 4 };
+    const onSend = setup({ tasks: [...tasks, yuvam] });
+    fireEvent.click(screen.getByText('Battery'));
+    fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
+    fireEvent.change(screen.getByLabelText('Priority section'), { target: { value: 'low' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith({ type: 'edit', taskId: 'Y-7', cells: yuvam.cells, values: {}, move: 'low' }));
+    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'Yuvam' } });
+    expect(screen.queryByLabelText('Who')).toBeNull();
+  });
+
   it('ошибка отправки видна, форма не закрывается', async () => {
     setup({ onSend: vi.fn().mockRejectedValue(new Error('Missing or insufficient permissions.')) });
     fireEvent.click(screen.getByRole('button', { name: /New task/ }));

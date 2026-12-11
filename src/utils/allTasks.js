@@ -70,8 +70,8 @@ export function projectCounts(tasks, show) {
   return counts;
 }
 
-/** Ключ priority-раздела, если задача в одном из трёх разделов приоритета Veyvo */
-export const priorityKey = (task) => (task.code === 'V'
+/** Ключ priority-раздела, если задача в одном из трёх разделов приоритета Veyvo или Yuvam */
+export const priorityKey = (task) => (task.code === 'V' || task.code === 'Y'
   ? Object.keys(PRIORITY_SECTIONS).find(k => PRIORITY_SECTIONS[k] === task.section) || ''
   : '');
 
@@ -106,12 +106,15 @@ export function answerAction(task, text) {
 
 export const closeThreadAction = (task, closed) => ({ type: 'closeThread', taskId: task.id, closed: !!closed });
 
+/** Проекты, куда можно добавить задачу с сайта (у Yuvam нет столбца «Кто») */
+export const ADD_PROJECTS = ['Veyvo', 'nuri.life', 'Yuvam'];
+
 export function addAction({ title, description = '', project = 'Veyvo', section = 'mid', who = 'claude', due }) {
   const t = String(title || '').trim();
   if (!t) throw new Error('Task title is required');
   if (t.length > LIMITS.title) throw new Error(`Title is longer than ${LIMITS.title} characters`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(due || ''))) throw new Error('Pick a due date');
-  if (!['Veyvo', 'nuri.life'].includes(project)) throw new Error('New tasks can go to Veyvo or nuri.life only');
+  if (!ADD_PROJECTS.includes(project)) throw new Error('New tasks can go to Veyvo, nuri.life or Yuvam only');
   if (!PRIORITY_SECTIONS[section] || !WHO_LABELS[who]) throw new Error('Wrong priority or owner');
   return { type: 'add', title: t, description: String(description).trim().slice(0, LIMITS.description), project, section, who, due };
 }

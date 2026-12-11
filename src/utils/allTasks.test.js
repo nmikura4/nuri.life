@@ -48,6 +48,8 @@ describe('действия', () => {
   it('правка без изменений - null; перенос раздела', () => {
     expect(editAction(t(), { 'Задача': 'Fix login' })).toBeNull();
     expect(priorityKey(t())).toBe('high');
+    expect(priorityKey(t({ code: 'Y', project: 'Yuvam', section: '🟢 Низкий приоритет' }))).toBe('low');
+    expect(priorityKey(t({ code: 'N', section: 'nuri.life' }))).toBe('');
     expect(editAction(t(), {}, 'low').move).toBe('low');
     expect(editAction(t(), {}, 'high')).toBeNull();
   });
@@ -66,7 +68,8 @@ describe('действия', () => {
     expect(() => addAction({ ...ok, title: ' ' })).toThrow();
     expect(() => addAction({ ...ok, title: 'x'.repeat(201) })).toThrow();
     expect(() => addAction({ ...ok, due: '' })).toThrow();
-    expect(() => addAction({ ...ok, project: 'Yuvam' })).toThrow();
+    expect(addAction({ ...ok, project: 'Yuvam' })).toMatchObject({ type: 'add', project: 'Yuvam' });
+    expect(() => addAction({ ...ok, project: 'Village' })).toThrow();
     expect(() => addAction({ ...ok, section: 'urgent' })).toThrow();
   });
   it('состояние просьбы', () => {

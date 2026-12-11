@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle, X } from 'lucide-react';
 import {
-  PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
+  ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
   priorityKey, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, actionState, describeAction,
 } from '../../utils/allTasks';
 import '../Tasks/TasksBoard.css';
@@ -182,15 +182,17 @@ const AddForm = ({ onSend, onDone }) => {
       <label className="at-field"><span>What it includes</span><textarea rows={2} value={form.description} onChange={set('description')} maxLength={2000} /></label>
       <div className="at-row">
         <label className="at-field"><span>Project</span>
-          <select value={form.project} onChange={set('project')}><option>Veyvo</option><option>nuri.life</option></select></label>
+          <select value={form.project} onChange={set('project')}>{ADD_PROJECTS.map(p => <option key={p}>{p}</option>)}</select></label>
         <label className="at-field"><span>Priority</span>
           <select value={form.section} onChange={set('section')}>
             {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select></label>
-        <label className="at-field"><span>Who</span>
-          <select value={form.who} onChange={set('who')}>
-            {Object.entries(WHO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select></label>
+        {form.project !== 'Yuvam' && (
+          <label className="at-field"><span>Who</span>
+            <select value={form.who} onChange={set('who')}>
+              {Object.entries(WHO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select></label>
+        )}
         <label className="at-field"><span>Due</span><input type="date" value={form.due} onChange={set('due')} /></label>
       </div>
       {error && <p className="at-error" role="alert">{error}</p>}
