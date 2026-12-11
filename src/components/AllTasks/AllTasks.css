@@ -43,3 +43,11 @@
   .at .at-code { width: 56px; }
   .at-msg { max-width: 100%; }
 }
+
+/* Графики «Projects» (№913): линии правок помощника и дизайнера — цвета и пунктир как на странице задач компьютера */
+body.tb-body { --c-hlp: #3f78b5; --c-des: #8a63c4; }
+body.tb-body.dark-theme { --c-hlp: #7fb0e6; --c-des: #b89be6; }
+.pc-line-hlp { stroke: var(--c-hlp); stroke-dasharray: 5 4; stroke-width: 2; }
+.pc-line-des { stroke: var(--c-des); stroke-dasharray: 5 4; stroke-width: 2; }
+.pc-lg-hlp::before { background: var(--c-hlp); }
+.pc-lg-des::before { background: var(--c-des); }
