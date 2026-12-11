@@ -21,5 +21,6 @@ dist-ssr
 *.ntvs*
 *.njsproj
 *.sln
-# Nested clone
-nuri.life/
+
+# Кеш Firebase CLI
+.firebase/
