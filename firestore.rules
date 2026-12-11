@@ -8,12 +8,45 @@ service cloud.firestore {
       // User document itself
       allow read, write: if request.auth != null && request.auth.uid == userId;
       
-      // All subcollections inside the user's document (tasks, notes, habits, transactions, categories, settings)
-      match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+      // All subcollections inside the user's document (tasks, notes, habits, transactions, categories, settings),
+      // except the two task-sync collections below
+      match /{coll}/{rest=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId
+          && !(coll in ['taskBoard', 'taskActions']);
+      }
+
+      // «All tasks»: snapshot written only by the sync service on the owner's computer (admin key)
+      match /taskBoard/{docId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // «All tasks»: change requests from the site; the sync service applies them and sets status.
+      // The site may only create a new request, never change or delete one.
+      match /taskActions/{actionId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+          && validAction(request.resource.data);
       }
     }
     
+    function strMax(d, k, n) {
+      return !(k in d) || (d[k] is string && d[k].size() <= n);
+    }
+
+    function validAction(d) {
+      return d.keys().hasOnly(['type', 'taskId', 'cells', 'values', 'move', 'result', 'text', 'closed',
+                               'title', 'description', 'section', 'project', 'who', 'due', 'status', 'createdAt'])
+        && d.type in ['add', 'edit', 'close', 'answer', 'closeThread']
+        && d.status == 'new'
+        && d.createdAt == request.time
+        && strMax(d, 'taskId', 40) && strMax(d, 'move', 10) && strMax(d, 'result', 2000) && strMax(d, 'text', 4000)
+        && strMax(d, 'title', 200) && strMax(d, 'description', 2000) && strMax(d, 'section', 10)
+        && strMax(d, 'project', 20) && strMax(d, 'who', 10) && strMax(d, 'due', 10)
+        && (!('cells' in d) || (d.cells is list && d.cells.size() <= 40))
+        && (!('values' in d) || (d.values is map && d.values.size() <= 40))
+        && (!('closed' in d) || d.closed is bool);
+    }
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;

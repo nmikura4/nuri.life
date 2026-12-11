@@ -1,0 +1,313 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle, X } from 'lucide-react';
+import {
+  PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
+  priorityKey, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, actionState, describeAction,
+} from '../../utils/allTasks';
+import '../Tasks/TasksBoard.css';
+import './AllTasks.css';
+
+const PAGE = 150; // строк на раздел до «Show more»: в файле Veyvo сотни закрытых задач
+
+const StatusIcon = ({ kind }) => {
+  if (kind === 'done') return <CircleCheck size={16} className="tb-ic tb-ic-done" aria-label="Done" />;
+  if (kind === 'progress') return <RefreshCw size={16} className="tb-ic tb-ic-progress" aria-label="In progress" />;
+  if (kind === 'paused') return <Pause size={16} className="tb-ic tb-ic-todo" aria-label="Paused" />;
+  return <CircleDashed size={16} className="tb-ic tb-ic-todo" aria-label="Not started" />;
+};
+
+const SKIP_IN_DETAILS = new Set(['№', 'Задача']);
+
+/** Отправка с ошибкой проверки на месте (поля пусты, слишком длинно) */
+const useSubmit = (onSend) => {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (build, after) => {
+    setError('');
+    let action;
+    try {
+      action = build();
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
+    if (!action) { after?.(); return; }
+    setBusy(true);
+    try {
+      await onSend(action);
+      after?.();
+    } catch (e) {
+      setError(`Not sent: ${e.message || e}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { error, busy, submit };
+};
+
+const EditForm = ({ task, onSend, onDone }) => {
+  const columns = task.head.filter(c => c !== '№');
+  const [values, setValues] = useState(() => Object.fromEntries(columns.map(c => [c, cell(task, c)])));
+  const here = priorityKey(task);
+  const [move, setMove] = useState(here);
+  const { error, busy, submit } = useSubmit(onSend);
+  return (
+    <form className="at-form" onSubmit={(e) => { e.preventDefault(); submit(() => editAction(task, values, move), onDone); }}>
+      {columns.map(c => (
+        <label key={c} className="at-field">
+          <span>{c}</span>
+          <textarea rows={c === 'Задача' || String(values[c]).length < 80 ? 1 : 4} value={values[c]}
+            onChange={(e) => setValues(v => ({ ...v, [c]: e.target.value }))} />
+        </label>
+      ))}
+      {here && (
+        <label className="at-field">
+          <span>Priority section</span>
+          <select value={move} onChange={(e) => setMove(e.target.value)}>
+            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+      )}
+      {error && <p className="at-error" role="alert">{error}</p>}
+      <div className="tb-box-actions">
+        <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Save</button>
+        <button type="button" className="tb-btn" onClick={onDone}>Cancel</button>
+      </div>
+    </form>
+  );
+};
+
+const CloseForm = ({ task, onSend, onDone }) => {
+  const [result, setResult] = useState('');
+  const { error, busy, submit } = useSubmit(onSend);
+  return (
+    <form className="at-form" onSubmit={(e) => { e.preventDefault(); submit(() => closeAction(task, result), onDone); }}>
+      <label className="at-field">
+        <span>Result (optional)</span>
+        <textarea rows={2} value={result} onChange={(e) => setResult(e.target.value)} />
+      </label>
+      {error && <p className="at-error" role="alert">{error}</p>}
+      <div className="tb-box-actions">
+        <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}><CircleCheck size={14} /> Close task</button>
+        <button type="button" className="tb-btn" onClick={onDone}>Cancel</button>
+      </div>
+    </form>
+  );
+};
+
+const Thread = ({ task, thread, onSend }) => {
+  const [text, setText] = useState('');
+  const { error, busy, submit } = useSubmit(onSend);
+  const messages = thread?.messages || [];
+  return (
+    <div className="at-thread">
+      {messages.map((m, i) => (
+        <div key={i} className={`at-msg at-msg-${m.from === 'owner' ? 'me' : 'them'}`}>
+          <small>{m.from === 'owner' ? 'You' : 'Claude'} · {String(m.at || '').replace('T', ' ').slice(0, 16)}</small>
+          <p className="tb-pre">{m.text}</p>
+        </div>
+      ))}
+      {thread?.closed && <p className="tb-muted">Question closed {String(thread.closed).slice(0, 10)}</p>}
+      <form onSubmit={(e) => { e.preventDefault(); submit(() => answerAction(task, text), () => setText('')); }}>
+        <textarea className="at-reply" rows={2} placeholder="Answer…" aria-label="Answer" value={text} onChange={(e) => setText(e.target.value)} />
+        {error && <p className="at-error" role="alert">{error}</p>}
+        <div className="tb-box-actions">
+          <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Send</button>
+          {messages.length > 0 && (
+            <button type="button" className="tb-btn" disabled={busy}
+              onClick={() => submit(() => closeThreadAction(task, !thread?.closed))}>
+              {thread?.closed ? 'Reopen question' : 'Close question'}
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+};
+
+const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
+  const [mode, setMode] = useState('');
+  const toggle = () => onToggle(task.id);
+  const details = task.head.filter(c => !SKIP_IN_DETAILS.has(c)).map(c => [c, cell(task, c)]).filter(([, v]) => v && v !== '—' && v !== '-');
+  const openThread = thread && thread.messages?.length > 0 && !thread.closed;
+  return (
+    <>
+      <tr className={`tb-row${task.done ? ' is-done' : ''}`} tabIndex={0} aria-expanded={expanded}
+        onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>
+        <td className="at-code">{task.code}-{task.num.replace(/^[NЛ]/, '')}</td>
+        <td className="tb-t">
+          <span className="tb-caret"><ChevronRight size={13} /></span>
+          {task.title || 'Untitled'}
+          {openThread && <MessageCircle size={13} className="at-q" aria-label="Open question" />}
+        </td>
+        <td className="tb-st"><StatusIcon kind={task.status} /></td>
+        <td className="at-who">{WHO_LABELS[task.who] || <span className="tb-muted">—</span>}</td>
+        <td className="tb-due">{task.due && task.due !== '-' && task.due !== '—' ? task.due : <span className="tb-muted">—</span>}</td>
+      </tr>
+      {expanded && (
+        <tr className="tb-detail">
+          <td colSpan={5}>
+            <div className="tb-box">
+              {mode === 'edit' && <EditForm task={task} onSend={onSend} onDone={() => setMode('')} />}
+              {mode === 'close' && <CloseForm task={task} onSend={onSend} onDone={() => setMode('')} />}
+              {!mode && (
+                <>
+                  {details.length ? details.map(([label, value]) => (
+                    <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
+                  )) : <p className="tb-muted">No details.</p>}
+                  {task.editable ? (
+                    <div className="tb-box-actions">
+                      <button type="button" className="tb-btn" onClick={() => setMode('edit')}><Pencil size={14} /> Edit</button>
+                      <button type="button" className="tb-btn" onClick={() => setMode('close')}><CircleCheck size={14} /> Close</button>
+                    </div>
+                  ) : <p className="tb-note">{task.done ? 'Closed task — view only.' : `${task.project} tasks are view only for now.`}</p>}
+                  {canAnswer(task) && !task.done && <Thread task={task} thread={thread} onSend={onSend} />}
+                </>
+              )}
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+};
+
+const AddForm = ({ onSend, onDone }) => {
+  const [form, setForm] = useState({ title: '', description: '', project: 'Veyvo', section: 'mid', who: 'claude', due: '' });
+  const { error, busy, submit } = useSubmit(onSend);
+  const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
+  return (
+    <form className="tb-box at-form at-add" onSubmit={(e) => { e.preventDefault(); submit(() => addAction(form), onDone); }}>
+      <label className="at-field"><span>Task</span><input value={form.title} onChange={set('title')} maxLength={200} autoFocus /></label>
+      <label className="at-field"><span>What it includes</span><textarea rows={2} value={form.description} onChange={set('description')} maxLength={2000} /></label>
+      <div className="at-row">
+        <label className="at-field"><span>Project</span>
+          <select value={form.project} onChange={set('project')}><option>Veyvo</option><option>nuri.life</option></select></label>
+        <label className="at-field"><span>Priority</span>
+          <select value={form.section} onChange={set('section')}>
+            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select></label>
+        <label className="at-field"><span>Who</span>
+          <select value={form.who} onChange={set('who')}>
+            {Object.entries(WHO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select></label>
+        <label className="at-field"><span>Due</span><input type="date" value={form.due} onChange={set('due')} /></label>
+      </div>
+      {error && <p className="at-error" role="alert">{error}</p>}
+      <div className="tb-box-actions">
+        <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Add</button>
+        <button type="button" className="tb-btn" onClick={onDone}>Cancel</button>
+      </div>
+    </form>
+  );
+};
+
+const AllTasksBoard = ({ tasks = [], threads = {}, meta = null, missing = [], actions = [], loading = false, loadError = '', onSend }) => {
+  const [project, setProject] = useState('');
+  const [show, setShow] = useState('open');
+  const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(() => new Set());
+  const [adding, setAdding] = useState(false);
+  const [limits, setLimits] = useState({});
+
+  // палитра доски задач на всю страницу, как у /tasks
+  useEffect(() => {
+    document.body.classList.add('tb-body');
+    return () => document.body.classList.remove('tb-body');
+  }, []);
+
+  const counts = useMemo(() => projectCounts(tasks, show), [tasks, show]);
+  const sections = useMemo(() => groupSections(filterTasks(tasks, { project, show, query })), [tasks, project, show, query]);
+  const toggle = (id) => setExpanded(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const recent = actions.slice(0, 8);
+  const synced = meta?.syncedAt ? String(meta.syncedAt).replace('T', ' ').slice(0, 16) : '';
+
+  return (
+    <div className="main-content tb at">
+      <div className="tb-top">
+        <header className="tb-header">
+          <h1>All tasks</h1>
+          <div className="tb-header-actions">
+            {synced && <span className="tb-muted at-synced" title="When the computer last sent the task list">Updated {synced}</span>}
+            <button type="button" className="tb-btn tb-btn-primary" onClick={() => setAdding(a => !a)}>
+              {adding ? <><X size={15} /> Cancel</> : <><Plus size={15} /> New task</>}
+            </button>
+          </div>
+        </header>
+      </div>
+
+      {adding && <AddForm onSend={onSend} onDone={() => setAdding(false)} />}
+
+      {recent.length > 0 && (
+        <ul className="at-actions" aria-label="Recent changes">
+          {recent.map(a => {
+            const st = actionState(a);
+            return <li key={a.id} className={`at-act at-act-${st.tone}`}><b>{describeAction(a)}</b> — {st.text}</li>;
+          })}
+        </ul>
+      )}
+
+      {loadError && <p className="at-error" role="alert">{loadError}</p>}
+      {meta?.problems?.length > 0 && <p className="at-error">Computer reports: {meta.problems.join('; ')}</p>}
+      {missing.length > 0 && <p className="tb-note">Still loading: {missing.join(', ')}</p>}
+
+      <nav className="tb-toc" aria-label="Projects">
+        <button type="button" className={project === '' ? 'on' : ''} aria-pressed={project === ''} onClick={() => setProject('')}>
+          All <span>{Object.values(counts).reduce((s, n) => s + n, 0)}</span>
+        </button>
+        {PROJECT_ORDER.filter(code => counts[code] || project === code).map(code => (
+          <button type="button" key={code} className={project === code ? 'on' : ''} aria-pressed={project === code} onClick={() => setProject(code)}>
+            {PROJECT_LABELS[code]} <span>{counts[code] || 0}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="tb-bar">
+        <input className="tb-search" type="search" placeholder="Search or V-806…" aria-label="Search"
+          value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="tb-theme" role="group" aria-label="Show">
+          {[['open', 'Open'], ['done', 'Done'], ['all', 'All']].map(([k, label]) => (
+            <button type="button" key={k} className={show === k ? 'on' : ''} aria-pressed={show === k} onClick={() => setShow(k)}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      {loading && tasks.length === 0 && <p className="tb-empty">Loading…</p>}
+      {!loading && tasks.length === 0 && !loadError && (
+        <p className="tb-empty">No task list yet — the computer has not sent it.</p>
+      )}
+      {tasks.length > 0 && sections.length === 0 && <p className="tb-empty">Nothing found.</p>}
+
+      {sections.map(sec => {
+        const limit = limits[sec.key] || PAGE;
+        return (
+          <section key={sec.key} className={`tb-sec${sec.title.startsWith('✅') ? ' is-done' : ''}`}>
+            <h2>{sec.project} · {sec.title} <span className="tb-cnt">{sec.tasks.length}</span></h2>
+            <div className="tb-panel tb-wrap">
+              <table>
+                <thead><tr><th>№</th><th>Task</th><th>Status</th><th>Who</th><th>Due</th></tr></thead>
+                <tbody>
+                  {sec.tasks.slice(0, limit).map(t => (
+                    <TaskRow key={t.id} task={t} thread={canAnswer(t) ? threads[t.num] : null}
+                      expanded={expanded.has(t.id)} onToggle={toggle} onSend={onSend} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {sec.tasks.length > limit && (
+              <button type="button" className="tb-btn at-more" onClick={() => setLimits(l => ({ ...l, [sec.key]: limit + PAGE }))}>
+                Show more ({sec.tasks.length - limit})
+              </button>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+};
+
+export default AllTasksBoard;

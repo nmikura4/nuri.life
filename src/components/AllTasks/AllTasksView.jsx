@@ -1,0 +1,52 @@
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from 'firebase/firestore';
+import { db } from '../../firebase';
+import { readBoard } from '../../utils/allTasks';
+import AllTasksBoard from './AllTasksBoard';
+
+/**
+ * Данные для «All tasks»: снимок задач (users/{uid}/taskBoard, пишет служба на компьютере шефа)
+ * и последние просьбы об изменении (users/{uid}/taskActions, пишет сайт, статус ставит служба).
+ */
+const AllTasksView = ({ user }) => {
+  const uid = user?.uid;
+  const [docs, setDocs] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actions, setActions] = useState([]);
+
+  useEffect(() => {
+    // при выходе App показывает экран входа, этот экран размонтируется — сбрасывать состояние при смене uid не нужно
+    if (!uid) return undefined;
+    const unsubBoard = onSnapshot(collection(db, 'users', uid, 'taskBoard'), (snap) => {
+      const next = {};
+      snap.forEach(d => { next[d.id] = d.data(); });
+      setDocs(next);
+      setLoading(false);
+    }, (err) => {
+      setLoadError(`Task list did not load: ${err.message || err.code}`);
+      setLoading(false);
+    });
+    const q = query(collection(db, 'users', uid, 'taskActions'), orderBy('createdAt', 'desc'), limit(20));
+    const unsubActions = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+      setActions(snap.docs.map(d => ({ id: d.id, ...d.data(), pending: d.metadata.hasPendingWrites })));
+    }, (err) => {
+      setLoadError(`Changes did not load: ${err.message || err.code}`);
+    });
+    return () => { unsubBoard(); unsubActions(); };
+  }, [uid]);
+
+  const board = useMemo(() => readBoard(docs), [docs]);
+
+  const onSend = useCallback(async (action) => {
+    if (!uid) throw new Error('Not signed in');
+    await addDoc(collection(db, 'users', uid, 'taskActions'), { ...action, status: 'new', createdAt: serverTimestamp() });
+  }, [uid]);
+
+  return (
+    <AllTasksBoard tasks={board.tasks} threads={board.threads} meta={board.meta} missing={board.missing}
+      actions={actions} loading={loading} loadError={loadError} onSend={onSend} />
+  );
+};
+
+export default AllTasksView;

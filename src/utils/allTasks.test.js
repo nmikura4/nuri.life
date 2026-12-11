@@ -1,0 +1,77 @@
+import { describe, it, expect } from 'vitest';
+import { readBoard, filterTasks, groupSections, projectCounts, editAction, closeAction, answerAction, addAction, actionState, priorityKey } from './allTasks';
+
+const head = ['№', 'Задача', 'Кто', 'Срок'];
+const t = (over) => ({ id: 'V-1', code: 'V', project: 'Veyvo', num: '1', section: '🔴 Высокий приоритет', head,
+  cells: ['1', 'Fix login', '🤖 Claude', '2026-12-12'], title: 'Fix login', status: 'todo', who: 'claude', due: '2026-12-12',
+  done: false, editable: true, order: 1, ...over });
+
+describe('readBoard', () => {
+  it('берёт только куски из meta и помечает недостающие', () => {
+    const docs = {
+      meta: { chunks: ['V-open-0', 'V-open-1', 'threads'] },
+      'V-open-0': { tasks: [t()] },
+      'old-chunk': { tasks: [t({ id: 'V-9' })] },
+      threads: { part: 'threads', threads: { 1: { messages: [{ text: 'hi' }] } } },
+    };
+    const b = readBoard(docs);
+    expect(b.tasks.map(x => x.id)).toEqual(['V-1']);
+    expect(b.missing).toEqual(['V-open-1']);
+    expect(b.threads[1].messages).toHaveLength(1);
+  });
+  it('пустая база', () => {
+    expect(readBoard({})).toMatchObject({ tasks: [], threads: {}, meta: null, missing: [] });
+  });
+});
+
+describe('filterTasks / groupSections / projectCounts', () => {
+  const tasks = [t(), t({ id: 'V-2', num: '2', title: 'Done one', cells: ['2', 'Done one', '', ''], done: true, section: '✅ Готово' }),
+    t({ id: 'Y-5', code: 'Y', project: 'Yuvam', num: '5', title: 'Map', cells: ['5', 'Map'], editable: false })];
+  it('открытые / готовые / проект / поиск по коду', () => {
+    expect(filterTasks(tasks).map(x => x.id)).toEqual(['V-1', 'Y-5']);
+    expect(filterTasks(tasks, { show: 'done' }).map(x => x.id)).toEqual(['V-2']);
+    expect(filterTasks(tasks, { project: 'Y', show: 'all' }).map(x => x.id)).toEqual(['Y-5']);
+    expect(filterTasks(tasks, { query: 'y-5', show: 'all' }).map(x => x.id)).toEqual(['Y-5']);
+    expect(filterTasks(tasks, { query: 'login' }).map(x => x.id)).toEqual(['V-1']);
+  });
+  it('разделы: Veyvo раньше Yuvam; счётчики', () => {
+    expect(groupSections(filterTasks(tasks)).map(s => s.project)).toEqual(['Veyvo', 'Yuvam']);
+    expect(projectCounts(tasks, 'open')).toEqual({ V: 1, Y: 1 });
+  });
+});
+
+describe('действия', () => {
+  it('правка: только изменённые столбцы, № не меняется', () => {
+    const a = editAction(t(), { '№': '999', 'Задача': 'Fix login', 'Срок': '2026-12-20' });
+    expect(a).toEqual({ type: 'edit', taskId: 'V-1', cells: t().cells, values: { 'Срок': '2026-12-20' }, move: '' });
+  });
+  it('правка без изменений - null; перенос раздела', () => {
+    expect(editAction(t(), { 'Задача': 'Fix login' })).toBeNull();
+    expect(priorityKey(t())).toBe('high');
+    expect(editAction(t(), {}, 'low').move).toBe('low');
+    expect(editAction(t(), {}, 'high')).toBeNull();
+  });
+  it('пустое название и слишком длинный текст - ошибка', () => {
+    expect(() => editAction(t(), { 'Задача': '  ' })).toThrow();
+    expect(() => editAction(t(), { 'Срок': 'x'.repeat(20001) })).toThrow();
+  });
+  it('закрыть, ответ', () => {
+    expect(closeAction(t(), 'x'.repeat(3000)).result).toHaveLength(2000);
+    expect(() => answerAction(t(), '   ')).toThrow();
+    expect(answerAction(t(), ' ok ')).toEqual({ type: 'answer', taskId: 'V-1', text: 'ok' });
+  });
+  it('новая задача: проверки полей', () => {
+    const ok = { title: 'New', due: '2026-12-20' };
+    expect(addAction(ok)).toMatchObject({ type: 'add', title: 'New', project: 'Veyvo', section: 'mid', who: 'claude' });
+    expect(() => addAction({ ...ok, title: ' ' })).toThrow();
+    expect(() => addAction({ ...ok, title: 'x'.repeat(201) })).toThrow();
+    expect(() => addAction({ ...ok, due: '' })).toThrow();
+    expect(() => addAction({ ...ok, project: 'Yuvam' })).toThrow();
+    expect(() => addAction({ ...ok, section: 'urgent' })).toThrow();
+  });
+  it('состояние просьбы', () => {
+    expect(actionState({ status: 'new', pending: true }).tone).toBe('wait');
+    expect(actionState({ status: 'done', message: 'Готово' })).toEqual({ tone: 'done', text: 'Готово' });
+    expect(actionState({ status: 'error', message: 'Задача не найдена' }).tone).toBe('error');
+  });
+});

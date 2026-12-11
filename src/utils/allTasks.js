@@ -1,0 +1,129 @@
+/**
+ * «Все задачи» (№913 Veyvo): задачи всех проектов шефа. Источник правды — ЗАДАЧИ.md на компьютере шефа;
+ * служба tools/nuri-sync.py кладёт снимок в users/{uid}/taskBoard/* (несколько больших документов),
+ * а сайт пишет просьбы об изменении в users/{uid}/taskActions — служба применяет их и ставит status done/error.
+ */
+
+export const PROJECT_LABELS = { V: 'Veyvo', N: 'nuri.life', 'Л': 'Личное', Y: 'Yuvam', VG: 'Village' };
+export const PROJECT_ORDER = ['V', 'N', 'Л', 'Y', 'VG'];
+export const WHO_LABELS = { claude: '🤖 Claude', both: '🤝 Together', you: '👤 You' };
+export const PRIORITY_SECTIONS = {
+  high: '🔴 Высокий приоритет',
+  mid: '🟡 Средний приоритет',
+  low: '🟢 Низкий приоритет',
+};
+export const LIMITS = { text: 20000, title: 200, description: 2000, answer: 4000, result: 2000 };
+
+/** Документы taskBoard → { tasks, threads, meta }. Документы, которых нет в meta.chunks, — устаревшие, их не берём. */
+export function readBoard(docs) {
+  const meta = docs.meta || null;
+  const chunks = meta && Array.isArray(meta.chunks) ? meta.chunks : Object.keys(docs).filter(k => k !== 'meta');
+  const tasks = [];
+  let threads = {};
+  for (const id of chunks) {
+    const doc = docs[id];
+    if (!doc) continue;
+    if (doc.part === 'threads') threads = doc.threads || {};
+    else if (Array.isArray(doc.tasks)) tasks.push(...doc.tasks);
+  }
+  const missing = chunks.filter(id => !docs[id]);
+  return { tasks, threads, meta, missing };
+}
+
+/** Значение столбца по его названию */
+export const cell = (task, column) => {
+  const i = Array.isArray(task.head) ? task.head.indexOf(column) : -1;
+  return i >= 0 && Array.isArray(task.cells) ? task.cells[i] ?? '' : '';
+};
+
+export function filterTasks(tasks, { project = '', show = 'open', query = '' } = {}) {
+  const q = query.trim().toLowerCase();
+  return tasks.filter(t => {
+    if (project && t.code !== project) return false;
+    if (show === 'open' && t.done) return false;
+    if (show === 'done' && !t.done) return false;
+    if (!q) return true;
+    return t.id.toLowerCase() === q || `${t.code}-${t.num}`.toLowerCase().includes(q)
+      || (t.cells || []).some(c => String(c).toLowerCase().includes(q));
+  });
+}
+
+/** Разделы в порядке файла: «Проект · раздел» */
+export function groupSections(tasks) {
+  const map = new Map();
+  for (const t of [...tasks].sort((a, b) => PROJECT_ORDER.indexOf(a.code) - PROJECT_ORDER.indexOf(b.code)
+    || (a.project === b.project ? 0 : a.project < b.project ? -1 : 1) || a.order - b.order)) {
+    const key = `${t.project}|${t.section}`;
+    if (!map.has(key)) map.set(key, { key, project: t.project, title: t.section, tasks: [] });
+    map.get(key).tasks.push(t);
+  }
+  return [...map.values()];
+}
+
+export function projectCounts(tasks, show) {
+  const counts = {};
+  for (const t of tasks) {
+    if (show === 'open' && t.done) continue;
+    if (show === 'done' && !t.done) continue;
+    counts[t.code] = (counts[t.code] || 0) + 1;
+  }
+  return counts;
+}
+
+/** Ключ priority-раздела, если задача в одном из трёх разделов приоритета Veyvo */
+export const priorityKey = (task) => (task.code === 'V'
+  ? Object.keys(PRIORITY_SECTIONS).find(k => PRIORITY_SECTIONS[k] === task.section) || ''
+  : '');
+
+/** Ответы в вопросе — только у задач файла Veyvo (V, N, Л) */
+export const canAnswer = (task) => task.project === 'Veyvo';
+
+/** Просьба «изменить»: только изменённые столбцы; № не меняется. Возвращает null, если менять нечего. */
+export function editAction(task, values, move = '') {
+  const changed = {};
+  for (const [col, value] of Object.entries(values)) {
+    if (col === '№') continue;
+    if (String(value) !== String(cell(task, col))) changed[col] = String(value);
+  }
+  const here = priorityKey(task);
+  const moving = move && here && move !== here ? move : '';
+  if (!Object.keys(changed).length && !moving) return null;
+  if ('Задача' in changed && !changed['Задача'].trim()) throw new Error('Task title cannot be empty');
+  for (const [col, value] of Object.entries(changed)) {
+    if (value.length > LIMITS.text) throw new Error(`«${col}» is longer than ${LIMITS.text} characters`);
+  }
+  return { type: 'edit', taskId: task.id, cells: task.cells, values: changed, move: moving };
+}
+
+export const closeAction = (task, result) => ({ type: 'close', taskId: task.id, cells: task.cells, result: result.slice(0, LIMITS.result) });
+
+export function answerAction(task, text) {
+  const t = text.trim();
+  if (!t) throw new Error('Write a message first');
+  if (t.length > LIMITS.answer) throw new Error(`Message is longer than ${LIMITS.answer} characters`);
+  return { type: 'answer', taskId: task.id, text: t };
+}
+
+export const closeThreadAction = (task, closed) => ({ type: 'closeThread', taskId: task.id, closed: !!closed });
+
+export function addAction({ title, description = '', project = 'Veyvo', section = 'mid', who = 'claude', due }) {
+  const t = String(title || '').trim();
+  if (!t) throw new Error('Task title is required');
+  if (t.length > LIMITS.title) throw new Error(`Title is longer than ${LIMITS.title} characters`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(due || ''))) throw new Error('Pick a due date');
+  if (!['Veyvo', 'nuri.life'].includes(project)) throw new Error('New tasks can go to Veyvo or nuri.life only');
+  if (!PRIORITY_SECTIONS[section] || !WHO_LABELS[who]) throw new Error('Wrong priority or owner');
+  return { type: 'add', title: t, description: String(description).trim().slice(0, LIMITS.description), project, section, who, due };
+}
+
+/** Текст состояния просьбы для пользователя */
+export function actionState(action) {
+  if (action.status === 'done') return { tone: 'done', text: action.message || 'Applied' };
+  if (action.status === 'error') return { tone: 'error', text: action.message || 'Not applied' };
+  return { tone: 'wait', text: action.pending ? 'Not sent yet (offline)' : 'Waiting for the computer to apply it' };
+}
+
+export const describeAction = (a) => {
+  const what = { add: 'New task', edit: 'Edit', close: 'Close', answer: 'Answer', closeThread: 'Question' }[a.type] || a.type;
+  return a.type === 'add' ? `${what}: ${a.title || ''}` : `${what} ${a.taskId || ''}`;
+};
