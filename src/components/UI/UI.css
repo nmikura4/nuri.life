@@ -29,8 +29,7 @@
 
 .neu-btn:hover::before {
   box-shadow: 
-    5px 5px 10px var(--shadow-color),
-    -5px -5px 10px var(--highlight-color);
+    5px 5px 10px var(--shadow-color);
   transform: scale(0.95);
 }
 
@@ -71,8 +70,7 @@
 .pill-badge.priority-high {
   background: var(--accent-pink);
   box-shadow: 
-    3px 3px 6px rgba(160, 142, 114, 0.35),
-    -3px -3px 6px rgba(255, 255, 255, 0.8);
+    3px 3px 6px rgba(160, 142, 114, 0.35);
 }
 
 .modal-overlay {
@@ -125,8 +123,7 @@
 .pill-btn:hover {
   transform: translateY(-2px);
   box-shadow: 
-    12px 12px 24px var(--shadow-color),
-    -12px -12px 24px var(--highlight-color);
+    12px 12px 24px var(--shadow-color);
 }
 
 .pill-btn.primary {
@@ -142,8 +139,7 @@ body.dark-theme .pill-btn.primary {
 
 .pill-btn.primary:hover {
   box-shadow: 
-    8px 8px 16px var(--shadow-color),
-    -8px -8px 16px var(--highlight-color);
+    8px 8px 16px var(--shadow-color);
   filter: brightness(1.05);
 }
 
@@ -164,8 +160,7 @@ body.dark-theme .welcome-search-input::placeholder {
   border: none;
   background: var(--card-bg);
   box-shadow: 
-    6px 6px 12px var(--shadow-color),
-    -6px -6px 12px var(--highlight-color);
+    6px 6px 12px var(--shadow-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -176,8 +171,7 @@ body.dark-theme .welcome-search-input::placeholder {
 .neu-icon-btn:hover {
   transform: translateY(-2px);
   box-shadow: 
-    8px 8px 16px var(--shadow-color),
-    -8px -8px 16px var(--highlight-color);
+    8px 8px 16px var(--shadow-color);
 }
 .neu-icon-btn.selected {
   box-shadow: var(--shadow-inner);
@@ -330,8 +324,7 @@ body.dark-theme .category-picker-card {
   transform: translateY(-2px);
   border-color: rgba(160, 145, 120, 0.5) !important;
   box-shadow: 
-    8px 8px 16px var(--shadow-color),
-    -8px -8px 16px var(--highlight-color) !important;
+    8px 8px 16px var(--shadow-color) !important;
 }
 
 body.dark-theme .category-picker-card:hover {
