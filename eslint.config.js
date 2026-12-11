@@ -5,8 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  // nuri.life/ — старая вложенная копия проекта, functions/ — серверный код Firebase
-  globalIgnores(['dist', 'nuri.life', 'functions', 'docs', 'node_modules']),
+  // nuri.life/ — старая вложенная копия проекта
+  globalIgnores(['dist', 'nuri.life', 'docs', 'node_modules']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

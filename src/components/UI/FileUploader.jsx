@@ -27,6 +27,12 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
       return;
     }
 
+    const user = auth.currentUser;
+    if (!user) {
+      setError("Please sign in to attach files.");
+      return;
+    }
+
     if (fileData?.path) {
       try {
         const oldRef = ref(storage, fileData.path);
@@ -36,9 +42,7 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
       }
     }
 
-    const user = auth.currentUser;
-    const uid = user ? user.uid : 'anonymous';
-    const filePath = `uploads/${uid}/${folder}/${Date.now()}_${file.name}`;
+    const filePath = `uploads/${user.uid}/${folder}/${Date.now()}_${file.name}`;
     const storageRef = ref(storage, filePath);
     const uploadTask = uploadBytesResumable(storageRef, file);
 
