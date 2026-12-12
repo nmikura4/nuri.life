@@ -51,3 +51,12 @@ body.tb-body.dark-theme { --c-hlp: #7fb0e6; --c-des: #b89be6; }
 .pc-line-des { stroke: var(--c-des); stroke-dasharray: 5 4; stroke-width: 2; }
 .pc-lg-hlp::before { background: var(--c-hlp); }
 .pc-lg-des::before { background: var(--c-des); }
+
+/* Иконки вместо эмодзи (Projects): линейные, цвета палитры доски */
+.at .tb-t .at-ti { margin-right: 7px; vertical-align: -3px; color: var(--accent-2); flex-shrink: 0; }
+.at .tb-sec h2 .at-ti { margin-right: 6px; color: var(--accent-2); }
+.at .tb-sec h2 .tb-ic { margin-right: 6px; }
+.at-whov { display: inline-flex; align-items: center; gap: 6px; }
+.at-whov svg { color: var(--accent-2); }
+.at-who-both svg { color: var(--accent-coral); }
+.at-who-you svg { color: var(--i-done); }

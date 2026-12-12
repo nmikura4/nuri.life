@@ -6,7 +6,7 @@
 
 export const PROJECT_LABELS = { V: 'Veyvo', N: 'nuri.life', 'Л': 'Личное', Y: 'Yuvam', VG: 'Village' };
 export const PROJECT_ORDER = ['V', 'N', 'Л', 'Y', 'VG'];
-export const WHO_LABELS = { claude: '🤖 Claude', both: '🤝 Together', you: '👤 You' };
+export const WHO_LABELS = { claude: 'Claude', both: 'Together', you: 'You' };
 export const PRIORITY_SECTIONS = {
   high: '🔴 Высокий приоритет',
   mid: '🟡 Средний приоритет',
