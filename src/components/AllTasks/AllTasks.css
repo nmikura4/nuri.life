@@ -60,3 +60,18 @@ body.tb-body.dark-theme { --c-hlp: #7fb0e6; --c-des: #b89be6; }
 .at-whov svg { color: var(--accent-2); }
 .at-who-both svg { color: var(--accent-coral); }
 .at-who-you svg { color: var(--i-done); }
+
+/* «Today» (Veyvo №900): решения шефа карточками, остальное — таблицами доски */
+.td-sec h2 .tb-ic { margin-right: 6px; color: var(--accent-2); }
+.td-empty { margin: 0 0 0 8px; font-size: 13px; }
+.td-cards { display: flex; flex-direction: column; gap: 10px; }
+.td-card { padding: 12px 16px; border-radius: 16px; background: var(--panel-solid); border: 1px solid var(--line); }
+.td-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.td-card-head small { margin-left: auto; font-size: 11px; }
+.td-question { margin: 0 0 8px; font-size: 13px; max-height: 16em; overflow-y: auto; overflow-wrap: anywhere; }
+.td-options { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 6px; }
+.td-option { justify-content: flex-start; text-align: left; white-space: normal; height: auto; min-height: 34px; }
+.td-sent { margin: 4px 0 0; padding: 6px 10px; border-radius: 12px; font-size: 13px; background: var(--soft); }
+.td-more { margin: 8px 0 0 8px; font-size: 12px; }
+.td-card-head .at-code { width: auto; }
+.td-card-head .at-ti { margin-right: 6px; vertical-align: -3px; color: var(--accent-2); }

@@ -7,17 +7,18 @@ export const TasksViewSwitch = ({ view, onChange }) => (
   <div className="tb-theme tb-views" role="tablist" aria-label="Which tasks">
     <button type="button" role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'on' : ''} onClick={() => onChange('mine')}>Mine</button>
     <button type="button" role="tab" aria-selected={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => onChange('projects')}>Projects</button>
+    <button type="button" role="tab" aria-selected={view === 'today'} className={view === 'today' ? 'on' : ''} onClick={() => onChange('today')}>Today</button>
   </div>
 );
 
-/** Страница /tasks: вид хранится в адресе (?view=projects), чтобы ссылка и «назад» в браузере открывали тот же вид */
+/** Страница /tasks: вид хранится в адресе (?view=projects, ?view=today — Veyvo №900), чтобы ссылка и «назад» в браузере открывали тот же вид */
 const TasksHub = ({ user, ...boardProps }) => {
   const [params, setParams] = useSearchParams();
-  const view = params.get('view') === 'projects' ? 'projects' : 'mine';
-  const onChange = (v) => setParams(v === 'projects' ? { view: 'projects' } : {}, { replace: true });
+  const view = ['projects', 'today'].includes(params.get('view')) ? params.get('view') : 'mine';
+  const onChange = (v) => setParams(v === 'mine' ? {} : { view: v }, { replace: true });
   const viewSwitch = <TasksViewSwitch view={view} onChange={onChange} />;
-  return view === 'projects'
-    ? <AllTasksView user={user} viewSwitch={viewSwitch} />
+  return view !== 'mine'
+    ? <AllTasksView user={user} viewSwitch={viewSwitch} mode={view} />
     : <TasksBoardView {...boardProps} viewSwitch={viewSwitch} />;
 };
 

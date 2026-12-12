@@ -31,6 +31,14 @@ describe('TasksHub', () => {
     expect(screen.getByTestId('where').textContent).toBe('');
   });
 
+  it('адрес ?view=today открывает «Today», «Mine» убирает вид из адреса', () => {
+    setup('/tasks?view=today');
+    expect(screen.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('projects-board')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Mine' }));
+    expect(screen.getByTestId('where').textContent).toBe('');
+  });
+
   it('адрес ?view=projects сразу открывает задачи проектов', () => {
     setup('/tasks?view=projects');
     expect(screen.getByText('projects-board')).toBeTruthy();

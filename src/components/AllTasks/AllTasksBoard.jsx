@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSubmit } from './useSubmit';
 import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle, X } from 'lucide-react';
 import {
   ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
@@ -20,33 +21,6 @@ const StatusIcon = ({ kind }) => {
 };
 
 const SKIP_IN_DETAILS = new Set(['№', 'Задача']);
-
-/** Отправка с ошибкой проверки на месте (поля пусты, слишком длинно) */
-const useSubmit = (onSend) => {
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const submit = async (build, after) => {
-    setError('');
-    let action;
-    try {
-      action = build();
-    } catch (e) {
-      setError(e.message);
-      return;
-    }
-    if (!action) { after?.(); return; }
-    setBusy(true);
-    try {
-      await onSend(action);
-      after?.();
-    } catch (e) {
-      setError(`Not sent: ${e.message || e}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { error, busy, submit };
-};
 
 const EditForm = ({ task, onSend, onDone }) => {
   const columns = task.head.filter(c => c !== '№');
@@ -128,7 +102,7 @@ const Thread = ({ task, thread, onSend }) => {
   );
 };
 
-const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
+export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
   const [mode, setMode] = useState('');
   const toggle = () => onToggle(task.id);
   const details = task.head.filter(c => !SKIP_IN_DETAILS.has(c)).map(c => [c, cell(task, c)]).filter(([, v]) => v && v !== '—' && v !== '-');
