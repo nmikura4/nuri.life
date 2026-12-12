@@ -11,15 +11,16 @@ const pad = (n) => String(n).padStart(2, '0');
 export const dayKey = (d) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
 
 /**
- * Срок задачи → Date (полночь) или null. Берётся только срок-дата в начале ячейки: «12.12.2026», «≈ 04.12.2026»,
- * «14.12» (год текущий). «после выпуска 11.12», «⏸ до выхода на рынок», «—» — не срок.
+ * Срок задачи → Date (полночь) или null. Берётся только полная дата в начале ячейки: «12.12.2026», «≈ 04.12.2026».
+ * Дата без года («08.12 частично…») — заметка, не срок: так же считает Veyvo/tools/claude/session-start.py
+ * (блок «Напоминаю»), иначе страница и напоминание расходятся. «после выпуска 11.12», «⏸ …», «—» — не срок.
  */
-export function parseDue(value, today = new Date()) {
-  const m = String(value || '').trim().match(/^≈?\s*(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?(?![\d.])/);
+export function parseDue(value) {
+  const m = String(value || '').trim().match(/^≈?\s*(\d{1,2})\.(\d{1,2})\.(\d{4})(?![\d.])/);
   if (!m) return null;
   const day = Number(m[1]);
   const month = Number(m[2]);
-  const year = m[3] ? Number(m[3]) : today.getFullYear();
+  const year = Number(m[3]);
   const d = new Date(year, month - 1, day);
   if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
   return d;
@@ -32,7 +33,7 @@ export function dueTasks(tasks, today = new Date()) {
   const t0 = midnight(today).getTime();
   return tasks
     .filter(t => !t.done)
-    .map(t => ({ task: t, date: parseDue(t.due, today) }))
+    .map(t => ({ task: t, date: parseDue(t.due) }))
     .filter(x => x.date && x.date.getTime() <= t0)
     .sort((a, b) => a.date - b.date || a.task.order - b.task.order)
     .map(({ task, date }) => ({ task, overdueDays: Math.round((t0 - date.getTime()) / 86400000) }));
@@ -72,19 +73,22 @@ export function parseOptions(text) {
 }
 
 /**
- * Решения, которые ждут шефа: вопрос открыт, последнее слово за Claude, задача не закрыта.
- * Новые вопросы первыми; на страницу — не больше DECISIONS_MAX, остальное — числом.
+ * Решения, которые ждут шефа: вопрос открыт, последнее слово за Claude, задача не закрыта, и Claude не написал
+ * «принял» (accept: ответ шефа принят, вопрос осталось только закрыть) и не «делаю» (working: ход за Claude).
+ * Принятые считаются отдельно (toClose) — их закрывает шеф. Новые первыми; на страницу — не больше DECISIONS_MAX.
  */
 export function decisions(tasks, threads) {
   const byNum = new Map(tasks.filter(t => t.project === 'Veyvo').map(t => [t.num, t]));
   const all = [];
+  let toClose = 0;
   for (const [num, thread] of Object.entries(threads || {})) {
     const messages = thread?.messages || [];
     const last = messages[messages.length - 1];
     const task = byNum.get(num);
-    if (!task || task.done || thread.closed || !last || last.from === 'owner') continue;
+    if (!task || task.done || thread.closed || !last || last.from === 'owner' || last.working) continue;
+    if (last.accept) { toClose += 1; continue; }
     all.push({ task, thread, last, options: parseOptions(last.text) });
   }
   all.sort((a, b) => String(b.last.at || '').localeCompare(String(a.last.at || '')));
-  return { shown: all.slice(0, DECISIONS_MAX), more: Math.max(0, all.length - DECISIONS_MAX) };
+  return { shown: all.slice(0, DECISIONS_MAX), more: Math.max(0, all.length - DECISIONS_MAX), toClose };
 }

@@ -9,7 +9,11 @@ describe('parseDue', () => {
   it('даты из ЗАДАЧИ.md', () => {
     expect(parseDue('12.12.2026', today)).toEqual(new Date(2026, 11, 12));
     expect(parseDue('≈ 04.12.2026', today)).toEqual(new Date(2026, 11, 4));
-    expect(parseDue('14.12', today)).toEqual(new Date(2026, 11, 14));
+  });
+  it('дата без года — заметка, не срок (как в session-start.py)', () => {
+    expect(parseDue('14.12', today)).toBeNull();
+    expect(parseDue('08.12 частично (№860): подсказка', today)).toBeNull();
+    expect(parseDue('08.12 (с №861, ветка claude/2026-12-08-861)', today)).toBeNull();
   });
   it('не срок: пусто, прочерк, «после …», пауза, неверная дата', () => {
     for (const v of ['', '—', '-', 'после выпуска 11.12', '⏸ до выхода на рынок', '31.02.2026', '12.13.2026', '1.1.20261', undefined]) {
@@ -80,6 +84,18 @@ describe('decisions', () => {
     expect(r.shown.map(d => d.task.num)).toEqual(['3', '1']);
     expect(r.more).toBe(0);
   });
+  it('«принял» и «делаю» от Claude — не решение; принятые считаются к закрытию', () => {
+    const tasks = [t('1'), t('2'), t('3'), t('4', { done: true })];
+    const threads = {
+      1: { messages: [{ from: 'claude', text: 'а) x\nб) y', at: '2026-12-12T09:00' }, { from: 'claude', text: 'Принял «а»', at: '2026-12-12T09:10', accept: true }] },
+      2: { messages: [{ from: 'claude', text: 'Изучу рынок', at: '2026-12-12T09:00', working: true }] },
+      3: { messages: [{ from: 'claude', text: 'Решай: исправить оплату или оставить?', at: '2026-12-12T08:00' }] },
+      4: { messages: [{ from: 'claude', text: 'Принял', at: '2026-12-12T09:00', accept: true }] },
+    };
+    const r = decisions(tasks, threads);
+    expect(r.shown.map(d => d.task.num)).toEqual(['3']);
+    expect(r.toClose).toBe(1);
+  });
   it(`не больше ${DECISIONS_MAX}, остальное числом`, () => {
     const tasks = Array.from({ length: 13 }, (_, i) => t(String(i + 1)));
     const threads = Object.fromEntries(tasks.map((x, i) => [x.num, { messages: [{ from: 'claude', text: 'q', at: `2026-12-${String(i + 1).padStart(2, '0')}T10:00` }] }]));
@@ -89,7 +105,7 @@ describe('decisions', () => {
     expect(r.more).toBe(3);
   });
   it('пусто и без вопросов', () => {
-    expect(decisions([], {})).toEqual({ shown: [], more: 0 });
-    expect(decisions([t('1')], undefined)).toEqual({ shown: [], more: 0 });
+    expect(decisions([], {})).toEqual({ shown: [], more: 0, toClose: 0 });
+    expect(decisions([t('1')], undefined)).toEqual({ shown: [], more: 0, toClose: 0 });
   });
 });

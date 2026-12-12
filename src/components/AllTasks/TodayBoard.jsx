@@ -115,11 +115,12 @@ const TodayBoard = ({ tasks = [], threads = {}, meta = null, loading = false, lo
       {(!loading || tasks.length > 0) && (
         <>
           <Section icon={<MessageCircle size={16} className="tb-ic" />} title="Waiting for your decision" count={queue.shown.length + queue.more}
-            empty="No open questions from Claude.">
+            empty={queue.toClose > 0 ? `No open questions from Claude. ${queue.toClose} accepted answers can be closed in Projects.` : 'No open questions from Claude.'}>
             <div className="td-cards">
               {queue.shown.map(item => <Decision key={item.task.id} item={item} onSend={onSend} />)}
             </div>
             {queue.more > 0 && <p className="tb-note td-more">And {queue.more} older — in Projects (questions are marked with a bubble).</p>}
+            {queue.toClose > 0 && <p className="tb-note td-more">{queue.toClose} answered questions Claude has accepted — close them in Projects when you are happy.</p>}
           </Section>
 
           <Section icon={<CalendarClock size={16} className="tb-ic" />} title="Due today or overdue" count={due.length}
