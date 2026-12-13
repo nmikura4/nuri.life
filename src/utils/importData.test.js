@@ -56,4 +56,32 @@ describe('parseImportFile: checks (audit F12)', () => {
     expect(byId['notes/n']).toMatchObject({ content: '<p>hi</p>', canvasImage: null });
     expect(byId['ai_chat/history'].messages).toEqual([{ role: 'user', text: 'q' }, { role: 'model', text: 'a' }]);
   });
+
+  it('cleans the Excalidraw drawing of a note (Veyvo №945)', () => {
+    const img = 'data:image/png;base64,AAAA';
+    const scene = JSON.stringify({
+      type: 'nuri-excalidraw', version: 1,
+      elements: [
+        { id: 'r', type: 'rectangle', link: 'javascript:alert(1)' },
+        { id: 'l', type: 'text', link: 'https://example.com' },
+        { id: 'e', type: 'embeddable', link: 'https://evil.example' },
+        { id: 'i', type: 'image', fileId: 'f1' },
+        { id: 'j', type: 'image', fileId: 'f2' },
+        'junk',
+      ],
+      files: { f1: { id: 'f1', dataURL: img }, f2: { id: 'f2', dataURL: 'https://evil.example/x.png' }, f3: { id: 'f3', dataURL: img } },
+    });
+    const { writes } = parseImportFile(JSON.stringify({
+      notes: [{ id: 'a', excalidrawScene: scene }, { id: 'b', excalidrawScene: '{broken' }, { id: 'c', excalidrawScene: { elements: [] } }, { id: 'd' }],
+    }));
+    const byId = Object.fromEntries(writes.map(w => [w.path[1], w.data]));
+    const out = JSON.parse(byId.a.excalidrawScene);
+    expect(out.elements.map(e => e.id)).toEqual(['r', 'l', 'i', 'j']);
+    expect(out.elements[0].link).toBeNull();
+    expect(out.elements[1].link).toBe('https://example.com');
+    expect(Object.keys(out.files)).toEqual(['f1']);
+    expect(byId.b.excalidrawScene).toBeNull();
+    expect(byId.c.excalidrawScene).toBeNull();
+    expect('excalidrawScene' in byId.d).toBe(false);
+  });
 });

@@ -1,116 +1,19 @@
-import { useState, useEffect, useMemo, createContext, useContext } from 'react';
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import DOMPurify from 'dompurify';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
 import { X, Smile, Meh, Frown, Zap, Coffee, CloudRain, Tag as TagIcon } from 'lucide-react';
-import { Tldraw, DefaultSizeStyle, DefaultStylePanel, iconTypes, useEditor } from 'tldraw';
-import 'tldraw/tldraw.css';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { useConfirm } from '../../hooks/useConfirm';
 import FileUploader from '../UI/FileUploader';
 import safeStorage from '../../utils/safeStorage';
 import '../UI/UI.css';
+import { PEN_SIZE_KEY, OLD_PEN_SIZE_KEY, planDrawingSave } from './drawingScene';
 
-// Узор фона холста: передаётся в сетку tldraw через контекст (компонент Grid не получает наших props)
-const BgPatternContext = createContext('none');
+// Холст Excalidraw - отдельным куском, грузится только при открытии рисунка (Veyvo №945)
+const DrawingCanvas = lazy(() => import('./DrawingCanvas'));
 
-
-const CustomGrid = ({ x, y, z }) => {
-  const patternType = useContext(BgPatternContext) || 'none';
-  if (patternType === 'none') return null;
-
-  const baseSize = patternType === 'lines' ? 36 : (patternType === 'grid' ? 30 : 24);
-  const s = baseSize * z;
-  
-  const xo = 0.5 + x * z;
-  const yo = 0.5 + y * z;
-  const gxo = xo > 0 ? xo % s : s + (xo % s);
-  const gyo = yo > 0 ? yo % s : s + (yo % s);
-
-  const strokeColor = 'rgba(0, 0, 0, 0.08)'; 
-  const id = `custom-grid-pattern`;
-
-  return (
-    <svg className="tl-grid" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
-      <defs>
-        <pattern id={id} width={s} height={s} patternUnits="userSpaceOnUse">
-          {patternType === 'dots' && <circle cx={gxo} cy={gyo} r={1.5} fill={strokeColor} />}
-          {patternType === 'lines' && <line x1={0} y1={gyo} x2={s} y2={gyo} stroke={strokeColor} strokeWidth={1.5} />}
-          {patternType === 'grid' && (
-            <>
-              <line x1={gxo} y1={0} x2={gxo} y2={s} stroke={strokeColor} strokeWidth={1.5} />
-              <line x1={0} y1={gyo} x2={s} y2={gyo} stroke={strokeColor} strokeWidth={1.5} />
-            </>
-          )}
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
-    </svg>
-  );
-};
-
-const CustomStylePanel = (props) => {
-  const editor = useEditor();
-  const [size, setSize] = useState(() => safeStorage.getItem('tldraw_pen_size', '2'));
-
-  const handleChange = (e) => {
-    const val = e.target.value;
-    setSize(val);
-    safeStorage.setItem('tldraw_pen_size', val);
-    if (editor) {
-      const sizes = ['s', 'm', 'l', 'xl', 'xl'];
-      const sizeValue = sizes[parseInt(val, 10) - 1] || 's';
-      editor.setStyleForNextShapes(DefaultSizeStyle, sizeValue);
-      editor.setStyleForSelectedShapes(DefaultSizeStyle, sizeValue);
-    }
-  };
-
-  const sliderPercentage = ((size - 1) / 4) * 100;
-
-  return (
-    <div className="custom-tldraw-panel-wrapper" style={{ display: 'flex', flexDirection: 'column', pointerEvents: 'all' }}>
-      <div className="custom-tldraw-panel" style={{ 
-        background: 'var(--color-panel)', 
-        borderRadius: 'var(--radius-4)', 
-        boxShadow: 'var(--shadow-2)',
-        border: '1px solid var(--color-divider)',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden'
-      }}>
-        <DefaultStylePanel {...props} />
-        
-        <div style={{ height: '1px', background: 'var(--color-divider)', margin: '0 12px' }}></div>
-        
-        <div style={{ 
-          padding: '12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--color-text-1)', fontWeight: 600 }}>
-            <span>Thickness</span>
-            <span style={{ background: 'var(--color-background-1)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--color-divider)' }}>
-              {size}
-            </span>
-          </div>
-          <input 
-            type="range" 
-            min="1" max="5" step="1" 
-            value={size} 
-            onChange={handleChange} 
-            className="tldraw-like-slider"
-            style={{ 
-              '--slider-percent': `${sliderPercentage}%`
-            }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-};
 
 const COLORS = [
   { id: 'default', value: 'transparent', label: 'Default' },
@@ -145,15 +48,8 @@ const MOOD_OPTIONS = [
   { value: 'gloomy', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><CloudRain size={14} /> Gloomy</span> },
 ];
 
-const customComponents = { StylePanel: CustomStylePanel, Grid: CustomGrid };
-const customAssetUrls = {
-  icons: Object.fromEntries(
-    iconTypes.map(name => [name, `/tldraw/0_merged.svg#${name}`])
-  )
-};
 
 const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [], onOpenTask, zIndex }) => {
-  useEscapeKey(onClose);
   const confirm = useConfirm();
   const [formData, setFormData] = useState({
     title: '',
@@ -168,7 +64,13 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   
   const [file, setFile] = useState(null);
   const [tagInput, setTagInput] = useState('');
-  const [editor, setEditor] = useState(null);
+  const [drawingHandle, setDrawingHandle] = useState(null);
+  const onDrawingReady = useCallback((h) => setDrawingHandle(() => h), []);
+  const [penSize, setPenSize] = useState(() => safeStorage.getItem(PEN_SIZE_KEY, null) || safeStorage.getItem(OLD_PEN_SIZE_KEY, '2'));
+  const changePenSize = (val) => {
+    setPenSize(val);
+    safeStorage.setItem(PEN_SIZE_KEY, val);
+  };
 
   const quillModules = useMemo(() => ({
     toolbar: [
@@ -215,57 +117,18 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     setPrevIsOpen(isOpen);
   }
 
-  const handleMount = (editorInstance) => {
-    setEditor(editorInstance);
-
-    // Prevent Tldraw from hiding the UI on touch devices
-    if (editorInstance && editorInstance.sideEffects) {
-      try {
-        editorInstance.sideEffects.registerBeforeChangeHandler('instance', (prev, next) => {
-          if (next.isFocusMode || next.isPenMode) {
-            return { ...next, isFocusMode: false, isPenMode: false };
-          }
-          return next;
-        });
-      } catch (e) {
-        console.error("Failed to disable focus mode", e);
-      }
-    }
-
-    const savedSize = safeStorage.getItem('tldraw_pen_size', '2');
-    const sizes = ['s', 'm', 'l', 'xl'];
-    const sizeValue = sizes[parseInt(savedSize, 10) - 1] || 's';
-    editorInstance.setStyleForNextShapes(DefaultSizeStyle, sizeValue);
-    // Grid toggling via updateInstanceState
-    const isGrid = (formData.bgPattern || 'none') !== 'none';
-    if (editorInstance) {
-      if (typeof editorInstance.updateInstanceState === 'function') {
-        try { editorInstance.updateInstanceState({ isGridMode: isGrid }); } catch { /* метод может отсутствовать в этой версии tldraw */ }
-      }
-      if (typeof editorInstance.setGridMode === 'function') {
-        try { editorInstance.setGridMode(isGrid); } catch { /* метод может отсутствовать в этой версии tldraw */ }
-      }
-    }
-
-    if (note?.tldrawSnapshot) {
-      try {
-        editorInstance.store.loadSnapshot(note.tldrawSnapshot);
-      } catch (e) {
-        console.error("Failed to load tldraw snapshot", e);
-      }
-    }
-  };
-
-
 
   useEffect(() => {
     if (!isOpen) return;
+    // В рисунке Escape нужен холсту (закончить текст, снять выделение) и не должен закрывать его без сохранения (Veyvo №945):
+    // выход - только кнопками Cancel / Save & Exit
+    if (formData.type === 'drawing') return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, formData.type]);
 
   if (!isOpen) return null;
 
@@ -296,23 +159,15 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     }
     
     let canvasImage = note?.canvasImage || null;
-    let tldrawSnapshot = note?.tldrawSnapshot || null;
+    let excalidrawScene = note?.excalidrawScene;
 
-    if (formData.type === 'drawing' && editor) {
+    if (formData.type === 'drawing' && drawingHandle) {
       try {
-        tldrawSnapshot = editor.store.getSnapshot();
-        const shapeIds = Array.from(editor.getCurrentPageShapeIds());
-        
-        if (shapeIds.length > 0) {
-          const { blob } = await editor.toImage(shapeIds, { format: 'png', scale: 0.5 });
-          const base64data = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(blob);
-            reader.onloadend = () => resolve(reader.result);
-          });
-          canvasImage = base64data;
-        } else {
-          canvasImage = null;
+        const snap = await drawingHandle.getSnapshot();
+        if (snap) {
+          const plan = planDrawingSave({ count: snap.count, json: snap.json, hadScene: Boolean(note?.excalidrawScene), oldImage: note?.canvasImage, newImage: snap.image });
+          canvasImage = plan.canvasImage;
+          excalidrawScene = plan.excalidrawScene;
         }
       } catch (e) {
         console.error("Canvas export failed", e);
@@ -332,7 +187,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       tags: finalTags,
       file: file,
       canvasImage,
-      tldrawSnapshot,
+      ...(excalidrawScene !== undefined ? { excalidrawScene } : {}),
       updatedAt: new Date().toISOString()
     });
     onClose();
@@ -392,16 +247,6 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 value={formData.bgPattern || 'none'} 
                 onChange={(pat) => {
                   setFormData(p => ({...p, bgPattern: pat}));
-                  // Pattern change triggers grid mode toggle
-                  const isGrid = pat !== 'none';
-                  if (editor) {
-                    if (typeof editor.updateInstanceState === 'function') {
-                      try { editor.updateInstanceState({ isGridMode: isGrid }); } catch { /* метод может отсутствовать в этой версии tldraw */ }
-                    }
-                    if (typeof editor.setGridMode === 'function') {
-                      try { editor.setGridMode(isGrid); } catch { /* метод может отсутствовать в этой версии tldraw */ }
-                    }
-                  }
                 }}
                 style={{ width: '120px' }}
                 innerStyle={{
@@ -415,6 +260,20 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 ]}
               />
             </div>
+
+            <label className="drawing-modal-options">
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>Thickness:</span>
+              <input
+                type="range"
+                min="1" max="5" step="1"
+                value={penSize}
+                onChange={(e) => changePenSize(e.target.value)}
+                className="pen-size-slider"
+                aria-label="Pen thickness"
+                style={{ '--slider-percent': `${((Number(penSize) - 1) / 4) * 100}%` }}
+              />
+              <span className="pen-size-value">{penSize}</span>
+            </label>
 
             <div className="drawing-modal-actions">
               {note && (
@@ -437,9 +296,9 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           </div>
         </div>
         <div style={{ flex: 1, position: 'relative', touchAction: 'none', background: formData.canvasBg || '#ffffff', transition: 'background 0.3s ease' }}>
-          <BgPatternContext.Provider value={formData.bgPattern || 'none'}>
-            <Tldraw autoFocus={false} forceMobile={false} onMount={handleMount} components={customComponents} assetUrls={customAssetUrls} />
-          </BgPatternContext.Provider>
+          <Suspense fallback={<div className="drawing-canvas-loading">Loading canvas…</div>}>
+            <DrawingCanvas sceneJson={note?.excalidrawScene} background={formData.canvasBg} pattern={formData.bgPattern || 'none'} penSize={penSize} onReady={onDrawingReady} />
+          </Suspense>
         </div>
       </div>
     );

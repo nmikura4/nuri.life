@@ -34,6 +34,25 @@ function cleanFile(file) {
   };
 }
 
+// Drawing (Veyvo №945): only regular Excalidraw shapes; embedded web pages are dropped, element links only http(s),
+// pictures only embedded images that some element uses. A broken scene becomes null (the note opens an empty canvas).
+const SCENE_ELEMENT_TYPES = new Set(['rectangle', 'diamond', 'ellipse', 'arrow', 'line', 'freedraw', 'text', 'image', 'frame']);
+function cleanScene(raw) {
+  if (typeof raw !== 'string') return null;
+  let data;
+  try { data = JSON.parse(raw); } catch { return null; }
+  if (!isPlainObject(data) || !Array.isArray(data.elements)) return null;
+  const elements = data.elements
+    .filter(el => isPlainObject(el) && SCENE_ELEMENT_TYPES.has(el.type))
+    .map(el => (el.link == null || (typeof el.link === 'string' && /^https?:\/\//i.test(el.link)) ? el : { ...el, link: null }));
+  const used = new Set(elements.map(el => el.fileId).filter(id => typeof id === 'string'));
+  const files = {};
+  for (const [id, file] of Object.entries(isPlainObject(data.files) ? data.files : {})) {
+    if (used.has(id) && isPlainObject(file) && isDataImage(file.dataURL)) files[id] = file;
+  }
+  return JSON.stringify({ type: 'nuri-excalidraw', version: 1, elements, files });
+}
+
 function cleanRow(col, row, sanitizeHtml) {
   for (const [field, type] of Object.entries(FIELD_TYPES[col])) {
     if (row[field] === undefined || row[field] === null) continue;
@@ -49,6 +68,7 @@ function cleanRow(col, row, sanitizeHtml) {
   if (col === 'notes') {
     if (typeof out.content === 'string') out.content = sanitizeHtml(out.content);
     if ('canvasImage' in out && !isDataImage(out.canvasImage)) out.canvasImage = null;
+    if ('excalidrawScene' in out) out.excalidrawScene = cleanScene(out.excalidrawScene);
   }
   if (JSON.stringify(out).length > MAX_ROW_BYTES) throw new Error(`"${col}" item ${row.id} is too large.`);
   return out;
