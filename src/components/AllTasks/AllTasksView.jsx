@@ -46,7 +46,7 @@ const AllTasksView = ({ user, viewSwitch = null, mode = 'projects' }) => {
 
   if (mode === 'today') {
     return (
-      <TodayBoard tasks={board.tasks} threads={board.threads} meta={board.meta}
+      <TodayBoard tasks={board.tasks} threads={board.threads} charts={board.charts} meta={board.meta}
         loading={loading} loadError={loadError} onSend={onSend} viewSwitch={viewSwitch} />
     );
   }

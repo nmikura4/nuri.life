@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDue, dueTasks, doneToday, screenTasks, parseOptions, decisions, DECISIONS_MAX } from './today';
+import { parseDue, dueTasks, doneToday, screenTasks, parseOptions, decisions, DECISIONS_MAX, todayCounts, recentDays, overdueByAge } from './today';
 
 const today = new Date(2026, 11, 12, 15, 30);
 const task = (over) => ({ id: 'V-1', code: 'V', project: 'Veyvo', num: '1', section: 'S', head: ['№', 'Задача'], cells: ['1', 'T'],
@@ -107,5 +107,63 @@ describe('decisions', () => {
   it('пусто и без вопросов', () => {
     expect(decisions([], {})).toEqual({ shown: [], more: 0, toClose: 0 });
     expect(decisions([t('1')], undefined)).toEqual({ shown: [], more: 0, toClose: 0 });
+  });
+});
+
+describe('todayCounts (№940 а)', () => {
+  it('просрочено и срок сегодня делятся по overdueDays; решения = показанные + остальные', () => {
+    const due = [{ task: task({}), overdueDays: 0 }, { task: task({}), overdueDays: 3 }, { task: task({}), overdueDays: 20 }];
+    expect(todayCounts({ queue: { shown: [1, 2], more: 5 }, due, done: [1], screens: [] }))
+      .toEqual({ decisions: 7, overdue: 2, dueToday: 1, doneToday: 1, screens: 0 });
+  });
+  it('пусто — нули, без падения на пустой очереди', () => {
+    expect(todayCounts({ queue: null, due: [], done: [], screens: [] }))
+      .toEqual({ decisions: 0, overdue: 0, dueToday: 0, doneToday: 0, screens: 0 });
+  });
+});
+
+describe('recentDays (№940 б)', () => {
+  const chart = {
+    today: '2026-12-13',
+    doneByDay: { '2026-12-13': 4, '2026-11-30': 2, '2026-11-29': 9, '2026-12-01': -3, '2026-12-02': 'x' },
+    helperByDay: { '2026-12-12': 6 }, designerByDay: { '2026-12-05': 1 }, plannedByDay: { '2026-12-13': 3, '2026-12-14': 8 },
+  };
+  it('14 дней до chart.today включительно, через границу месяца', () => {
+    const list = recentDays(chart, 14);
+    expect(list).toHaveLength(14);
+    expect(list[0].key).toBe('2026-11-30');
+    expect(list[13].key).toBe('2026-12-13');
+    expect(list[0]).toMatchObject({ day: 30, month: 10, done: 2 });
+    expect(list[13]).toMatchObject({ done: 4, planned: 3 });
+    expect(list.find(p => p.key === '2026-12-12').helper).toBe(6);
+    expect(list.find(p => p.key === '2026-12-05').designer).toBe(1);
+  });
+  it('день до окна и после «сегодня» не попадают; отрицательные и не числа — 0', () => {
+    const list = recentDays(chart, 14);
+    expect(list.some(p => p.key === '2026-11-29' || p.key === '2026-12-14')).toBe(false);
+    expect(list.find(p => p.key === '2026-12-01').done).toBe(0);
+    expect(list.find(p => p.key === '2026-12-02').done).toBe(0);
+  });
+  it('без chart.today — дата устройства; без данных — пустой список', () => {
+    expect(recentDays({ doneByDay: {} }, 3, new Date(2026, 0, 1, 9)).map(p => p.key)).toEqual(['2025-12-30', '2025-12-31', '2026-01-01']);
+    expect(recentDays(null)).toEqual([]);
+    expect(recentDays(undefined)).toEqual([]);
+  });
+});
+
+describe('overdueByAge (№940 в)', () => {
+  const d = (days, who) => ({ task: task({ who }), overdueDays: days });
+  it('корзины по границам и «Кто»; неизвестный «Кто» — other', () => {
+    const rows = overdueByAge([d(0, 'you'), d(1, 'claude'), d(3, 'claude'), d(4, 'both'), d(7, ''), d(8, 'claude'), d(14, 'you'), d(15, 'both'), d(400, 'claude')]);
+    const by = Object.fromEntries(rows.map(r => [r.key, r]));
+    expect(by.today).toMatchObject({ total: 1, by: { claude: 0, both: 0, you: 1, other: 0 } });
+    expect(by.d1).toMatchObject({ total: 2, by: { claude: 2 } });
+    expect(by.d4).toMatchObject({ total: 2, by: { both: 1, other: 1 } });
+    expect(by.d8).toMatchObject({ total: 2, by: { claude: 1, you: 1 } });
+    expect(by.d15).toMatchObject({ total: 2, by: { both: 1, claude: 1 } });
+    expect(rows.reduce((s, r) => s + r.total, 0)).toBe(9);
+  });
+  it('пусто — пять корзин по нулям', () => {
+    expect(overdueByAge([]).map(r => r.total)).toEqual([0, 0, 0, 0, 0]);
   });
 });

@@ -92,3 +92,64 @@ export function decisions(tasks, threads) {
   all.sort((a, b) => String(b.last.at || '').localeCompare(String(a.last.at || '')));
   return { shown: all.slice(0, DECISIONS_MAX), more: Math.max(0, all.length - DECISIONS_MAX), toClose };
 }
+
+/* ---------- Графики Today (Veyvo №940, шеф 13.12: а + б + в) ---------- */
+
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const num = (map, key) => {
+  const v = map && typeof map === 'object' ? map[key] : 0;
+  return Number.isFinite(v) && v > 0 ? v : 0;
+};
+
+/** а) Цифры сверху: ждут решения, просрочено, срок сегодня, сделано сегодня, правки по скринам */
+export function todayCounts({ queue, due, done, screens }) {
+  const late = due.filter(d => d.overdueDays > 0).length;
+  return {
+    decisions: (queue?.shown?.length || 0) + (queue?.more || 0),
+    overdue: late,
+    dueToday: due.length - late,
+    doneToday: done.length,
+    screens: screens.length,
+  };
+}
+
+/**
+ * б) Последние n дней до «сегодня» включительно из taskBoard/charts (считает компьютер, как на Projects):
+ * done — задачи, закрытые в этот день; helper/designer — правки (коммиты) помощника и дизайнера; planned — задачи
+ * со сроком на этот день. «Сегодня» — chart.today, если он есть, иначе дата устройства.
+ */
+export function recentDays(chart, n = 14, now = new Date()) {
+  if (!chart || typeof chart !== 'object') return [];
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(chart.today || '');
+  const end = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : midnight(now);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - (n - 1 - i));
+    const key = isoDay(d);
+    return {
+      key, day: d.getDate(), month: d.getMonth(), weekday: d.getDay(),
+      done: num(chart.doneByDay, key), helper: num(chart.helperByDay, key),
+      designer: num(chart.designerByDay, key), planned: num(chart.plannedByDay, key),
+    };
+  });
+}
+
+/** в) Просрочка по давности: корзины дней × «Кто» (claude / both / you; неизвестное — other) */
+export const AGE_BUCKETS = [
+  { key: 'today', label: 'Due today', min: 0, max: 0 },
+  { key: 'd1', label: '1–3 days late', min: 1, max: 3 },
+  { key: 'd4', label: '4–7 days late', min: 4, max: 7 },
+  { key: 'd8', label: '8–14 days late', min: 8, max: 14 },
+  { key: 'd15', label: '15+ days late', min: 15, max: Infinity },
+];
+export const AGE_WHO = ['claude', 'both', 'you', 'other'];
+export function overdueByAge(due) {
+  const rows = AGE_BUCKETS.map(b => ({ ...b, total: 0, by: { claude: 0, both: 0, you: 0, other: 0 } }));
+  for (const { task, overdueDays } of due) {
+    const row = rows.find(r => overdueDays >= r.min && overdueDays <= r.max);
+    if (!row) continue;
+    const who = AGE_WHO.includes(task.who) ? task.who : 'other';
+    row.by[who] += 1;
+    row.total += 1;
+  }
+  return rows;
+}

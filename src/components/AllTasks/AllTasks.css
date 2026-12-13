@@ -75,3 +75,58 @@ body.tb-body.dark-theme { --c-hlp: #7fb0e6; --c-des: #b89be6; }
 .td-more { margin: 8px 0 0 8px; font-size: 12px; }
 .td-card-head .at-code { width: auto; }
 .td-card-head .at-ti { margin-right: 6px; vertical-align: -3px; color: var(--accent-2); }
+
+/* Графики «Today» (Veyvo №940): цифры дня, «Done in 14 days», «Overdue by age» */
+.td-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 14px 0 0; }
+.td-kpi {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0;
+  padding: 10px 14px; border-radius: 18px; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.td-kpi:hover { border-color: var(--accent-2); }
+.td-kpi:active { transform: scale(.98); }
+.td-kpi:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.td-kpi-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.td-kpi-num { font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.td-kpi.is-zero .td-kpi-num { color: var(--muted); font-weight: 400; }
+.td-kpi-overdue:not(.is-zero) .td-kpi-num { color: var(--l3t); }
+.td-kpi-decisions:not(.is-zero) .td-kpi-num { color: var(--accent-2); }
+.td-kpi-doneToday:not(.is-zero) .td-kpi-num { color: var(--c-done); }
+
+.td-charts { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; margin-top: 10px; }
+.td-charts .td-chart { margin: 0; }
+.td-plot { margin-top: 6px; }
+.td-plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.td-bar-done { fill: var(--c-done); }
+.td-bar-hlp { fill: var(--c-hlp); opacity: .85; }
+.td-bar-des { fill: var(--c-des); opacity: .85; }
+.td-plan-dot { fill: var(--panel-solid); stroke: var(--c-total); stroke-width: 1.6; }
+.td-lg-plan::before { background: var(--c-total); width: 8px; height: 8px; border-radius: 50%; }
+.td-hit { fill: transparent; }
+.td-day-today .td-hit { fill: var(--soft); }
+.td-ax-today { font-weight: 600; }
+
+.td-age { list-style: none; margin: 12px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.td-age-row { display: grid; grid-template-columns: 108px minmax(0, 1fr) 28px; align-items: center; gap: 10px; font-size: 12px; }
+.td-age-label { color: var(--muted); white-space: nowrap; }
+.td-age-track { display: flex; height: 14px; border-radius: 7px; background: var(--soft); overflow: hidden; }
+.td-age-seg { height: 100%; min-width: 3px; }
+.td-age-num { text-align: right; font-variant-numeric: tabular-nums; }
+.td-who-claude, .td-lg-claude::before { background: var(--accent-2); }
+.td-who-both, .td-lg-both::before { background: var(--accent-coral); }
+.td-who-you, .td-lg-you::before { background: var(--i-done); }
+.td-who-other, .td-lg-other::before { background: var(--i-todo); }
+
+@media (max-width: 900px) {
+  .td-charts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .td-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .td-kpi { padding: 9px 12px; border-radius: 16px; }
+  .td-kpi-num { font-size: 22px; }
+  .td-kpi-screens { grid-column: span 2; }
+  .td-chart .tb-legend { flex-wrap: wrap; gap: 4px 10px; }
+  .td-age-row { grid-template-columns: 96px minmax(0, 1fr) 24px; gap: 8px; }
+}
+.td-charts .td-chart { display: flex; flex-direction: column; }
+.td-charts .td-age { flex: 1; justify-content: space-evenly; }

@@ -4,7 +4,8 @@ import { TaskRow } from './AllTasksBoard';
 import { useSubmit } from './useSubmit';
 import { IconText } from './taskIcons';
 import { answerAction, canAnswer } from '../../utils/allTasks';
-import { decisions, dueTasks, doneToday, screenTasks } from '../../utils/today';
+import { decisions, dueTasks, doneToday, screenTasks, todayCounts } from '../../utils/today';
+import { TodayKpis, DoneDaysChart, OverdueAgeChart } from './TodayCharts';
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
 
@@ -53,8 +54,8 @@ const Decision = ({ item, onSend }) => {
   );
 };
 
-const Section = ({ icon, title, count, children, empty }) => (
-  <section className="tb-sec td-sec">
+const Section = ({ id, icon, title, count, children, empty }) => (
+  <section id={id} className="tb-sec td-sec">
     <h2>{icon} {title} <span className="tb-cnt">{count}</span></h2>
     {count === 0 ? <p className="tb-muted td-empty">{empty}</p> : children}
   </section>
@@ -83,7 +84,7 @@ const Rows = ({ tasks, threads, onSend, extra }) => {
 };
 
 /** «Today» (Veyvo №900): что требует шефа сегодня — на одной странице */
-const TodayBoard = ({ tasks = [], threads = {}, meta = null, loading = false, loadError = '', onSend, viewSwitch = null, now = null }) => {
+const TodayBoard = ({ tasks = [], threads = {}, charts = null, meta = null, loading = false, loadError = '', onSend, viewSwitch = null, now = null }) => {
   useEffect(() => {
     document.body.classList.add('tb-body');
     return () => document.body.classList.remove('tb-body');
@@ -95,6 +96,7 @@ const TodayBoard = ({ tasks = [], threads = {}, meta = null, loading = false, lo
   const overdue = useMemo(() => new Map(due.map(d => [d.task.id, d.overdueDays])), [due]);
   const done = useMemo(() => doneToday(tasks, today), [tasks, today]);
   const screens = useMemo(() => screenTasks(tasks), [tasks]);
+  const counts = useMemo(() => todayCounts({ queue, due, done, screens }), [queue, due, done, screens]);
   const synced = meta?.syncedAt ? String(meta.syncedAt).replace('T', ' ').slice(0, 16) : '';
 
   return (
@@ -114,7 +116,13 @@ const TodayBoard = ({ tasks = [], threads = {}, meta = null, loading = false, lo
 
       {(!loading || tasks.length > 0) && (
         <>
-          <Section icon={<MessageCircle size={16} className="tb-ic" />} title="Waiting for your decision" count={queue.shown.length + queue.more}
+          <TodayKpis counts={counts} />
+          <div className="td-charts">
+            <DoneDaysChart chart={charts?.chart} now={today} />
+            <OverdueAgeChart due={due} />
+          </div>
+
+          <Section id="td-sec-decisions" icon={<MessageCircle size={16} className="tb-ic" />} title="Waiting for your decision" count={queue.shown.length + queue.more}
             empty={queue.toClose > 0 ? `No open questions from Claude. ${queue.toClose} accepted answers can be closed in Projects.` : 'No open questions from Claude.'}>
             <div className="td-cards">
               {queue.shown.map(item => <Decision key={item.task.id} item={item} onSend={onSend} />)}
@@ -123,18 +131,18 @@ const TodayBoard = ({ tasks = [], threads = {}, meta = null, loading = false, lo
             {queue.toClose > 0 && <p className="tb-note td-more">{queue.toClose} answered questions Claude has accepted — close them in Projects when you are happy.</p>}
           </Section>
 
-          <Section icon={<CalendarClock size={16} className="tb-ic" />} title="Due today or overdue" count={due.length}
+          <Section id="td-sec-due" icon={<CalendarClock size={16} className="tb-ic" />} title="Due today or overdue" count={due.length}
             empty="Nothing due today.">
             <Rows tasks={due.map(d => d.task)} threads={threads} onSend={onSend}
               extra={{ label: 'Due', value: (t) => (overdue.get(t.id) ? `${t.due} · ${overdue.get(t.id)} d late` : `${t.due} · today`) }} />
           </Section>
 
-          <Section icon={<Image size={16} className="tb-ic" />} title="My screenshot edits" count={screens.length}
+          <Section id="td-sec-screens" icon={<Image size={16} className="tb-ic" />} title="My screenshot edits" count={screens.length}
             empty="No open edits from screenshots.">
             <Rows tasks={screens} threads={threads} onSend={onSend} />
           </Section>
 
-          <Section icon={<CircleCheck size={16} className="tb-ic tb-ic-done" />} title="Done today" count={done.length}
+          <Section id="td-sec-done" icon={<CircleCheck size={16} className="tb-ic tb-ic-done" />} title="Done today" count={done.length}
             empty="Nothing closed today yet.">
             <Rows tasks={done} threads={threads} onSend={onSend} />
           </Section>

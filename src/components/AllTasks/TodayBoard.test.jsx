@@ -64,3 +64,29 @@ describe('TodayBoard', () => {
     expect(screen.getByText('Nothing due today.')).toBeTruthy();
   });
 });
+
+describe('TodayBoard — графики (№940)', () => {
+  afterEach(cleanup);
+  const charts = { chart: { today: '2026-12-12', doneByDay: { '2026-12-12': 3, '2026-12-01': 2 }, helperByDay: {}, designerByDay: {}, plannedByDay: {} } };
+
+  it('цифры дня: ждут решения 1, просрочено 1, срок сегодня 0, сделано 1, скрины 1', () => {
+    render(<TodayBoard tasks={tasks} threads={threads} charts={charts} now={now} onSend={vi.fn()} />);
+    for (const name of ['Waiting for you: 1', 'Overdue: 1', 'Due today: 0', 'Done today: 1', 'Screenshot edits: 1']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    }
+  });
+
+  it('«Done in 14 days» считает сумму за окно; «Overdue by age» — 1 в корзине 8–14', () => {
+    render(<TodayBoard tasks={tasks} threads={threads} charts={charts} now={now} onSend={vi.fn()} />);
+    const done = screen.getByRole('region', { name: 'Done in 14 days' });
+    expect(done.querySelector('h2').textContent).toMatch(/5$/);
+    const age = screen.getByRole('region', { name: 'Overdue by age' });
+    expect(age.querySelector('h2').textContent).toMatch(/1$/);
+    expect(age.textContent).toMatch(/8–14 days late/);
+  });
+
+  it('без данных с компьютера — надпись вместо графика', () => {
+    render(<TodayBoard tasks={tasks} threads={threads} now={now} onSend={vi.fn()} />);
+    expect(screen.getByText('No numbers from the computer yet.')).toBeTruthy();
+  });
+});
