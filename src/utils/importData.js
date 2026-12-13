@@ -34,6 +34,19 @@ const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArr
 const isDataImage = (v) => typeof v === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/.test(v);
 const isStorageUrl = (v) => typeof v === 'string' && v.startsWith('https://firebasestorage.googleapis.com/');
 
+/**
+ * Export row (N43): an attachment goes out without its download link - the link carries an access token.
+ * Name, path, size and type stay as a record of what was attached.
+ */
+export function exportRow(row) {
+  if (!isPlainObject(row) || !isPlainObject(row.file)) return row;
+  const { url: _url, ...file } = row.file;
+  return { ...row, file };
+}
+
+// Attachment from our own export (no link): the item is written field by field and its current attachment is kept.
+const isExportedFile = (file) => isPlainObject(file) && !('url' in file);
+
 /** Attachment: only a file in this project's Storage; anything else (links to other sites, other projects) is dropped. */
 function cleanFile(file) {
   if (!isPlainObject(file) || !isStorageUrl(file.url)) return null;
@@ -137,7 +150,15 @@ export function parseImportFile(text, { sanitizeHtml = (html) => html } = {}) {
     if (valid.length !== rows.length) throw new Error(`${rows.length - valid.length} item(s) in "${col}" have no usable id.`);
     const ids = new Set(valid.map(r => String(r.id)));
     if (ids.size !== valid.length) throw new Error(`"${col}" has items with the same id.`);
-    valid.forEach(r => writes.push({ path: [col, String(r.id)], data: cleanRow(col, r, sanitizeHtml) }));
+    valid.forEach(r => {
+      const data = cleanRow(col, r, sanitizeHtml);
+      if (isExportedFile(r.file)) {
+        delete data.file;
+        writes.push({ path: [col, String(r.id)], data, mergeFields: Object.keys(data) });
+      } else {
+        writes.push({ path: [col, String(r.id)], data });
+      }
+    });
     counts[col] = valid.length;
   }
   if (isPlainObject(data.settings)) {

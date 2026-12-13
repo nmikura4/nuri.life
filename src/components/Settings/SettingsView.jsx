@@ -9,7 +9,7 @@ import { useAlert } from '../../hooks/useAlert';
 import { collection, getDocs, getDoc, doc, writeBatch } from 'firebase/firestore';
 import DOMPurify from 'dompurify';
 import { db } from '../../firebase';
-import { parseImportFile, MAX_IMPORT_BYTES } from '../../utils/importData';
+import { parseImportFile, exportRow, MAX_IMPORT_BYTES } from '../../utils/importData';
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({
   value: i,
@@ -283,7 +283,7 @@ const SettingsView = ({
             <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Data Management</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>Export your tasks, notes, habits, finances, categories, settings and AI chat (the AI key and attached files are not included).</p>
+                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>Export your tasks, notes, habits, finances, categories, settings and AI chat (the AI key, attached files and links to them are not included; importing keeps the attachments already in your account).</p>
                 <button 
                   className="pill-btn primary"
                   style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px' }}
@@ -294,7 +294,7 @@ const SettingsView = ({
                       const exportData = {};
                       for (const colName of ['tasks', 'notes', 'habits', 'categories', 'transactions']) {
                         const snap = await getDocs(collection(db, 'users', user.uid, colName));
-                        exportData[colName] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+                        exportData[colName] = snap.docs.map(d => exportRow({ ...d.data(), id: d.id }));
                       }
                       const settingsSnap = await getDoc(doc(db, 'users', user.uid, 'settings', 'global'));
                       if (settingsSnap.exists()) {
@@ -354,7 +354,8 @@ const SettingsView = ({
                           const batch = writeBatch(db);
                           parsed.writes.slice(i, i + 400).forEach(w => {
                             const ref = doc(db, 'users', user.uid, ...w.path);
-                            if (w.merge) batch.set(ref, w.data, { merge: true });
+                            if (w.mergeFields) batch.set(ref, w.data, { mergeFields: w.mergeFields });
+                            else if (w.merge) batch.set(ref, w.data, { merge: true });
                             else batch.set(ref, w.data);
                           });
                           await batch.commit();

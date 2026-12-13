@@ -129,3 +129,26 @@ describe('parseImportFile: обязательные поля (N41)', () => {
     expect(imp({ notes: [{ id: 'n', type: 'drawing' }] })).not.toThrow();
   });
 });
+
+// N43: в экспорте нет ссылки на скачивание вложения (в ней токен доступа); импорт такого файла вложение не стирает
+import { exportRow } from './importData';
+describe('export of attachments (N43)', () => {
+  const url = 'https://firebasestorage.googleapis.com/v0/b/x/o/uploads%2Fu1%2Fa.pdf?alt=media&token=secret';
+  it('drops the download link, keeps name/path/size/type', () => {
+    const row = exportRow({ id: 't', title: 'T', file: { name: 'a.pdf', url, path: 'uploads/u1/a.pdf', size: 5, type: 'application/pdf' } });
+    expect(JSON.stringify(row)).not.toContain('token');
+    expect(row.file).toEqual({ name: 'a.pdf', path: 'uploads/u1/a.pdf', size: 5, type: 'application/pdf' });
+    expect(exportRow({ id: 'n', file: null })).toEqual({ id: 'n', file: null });
+  });
+  it('import of an exported row keeps the attachment in the account (field-by-field write without file)', () => {
+    const exported = JSON.stringify({ tasks: [exportRow({ id: 't', title: 'T', file: { name: 'a.pdf', url, path: 'uploads/u1/a.pdf' } }), { id: 'u', title: 'U', file: null }] });
+    const { writes } = parseImportFile(exported);
+    const t = writes.find(w => w.path[1] === 't');
+    expect(t.data).not.toHaveProperty('file');
+    expect(t.mergeFields).toEqual(Object.keys(t.data));
+    expect(t.mergeFields).not.toContain('file');
+    const u = writes.find(w => w.path[1] === 'u');
+    expect(u.data.file).toBeNull();
+    expect(u.mergeFields).toBeUndefined();
+  });
+});
