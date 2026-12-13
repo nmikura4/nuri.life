@@ -82,13 +82,54 @@ describe('AllTasksBoard', () => {
   it('ошибка отправки видна, форма не закрывается', async () => {
     setup({ onSend: vi.fn().mockRejectedValue(new Error('Missing or insufficient permissions.')) });
     fireEvent.click(screen.getByRole('button', { name: /New task/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
     expect(screen.getByRole('alert').textContent).toMatch(/title is required/);
-    fireEvent.change(screen.getByLabelText('Task'), { target: { value: 'Call bank' } });
-    fireEvent.change(screen.getByLabelText('Due'), { target: { value: '2030-01-01' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    fireEvent.change(screen.getByLabelText('Task title'), { target: { value: 'Call bank' } });
+    fireEvent.change(screen.getByLabelText('Deadline'), { target: { value: '2030-01-01' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Not sent: Missing/));
-    expect(screen.getByLabelText('Task')).toBeTruthy();
+    expect(screen.getByLabelText('Task title')).toBeTruthy();
+  });
+
+  it('новая задача - окно: все поля addAction, Escape/крестик/фон закрывают, после отправки закрыто', async () => {
+    const onSend = setup();
+    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    const dlg = screen.getByRole('dialog', { name: 'New task' });
+    expect(document.activeElement).toBe(screen.getByLabelText('Task title'));
+    for (const l of ['Project', 'Deadline', 'Priority', 'Who', 'Description']) expect(screen.getByLabelText(l)).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    // щелчок внутри окна не закрывает, по фону - закрывает
+    fireEvent.mouseDown(screen.getByRole('dialog')); fireEvent.click(screen.getByRole('dialog'));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    const back = screen.getByRole('dialog').parentElement;
+    fireEvent.mouseDown(back); fireEvent.click(back);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(dlg).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.change(screen.getByLabelText('Task title'), { target: { value: '  Call bank ' } });
+    fireEvent.change(screen.getByLabelText('Deadline'), { target: { value: '2030-01-01' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Ask about limits' } });
+    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'low' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith({ type: 'add', title: 'Call bank', description: 'Ask about limits',
+      project: 'Veyvo', section: 'low', who: 'claude', due: '2030-01-01' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('правка - то же окно, «Cancel» ничего не отправляет', () => {
+    const onSend = setup();
+    fireEvent.click(screen.getByText('Fix login'));
+    fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
+    expect(screen.getByRole('dialog', { name: 'Edit V-1' })).toBeTruthy();
+    expect(screen.getByLabelText('Задача').value).toBe('Fix login');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onSend).not.toHaveBeenCalled();
   });
 
   it('состояния просьб и пустой список', () => {

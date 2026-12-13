@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSubmit } from './useSubmit';
-import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle, X } from 'lucide-react';
+import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle } from 'lucide-react';
 import {
   ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
   priorityKey, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, actionState, describeAction,
@@ -8,6 +8,7 @@ import {
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
 import ProjectCharts from './ProjectCharts';
+import TaskDialog from './TaskDialog';
 import { IconText, SectionTitle, WhoCell } from './taskIcons';
 import { splitEmoji } from '../../utils/taskEmoji';
 
@@ -22,35 +23,53 @@ const StatusIcon = ({ kind }) => {
 
 const SKIP_IN_DETAILS = new Set(['№', 'Задача']);
 
+const isLong = (v) => String(v).length > 40 || String(v).includes('\n');
+
+const DialogActions = ({ error, busy, label, onCancel }) => (
+  <>
+    {error && <p className="at-error" role="alert">{error}</p>}
+    <div className="at-dlg-actions">
+      <button type="button" className="tb-btn" onClick={onCancel}>Cancel</button>
+      <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>{label}</button>
+    </div>
+  </>
+);
+
+/** Правка: колонки задачи как есть («Задача» - заголовок, длинные - на всю ширину) + раздел приоритета */
 const EditForm = ({ task, onSend, onDone }) => {
-  const columns = task.head.filter(c => c !== '№');
-  const [values, setValues] = useState(() => Object.fromEntries(columns.map(c => [c, cell(task, c)])));
+  const columns = task.head.filter(c => c !== '№' && c !== 'Задача');
+  const hasTitle = task.head.includes('Задача');
+  const [values, setValues] = useState(() => Object.fromEntries(task.head.filter(c => c !== '№').map(c => [c, cell(task, c)])));
   const here = priorityKey(task);
   const [move, setMove] = useState(here);
   const { error, busy, submit } = useSubmit(onSend);
+  const set = (c) => (e) => setValues(v => ({ ...v, [c]: e.target.value }));
   return (
-    <form className="at-form" onSubmit={(e) => { e.preventDefault(); submit(() => editAction(task, values, move), onDone); }}>
-      {columns.map(c => (
-        <label key={c} className="at-field">
-          <span>{c}</span>
-          <textarea rows={c === 'Задача' || String(values[c]).length < 80 ? 1 : 4} value={values[c]}
-            onChange={(e) => setValues(v => ({ ...v, [c]: e.target.value }))} />
-        </label>
-      ))}
-      {here && (
-        <label className="at-field">
-          <span>Priority section</span>
-          <select value={move} onChange={(e) => setMove(e.target.value)}>
-            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
-          </select>
-        </label>
-      )}
-      {error && <p className="at-error" role="alert">{error}</p>}
-      <div className="tb-box-actions">
-        <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Save</button>
-        <button type="button" className="tb-btn" onClick={onDone}>Cancel</button>
-      </div>
-    </form>
+    <TaskDialog title={`Edit ${task.code}-${task.num.replace(/^[NЛ]/, '')}`} onClose={onDone}>
+      <form className="at-dlg-form" onSubmit={(e) => { e.preventDefault(); submit(() => editAction(task, values, move), onDone); }}>
+        {hasTitle && (
+          <label className="at-field at-dlg-title"><span>Задача</span>
+            <textarea rows={1} value={values['Задача']} onChange={set('Задача')} placeholder="What needs to be done?" /></label>
+        )}
+        <div className="at-dlg-grid">
+          {here && (
+            <label className="at-field at-dlg-m-wide">
+              <span>Priority section</span>
+              <select value={move} onChange={(e) => setMove(e.target.value)}>
+                {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
+              </select>
+            </label>
+          )}
+          {columns.map(c => (
+            <label key={c} className={`at-field${isLong(values[c]) ? ' at-wide' : ''}`}>
+              <span>{c}</span>
+              <textarea rows={isLong(values[c]) ? 3 : 1} value={values[c]} onChange={set(c)} />
+            </label>
+          ))}
+        </div>
+        <DialogActions error={error} busy={busy} label="Save" onCancel={onDone} />
+      </form>
+    </TaskDialog>
   );
 };
 
@@ -127,7 +146,7 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
             <div className="tb-box">
               {mode === 'edit' && <EditForm task={task} onSend={onSend} onDone={() => setMode('')} />}
               {mode === 'close' && <CloseForm task={task} onSend={onSend} onDone={() => setMode('')} />}
-              {!mode && (
+              {mode !== 'close' && (
                 <>
                   {details.length ? details.map(([label, value]) => (
                     <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
@@ -149,35 +168,36 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
   );
 };
 
+/** Новая задача: поля, которые сейчас принимает addAction (вариант «б»); новые поля ложатся в ту же сетку */
 const AddForm = ({ onSend, onDone }) => {
   const [form, setForm] = useState({ title: '', description: '', project: 'Veyvo', section: 'mid', who: 'claude', due: '' });
   const { error, busy, submit } = useSubmit(onSend);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
   return (
-    <form className="tb-box at-form at-add" onSubmit={(e) => { e.preventDefault(); submit(() => addAction(form), onDone); }}>
-      <label className="at-field"><span>Task</span><input value={form.title} onChange={set('title')} maxLength={200} autoFocus /></label>
-      <label className="at-field"><span>What it includes</span><textarea rows={2} value={form.description} onChange={set('description')} maxLength={2000} /></label>
-      <div className="at-row">
-        <label className="at-field"><span>Project</span>
-          <select value={form.project} onChange={set('project')}>{ADD_PROJECTS.map(p => <option key={p}>{p}</option>)}</select></label>
-        <label className="at-field"><span>Priority</span>
-          <select value={form.section} onChange={set('section')}>
-            {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
-          </select></label>
-        {form.project !== 'Yuvam' && (
-          <label className="at-field"><span>Who</span>
-            <select value={form.who} onChange={set('who')}>
-              {Object.entries(WHO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+    <TaskDialog title="New task" onClose={onDone}>
+      <form className="at-dlg-form" onSubmit={(e) => { e.preventDefault(); submit(() => addAction(form), onDone); }}>
+        <label className="at-field at-dlg-title"><span>Task title</span>
+          <input value={form.title} onChange={set('title')} maxLength={200} placeholder="What needs to be done?" /></label>
+        <div className="at-dlg-grid">
+          <label className="at-field"><span>Project</span>
+            <select value={form.project} onChange={set('project')}>{ADD_PROJECTS.map(p => <option key={p}>{p}</option>)}</select></label>
+          <label className="at-field"><span>Deadline</span><input type="date" value={form.due} onChange={set('due')} /></label>
+          <label className="at-field at-dlg-m-wide"><span>Priority</span>
+            <select value={form.section} onChange={set('section')}>
+              {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
             </select></label>
-        )}
-        <label className="at-field"><span>Due</span><input type="date" value={form.due} onChange={set('due')} /></label>
-      </div>
-      {error && <p className="at-error" role="alert">{error}</p>}
-      <div className="tb-box-actions">
-        <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Add</button>
-        <button type="button" className="tb-btn" onClick={onDone}>Cancel</button>
-      </div>
-    </form>
+          {form.project !== 'Yuvam' && (
+            <label className="at-field at-dlg-m-wide"><span>Who</span>
+              <select value={form.who} onChange={set('who')}>
+                {Object.entries(WHO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select></label>
+          )}
+          <label className="at-field at-wide"><span>Description</span>
+            <textarea rows={3} value={form.description} onChange={set('description')} maxLength={2000} placeholder="What it includes" /></label>
+        </div>
+        <DialogActions error={error} busy={busy} label="Add task" onCancel={onDone} />
+      </form>
+    </TaskDialog>
   );
 };
 
@@ -213,8 +233,8 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
           {viewSwitch}
           <div className="tb-header-actions">
             {synced && <span className="tb-muted at-synced" title="When the computer last sent the task list">Updated {synced}</span>}
-            <button type="button" className="tb-btn tb-btn-primary" onClick={() => setAdding(a => !a)}>
-              {adding ? <><X size={15} /> Cancel</> : <><Plus size={15} /> New task</>}
+            <button type="button" className="tb-btn tb-btn-primary" onClick={() => setAdding(true)}>
+              <Plus size={15} /> New task
             </button>
           </div>
         </header>

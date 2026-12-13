@@ -18,7 +18,6 @@
 
 /* Формы */
 .at-form { display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
-.at-add { margin: 0 0 12px; padding: 12px 16px; }
 .at-field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .at-field > span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 500; }
 .at-field input, .at-field textarea, .at-field select, .at-reply {
@@ -142,3 +141,51 @@ body.tb-body.dark-theme { --c-hlp: #7fb0e6; --c-des: #b89be6; }
 }
 .td-charts .td-chart { display: flex; flex-direction: column; }
 .td-charts .td-age { flex: 1; justify-content: space-evenly; }
+
+/* Окно задачи «New task» / «Edit» (Veyvo №942) - в виде «New Task» из Dashboard: карточка, поля-«таблетки», кнопки справа внизу */
+.at-dlg-back {
+  position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px;
+  background: rgba(110, 100, 86, .16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+body.tb-body.dark-theme .at-dlg-back { background: rgba(0, 0, 0, .35); }
+.at-dlg {
+  width: 100%; max-width: 500px; box-sizing: border-box; margin: auto 0;
+  padding: 16px 24px 22px; border-radius: 28px; background: var(--panel-solid); border: 1px solid var(--line);
+  box-shadow: var(--shadow-modal); color: var(--text);
+  font: 14px/1.45 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.at-dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.at-dlg-head h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .005em; }
+.at-dlg-x {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: -6px;
+  border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer;
+}
+.at-dlg-x:hover { background: var(--soft); color: var(--text); }
+.at-dlg-x:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.at-dlg-form { display: flex; flex-direction: column; gap: 16px; }
+.at-dlg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.at-dlg-grid .at-wide { grid-column: 1 / -1; }
+.at-dlg .at-field > span { font-size: 13px; color: var(--text); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.at-dlg .at-field input, .at-dlg .at-field textarea, .at-dlg .at-field select {
+  min-height: 42px; padding: 10px 16px; font-size: 14px; border-radius: 22px; border-color: transparent;
+  background: var(--soft); box-shadow: inset 2px 2px 5px var(--shadow-color), inset -2px -2px 5px var(--highlight-color);
+}
+.at-dlg .at-field textarea { field-sizing: content; max-height: 40vh; resize: none; border-radius: 18px; overflow-wrap: anywhere; }
+.at-dlg .at-field select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.at-dlg .at-dlg-title input, .at-dlg .at-dlg-title textarea { border: 1.5px solid var(--accent-2); }
+.at-dlg .at-field input:focus, .at-dlg .at-field textarea:focus, .at-dlg .at-field select:focus { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.at-dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.at-dlg-actions .tb-btn { padding: 8px 20px; font-size: 14px; font-weight: 500; }
+@media (max-width: 480px) {
+  .at-dlg-back { padding: 12px 10px; }
+  .at-dlg { padding: 14px 16px 18px; border-radius: 24px; }
+  .at-dlg-grid { gap: 12px 10px; }
+  /* поле ввода 16px - iOS не увеличивает страницу при фокусе */
+  .at-dlg .at-field input, .at-dlg .at-field textarea, .at-dlg .at-field select { font-size: 16px; padding: 9px 12px; }
+  .at-dlg .at-field select { padding-right: 30px; }
+  /* «Средний приоритет» в половине ширины обрезался - раздел и «Who» на всю ширину */
+  .at-dlg-grid .at-dlg-m-wide { grid-column: 1 / -1; }
+}
