@@ -1,3 +1,5 @@
+import { parseInkScene, serializeInk } from '../components/Notes/inkScene';
+
 // Collections that a JSON import may write; each item is stored under its own `id`, so a repeat import overwrites, not duplicates.
 const IMPORT_COLLECTIONS = ['tasks', 'notes', 'habits', 'categories', 'transactions'];
 
@@ -53,6 +55,12 @@ function cleanScene(raw) {
   return JSON.stringify({ type: 'nuri-excalidraw', version: 1, elements, files });
 }
 
+// Drawing of the own canvas (13.12): only valid strokes (colour #rrggbb, sane width and coordinates); a broken scene becomes null.
+function cleanInkScene(raw) {
+  const ink = parseInkScene(raw);
+  return ink ? serializeInk(ink.strokes).json : null;
+}
+
 function cleanRow(col, row, sanitizeHtml) {
   for (const [field, type] of Object.entries(FIELD_TYPES[col])) {
     if (row[field] === undefined || row[field] === null) continue;
@@ -69,6 +77,7 @@ function cleanRow(col, row, sanitizeHtml) {
     if (typeof out.content === 'string') out.content = sanitizeHtml(out.content);
     if ('canvasImage' in out && !isDataImage(out.canvasImage)) out.canvasImage = null;
     if ('excalidrawScene' in out) out.excalidrawScene = cleanScene(out.excalidrawScene);
+    if ('inkScene' in out) out.inkScene = cleanInkScene(out.inkScene);
   }
   if (JSON.stringify(out).length > MAX_ROW_BYTES) throw new Error(`"${col}" item ${row.id} is too large.`);
   return out;

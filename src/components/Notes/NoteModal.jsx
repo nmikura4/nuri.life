@@ -11,7 +11,7 @@ import safeStorage from '../../utils/safeStorage';
 import '../UI/UI.css';
 import { PEN_SIZE_KEY, PEN_SIZE_MIN, PEN_SIZE_MAX, initialPenSize, planDrawingSave } from './drawingScene';
 
-// Холст Excalidraw - отдельным куском, грузится только при открытии рисунка (Veyvo №945)
+// Холст рисунка - отдельным куском, грузится только при открытии рисунка
 const DrawingCanvas = lazy(() => import('./DrawingCanvas'));
 
 
@@ -159,15 +159,15 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     }
     
     let canvasImage = note?.canvasImage || null;
-    let excalidrawScene = note?.excalidrawScene;
+    let inkScene = note?.inkScene;
 
     if (formData.type === 'drawing' && drawingHandle) {
       try {
         const snap = await drawingHandle.getSnapshot();
         if (snap) {
-          const plan = planDrawingSave({ count: snap.count, json: snap.json, hadScene: Boolean(note?.excalidrawScene), oldImage: note?.canvasImage, newImage: snap.image });
+          const plan = planDrawingSave({ count: snap.count, json: snap.json, hadScene: Boolean(note?.inkScene || note?.excalidrawScene), oldImage: note?.canvasImage, newImage: snap.image });
           canvasImage = plan.canvasImage;
-          excalidrawScene = plan.excalidrawScene;
+          inkScene = plan.inkScene;
         }
       } catch (e) {
         console.error("Canvas export failed", e);
@@ -187,7 +187,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       tags: finalTags,
       file: file,
       canvasImage,
-      ...(excalidrawScene !== undefined ? { excalidrawScene } : {}),
+      ...(inkScene !== undefined ? { inkScene } : {}),
       updatedAt: new Date().toISOString()
     });
     onClose();
@@ -297,7 +297,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
         </div>
         <div style={{ flex: 1, position: 'relative', touchAction: 'none', background: formData.canvasBg || '#ffffff', transition: 'background 0.3s ease' }}>
           <Suspense fallback={<div className="drawing-canvas-loading">Loading canvas…</div>}>
-            <DrawingCanvas sceneJson={note?.excalidrawScene} background={formData.canvasBg} pattern={formData.bgPattern || 'none'} penSize={penSize} onReady={onDrawingReady} />
+            <DrawingCanvas sceneJson={note?.inkScene} legacySceneJson={note?.excalidrawScene} background={formData.canvasBg} pattern={formData.bgPattern || 'none'} penSize={penSize} onReady={onDrawingReady} />
           </Suspense>
         </div>
       </div>
