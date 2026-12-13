@@ -7,6 +7,7 @@ import HabitModal from './HabitModal';
 import HabitsHeatmap from './HabitsHeatmap';
 import { Activity, Plus, Check, Flame } from 'lucide-react';
 import '../UI/UI.css';
+import { calculateStreak } from '../../utils/habitStreak';
 
 const COLORS = {
   default: 'var(--card-bg)',
@@ -36,60 +37,6 @@ const getCurrentWeekDays = () => {
   return dates;
 };
 
-
-const getMonday = (d) => {
-  const date = new Date(d);
-  const day = date.getDay();
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(date.setDate(diff));
-};
-
-const calculateStreak = (logs, frequency) => {
-  if (!logs) return 0;
-  let streak = 0;
-  
-  if (frequency === 'weekly') {
-    let currentWeekMonday = getMonday(new Date());
-    currentWeekMonday.setHours(0,0,0,0);
-    const logDates = Object.keys(logs).map(d => new Date(d));
-    
-    while (true) {
-      let weekStart = new Date(currentWeekMonday);
-      let weekEnd = new Date(currentWeekMonday);
-      weekEnd.setDate(weekEnd.getDate() + 6);
-      weekEnd.setHours(23,59,59,999);
-      
-      const hasLogThisWeek = logDates.some(d => d >= weekStart && d <= weekEnd);
-      
-      if (hasLogThisWeek) {
-        streak++;
-        currentWeekMonday.setDate(currentWeekMonday.getDate() - 7);
-      } else if (streak === 0 && currentWeekMonday.getTime() === getMonday(new Date()).getTime()) {
-        currentWeekMonday.setDate(currentWeekMonday.getDate() - 7);
-      } else {
-        break;
-      }
-    }
-  } else {
-    let d = new Date();
-    while (true) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      const dateStr = `${y}-${m}-${day}`;
-      
-      if (logs[dateStr]) {
-        streak++;
-        d.setDate(d.getDate() - 1);
-      } else if (streak === 0 && d.toDateString() === new Date().toDateString()) {
-        d.setDate(d.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-  }
-  return streak;
-};
 
 const HabitsView = () => {
   const [habits, setHabits] = useState([]);
