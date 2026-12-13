@@ -5,7 +5,7 @@ describe('parseImportFile', () => {
   it('maps every collection item to its own id and merges settings', () => {
     const { writes, counts } = parseImportFile(JSON.stringify({
       tasks: [{ id: 'a', title: 'T' }, { id: 7, title: 'N' }],
-      notes: [], habits: [{ id: 'h' }], categories: [], transactions: [{ id: 't1', type: 'expense', amount: 5 }],
+      notes: [], habits: [{ id: 'h', name: 'Run' }], categories: [], transactions: [{ id: 't1', type: 'expense', amount: 5, date: '2026-12-01' }],
       settings: { projects: ['Work'] },
       ai_chat: { history: { messages: [{ role: 'user', text: 'hi' }] } },
     }));
@@ -23,7 +23,7 @@ describe('parseImportFile', () => {
   });
 
   it('accepts the real export file shape (settings_all and empty ai_chat are ignored)', () => {
-    const { counts } = parseImportFile(JSON.stringify({ tasks: [{ id: 'x' }], settings: {}, settings_all: { global: {} }, ai_chat: {} }));
+    const { counts } = parseImportFile(JSON.stringify({ tasks: [{ id: 'x', title: 'T' }], settings: {}, settings_all: { global: {} }, ai_chat: {} }));
     expect(counts).toEqual({ tasks: 1, notes: 0, habits: 0, categories: 0, transactions: 0, settings: 1 });
   });
 });
@@ -38,15 +38,15 @@ describe('parseImportFile: checks (audit F12)', () => {
 
   it('rejects wrong field types, unknown transaction types and duplicate ids', () => {
     expect(() => parseImportFile(JSON.stringify({ tasks: [{ id: 'a', title: 5 }] }))).toThrow(/title/);
-    expect(() => parseImportFile(JSON.stringify({ transactions: [{ id: 't', type: 'expense', amount: 'x' }] }))).toThrow(/amount/);
-    expect(() => parseImportFile(JSON.stringify({ transactions: [{ id: 't', type: 'gift', amount: 1 }] }))).toThrow(/income or expense/);
+    expect(() => parseImportFile(JSON.stringify({ transactions: [{ id: 't', type: 'expense', amount: 'x', date: '2026-12-01' }] }))).toThrow(/amount/);
+    expect(() => parseImportFile(JSON.stringify({ transactions: [{ id: 't', type: 'gift', amount: 1, date: '2026-12-01' }] }))).toThrow(/income or expense/);
     expect(() => parseImportFile(JSON.stringify({ notes: [{ id: 'a' }, { id: 'a' }] }))).toThrow(/same id/);
     expect(() => parseImportFile(JSON.stringify({ tasks: {} }))).toThrow(/must be a list/);
   });
 
   it('cleans attachments, drawings, note HTML and chat messages', () => {
     const { writes } = parseImportFile(JSON.stringify({
-      tasks: [{ id: 'a', file: { name: 'x', url: 'https://evil.example/x' } }, { id: 'b', file: { name: 'y', url: 'https://firebasestorage.googleapis.com/v0/b/x', size: 3 } }],
+      tasks: [{ id: 'a', title: 'A', file: { name: 'x', url: 'https://evil.example/x' } }, { id: 'b', title: 'B', file: { name: 'y', url: 'https://firebasestorage.googleapis.com/v0/b/x', size: 3 } }],
       notes: [{ id: 'n', content: '<p>hi</p><img src=x onerror=alert(1)>', canvasImage: 'https://evil.example/c.png' }],
       ai_chat: { history: { messages: [{ role: 'user', text: 'q' }, { role: 'system', text: 'x' }, { role: 'model', text: 'a', extra: 1 }] } },
     }), { sanitizeHtml: (h) => h.replace(/<img[^>]*>/g, '') });
@@ -106,5 +106,26 @@ describe('parseImportFile: checks (audit F12)', () => {
     expect(byId.b.inkScene).toBeNull();
     expect(byId.c.inkScene).toBeNull();
     expect(byId.d.inkScene).toBeNull();
+  });
+});
+
+describe('parseImportFile: обязательные поля (N41)', () => {
+  const imp = (data) => () => parseImportFile(JSON.stringify(data));
+  it('задача без названия, привычка без имени, операция без суммы или даты - файл не принимается', () => {
+    expect(imp({ tasks: [{ id: 'a' }] })).toThrow(/"title" is missing/);
+    expect(imp({ tasks: [{ id: 'a', title: null }] })).toThrow(/"title" is missing/);
+    expect(imp({ habits: [{ id: 'h' }] })).toThrow(/"name" is missing/);
+    expect(imp({ categories: [{ id: 'c', name: 'Home' }] })).toThrow(/"type" is missing/);
+    expect(imp({ transactions: [{ id: 't', type: 'expense', date: '2026-12-01' }] })).toThrow(/"amount" is missing/);
+    expect(imp({ transactions: [{ id: 't', type: 'expense', amount: 1 }] })).toThrow(/"date" is missing/);
+    expect(imp({ transactions: [{ id: 't', type: 'expense', amount: 1, date: 'вчера' }] })).toThrow(/date must look like/);
+  });
+  it('теги - только текст', () => {
+    expect(imp({ tasks: [{ id: 'a', title: 'T', tags: ['ok', 5] }] })).toThrow(/list of text/);
+    expect(imp({ notes: [{ id: 'n', tags: [null] }] })).toThrow(/list of text/);
+    expect(imp({ tasks: [{ id: 'a', title: '', tags: ['ok'] }] })).not.toThrow();
+  });
+  it('заметка без названия (рисунок) принимается', () => {
+    expect(imp({ notes: [{ id: 'n', type: 'drawing' }] })).not.toThrow();
   });
 });

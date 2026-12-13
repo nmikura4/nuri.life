@@ -19,6 +19,16 @@ const FIELD_TYPES = {
   transactions: { type: STR, amount: NUM, date: STR, categoryId: STR, subcategoryId: STR, comment: STR, counterparty: STR, person: STR, paymentMethod: STR, tags: ARR },
 };
 
+// Fields every item must have (N41): without them the app breaks (search calls title.toLowerCase, sums need amount).
+const REQUIRED = {
+  tasks: ['title'],
+  habits: ['name'],
+  categories: ['name', 'type'],
+  transactions: ['amount', 'date'],
+};
+// Lists that the app reads as lists of strings (search calls tag.toLowerCase).
+const STRING_LISTS = { tasks: ['tags'], notes: ['tags'], transactions: ['tags'] };
+
 const typeOf = (v) => (Array.isArray(v) ? ARR : v === null ? 'null' : typeof v);
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isDataImage = (v) => typeof v === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/.test(v);
@@ -62,11 +72,22 @@ function cleanInkScene(raw) {
 }
 
 function cleanRow(col, row, sanitizeHtml) {
+  for (const field of REQUIRED[col] || []) {
+    if (row[field] === undefined || row[field] === null) throw new Error(`"${col}" item ${row.id}: field "${field}" is missing.`);
+  }
   for (const [field, type] of Object.entries(FIELD_TYPES[col])) {
     if (row[field] === undefined || row[field] === null) continue;
     if (typeOf(row[field]) !== type || (type === NUM && !Number.isFinite(row[field]))) {
       throw new Error(`"${col}" item ${row.id}: field "${field}" must be ${type}.`);
     }
+  }
+  for (const field of STRING_LISTS[col] || []) {
+    if (Array.isArray(row[field]) && !row[field].every(x => typeof x === 'string')) {
+      throw new Error(`"${col}" item ${row.id}: "${field}" must be a list of text.`);
+    }
+  }
+  if (col === 'transactions' && !/^\d{4}-\d{2}-\d{2}/.test(row.date)) {
+    throw new Error(`"${col}" item ${row.id}: date must look like 2026-12-31.`);
   }
   if (col === 'transactions' && !['income', 'expense'].includes(row.type)) {
     throw new Error(`"transactions" item ${row.id}: type must be income or expense.`);

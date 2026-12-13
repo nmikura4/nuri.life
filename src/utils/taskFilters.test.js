@@ -40,6 +40,11 @@ describe('filterAndSortTasks', () => {
     expect(ids(filterAndSortTasks(tasks, { searchQuery: 'дом' }))).toEqual([1]);
   });
 
+  it('поиск не падает на задаче без названия, с числом в тегах или проектом-не строкой (N41)', () => {
+    const odd = [{ id: 9 }, { id: 10, title: null, tags: [5, 'дом'] }, { id: 11, title: 'Дом', project: 3, desc: {} }];
+    expect(ids(filterAndSortTasks(odd, { searchQuery: 'дом' })).sort()).toEqual([10, 11]);
+  });
+
   it('фильтр по выбранной дате', () => {
     expect(ids(filterAndSortTasks(tasks, { selectedDate: new Date(2026, 10, 10) }))).toEqual([4, 2]);
   });

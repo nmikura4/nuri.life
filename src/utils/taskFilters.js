@@ -45,11 +45,11 @@ export const filterAndSortTasks = (tasks, { hideDone = false, statuses = [], sel
   // Filter by Search Query
   if (searchQuery) {
     const lowerQ = searchQuery.toLowerCase();
-    result = result.filter(t => 
-      t.title.toLowerCase().includes(lowerQ) || 
-      (t.desc && t.desc.toLowerCase().includes(lowerQ)) ||
-      (t.project && t.project.toLowerCase().includes(lowerQ)) ||
-      (t.tags && t.tags.some(tag => tag.toLowerCase().includes(lowerQ)))
+    // старые/импортированные задачи могут быть без названия или с не-строками - поиск не падает (N41)
+    const has = (v) => typeof v === 'string' && v.toLowerCase().includes(lowerQ);
+    result = result.filter(t =>
+      has(t.title) || has(t.desc) || has(t.project) ||
+      (Array.isArray(t.tags) && t.tags.some(has))
     );
   }
 

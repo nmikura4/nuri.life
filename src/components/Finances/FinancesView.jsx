@@ -108,7 +108,7 @@ const FinancesView = ({ user }) => {
           (t.comment && t.comment.toLowerCase().includes(q)) ||
           (t.person && t.person.toLowerCase().includes(q)) ||
           (t.counterparty && t.counterparty.toLowerCase().includes(q)) ||
-          (Array.isArray(t.tags) && t.tags.some(tag => tag.toLowerCase().includes(q)))
+          (Array.isArray(t.tags) && t.tags.some(tag => typeof tag === 'string' && tag.toLowerCase().includes(q)))
         );
       }
       return true;
