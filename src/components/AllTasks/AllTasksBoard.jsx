@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useSubmit } from './useSubmit';
 import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle } from 'lucide-react';
 import {
@@ -24,6 +24,25 @@ const StatusIcon = ({ kind }) => {
 const SKIP_IN_DETAILS = new Set(['№', 'Задача']);
 
 const isLong = (v) => String(v).length > 40 || String(v).includes('\n');
+
+/** №944: длинные «Что входит» и «Комментарий» в открытой задаче свёрнуты до 2 строк, раскрываются нажатием */
+const FOLD_COLUMNS = new Set(['Что входит', 'Комментарий']);
+const shouldFold = (label, value) => FOLD_COLUMNS.has(label) && (String(value).length > 140 || String(value).split('\n').length > 2);
+
+const FoldRow = ({ label, value }) => {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className={`tb-box-row at-fold${open ? ' is-open' : ''}`}>
+      <button type="button" className="at-fold-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen(o => !o)}>
+        <b>{label}</b><ChevronRight size={14} className="at-fold-caret" aria-hidden="true" />
+      </button>
+      <div id={id} className="at-fold-body" onClick={() => { if (!open) setOpen(true); }}>
+        <p className="tb-pre">{value}</p>
+      </div>
+    </div>
+  );
+};
 
 const DialogActions = ({ error, busy, label, onCancel }) => (
   <>
@@ -148,8 +167,9 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
               {mode === 'close' && <CloseForm task={task} onSend={onSend} onDone={() => setMode('')} />}
               {mode !== 'close' && (
                 <>
-                  {details.length ? details.map(([label, value]) => (
-                    <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
+                  {details.length ? details.map(([label, value]) => (shouldFold(label, value)
+                    ? <FoldRow key={label} label={label} value={value} />
+                    : <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
                   )) : <p className="tb-muted">No details.</p>}
                   {task.editable ? (
                     <div className="tb-box-actions">

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import AllTasksBoard from './AllTasksBoard';
+import AllTasksBoard, { TaskRow } from './AllTasksBoard';
 
 const head = ['№', 'Задача', 'Кто', 'Срок', 'Что входит'];
 const tasks = [
@@ -153,5 +153,24 @@ describe('AllTasksBoard', () => {
     expect(screen.getByText(/No task list yet/)).toBeTruthy();
     expect(screen.getByText(/Задача не найдена/)).toBeTruthy();
     expect(screen.getByText(/Not sent yet/)).toBeTruthy();
+  });
+
+  it('№944: длинные «Что входит» и «Комментарий» свёрнуты, раскрываются нажатием; короткие и другие поля - как были', () => {
+    const long = 'Платёжный сервис и договор. '.repeat(10);
+    const t = { id: 'V-9', code: 'V', project: 'Veyvo', num: '9', head: ['№', 'Задача', 'Что нужно от вас', 'Что входит', 'Комментарий'],
+      cells: ['9', 'Pay', long, long, 'short note'], title: 'Pay', status: 'todo', who: '', due: '', done: false, editable: true };
+    render(<table><tbody><TaskRow task={t} thread={null} expanded onToggle={() => {}} onSend={vi.fn()} /></tbody></table>);
+    const btn = screen.getByRole('button', { name: /Что входит/ });
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(btn.closest('.at-fold').classList.contains('is-open')).toBe(false);
+    expect(screen.queryByRole('button', { name: /Комментарий/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Что нужно от вас/ })).toBeNull();
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(btn.closest('.at-fold').classList.contains('is-open')).toBe(true);
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(document.getElementById(btn.getAttribute('aria-controls')));
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
   });
 });
