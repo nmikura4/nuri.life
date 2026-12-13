@@ -140,7 +140,10 @@ const ChatInterface = ({ isPopup = false }) => {
                       ol: ({node, ...props}) => <ol style={{ margin: '0 0 8px 0', paddingLeft: '20px' }} {...props} />,
                       li: ({node, ...props}) => <li style={{ marginBottom: '4px' }} {...props} />,
                       code: ({node, ...props}) => <code style={{ background: 'rgba(0,0,0,0.1)', padding: '2px 4px', borderRadius: '4px', fontSize: '13px' }} {...props} />,
-                      pre: ({node, ...props}) => <pre style={{ background: 'rgba(0,0,0,0.1)', padding: '8px', borderRadius: '8px', overflowX: 'auto', fontSize: '13px', margin: '0 0 8px 0' }} {...props} />
+                      pre: ({node, ...props}) => <pre style={{ background: 'rgba(0,0,0,0.1)', padding: '8px', borderRadius: '8px', overflowX: 'auto', fontSize: '13px', margin: '0 0 8px 0' }} {...props} />,
+                      // Картинки из ответа модели не загружаются: внешний сервер узнал бы IP и время (аудит F14)
+                      img: ({alt}) => <span>[image{alt ? `: ${alt}` : ''}]</span>,
+                      a: ({node, ...props}) => <a {...props} target="_blank" rel="noopener noreferrer" />
                     }}
                   >
                     {msg.text}

@@ -1,15 +1,22 @@
-import { useState, useEffect, useEffectEvent } from 'react';
+import { useState, useEffect, useEffectEvent, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useChangedDuringRender } from '../hooks/useChangedDuringRender';
 import { collection, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 
 import { AIAssistantContext } from './useAIAssistant';
+import { useConfirm } from '../hooks/useConfirm';
+import { historyForModel } from '../utils/aiHistory';
 
 export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSaveNote }) => {
   const [messages, setMessages] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
   const [chatSession, setChatSession] = useState(null);
+  const confirm = useConfirm();
+  // Поколение чата: «Очистить» увеличивает его, и поздние ответы и записи старого поколения отбрасываются (аудит F16)
+  const generation = useRef(0);
+  // Записи истории идут строго по очереди, чтобы старая запись не легла поверх очистки
+  const saveQueue = useRef(Promise.resolve());
 
   // Ключ удалили — старая сессия больше не должна работать
   const keyChanged = useChangedDuringRender([apiKey]);
@@ -34,7 +41,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
           }
         } catch(e) { console.error("Error loading chat history:", e); }
 
-        // Load context data (tasks, habits, finances)
+        // Сводка для модели — только количества задач и привычек; траты и тексты не отправляются (аудит F06)
         try {
           const tasksSnap = await getDocs(collection(db, "users", user.uid, "tasks"));
           const tasks = tasksSnap.docs.map(d => d.data());
@@ -45,13 +52,9 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
           const habitsSnap = await getDocs(collection(db, "users", user.uid, "habits"));
           const habits = habitsSnap.docs.map(d => d.data());
           const activeHabits = habits.filter(h => !h.archived).length;
-          
-          const txSnap = await getDocs(collection(db, "users", user.uid, "finances"));
-          const txs = txSnap.docs.map(d => d.data());
-          const thisMonthTx = txs.filter(t => t.date && t.date.startsWith(todayStr.slice(0,7)));
-          const spentThisMonth = thisMonthTx.filter(t => t.type === 'expense').reduce((acc, t) => acc + (t.amount || 0), 0);
 
-          contextStr = `Current User Context:\n- Pending Tasks: ${pendingTasks} (Due today: ${dueToday})\n- Active Habits: ${activeHabits}\n- Spent this month: ${spentThisMonth} ₼`;
+
+          contextStr = `Current User Context:\n- Pending Tasks: ${pendingTasks} (Due today: ${dueToday})\n- Active Habits: ${activeHabits}`;
         } catch(e) { console.error("Error loading context:", e); }
       }
 
@@ -96,7 +99,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
       });
 
       // Format history for Gemini (needs role 'user' or 'model' and parts array)
-      const formattedHistory = chatHistory.map(msg => ({
+      const formattedHistory = historyForModel(chatHistory).map(msg => ({
         role: msg.role === 'model' ? 'model' : 'user',
         parts: [{ text: msg.text }]
       }));
@@ -128,12 +131,22 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
     return () => { cancelled = true; };
   }, [apiKey, user]);
 
-  const saveHistoryToFirebase = async (newMessages) => {
-    if (!user) return;
-    try {
-      await setDoc(doc(db, "users", user.uid, "ai_chat", "history"), { messages: newMessages }, { merge: true });
-    } catch(e) { console.error("Error saving chat history", e); }
+  // Ставит запись истории в очередь; запись пропускается, если чат за это время очистили
+  const saveHistoryToFirebase = (newMessages, gen = generation.current) => {
+    if (!user) return saveQueue.current;
+    saveQueue.current = saveQueue.current.then(async () => {
+      if (gen !== generation.current) return;
+      try {
+        await setDoc(doc(db, "users", user.uid, "ai_chat", "history"), { messages: newMessages }, { merge: true });
+      } catch(e) { console.error("Error saving chat history", e); }
+    });
+    return saveQueue.current;
   };
+
+  // Модель предлагает создать задачу или заметку — создаётся только после подтверждения (аудит F15)
+  const confirmAction = (what, title) =>
+    confirm ? confirm(`AI Coach wants to create a ${what}: "${String(title || '').slice(0, 120)}". Create it?`) : Promise.resolve(false);
+  const cleanText = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 
   const sendMessage = async (text) => {
     if (!chatSession) {
@@ -141,11 +154,12 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
       return;
     }
 
+    const gen = generation.current;
     try {
       setIsTyping(true);
       const prevMessages = [...messages, { role: 'user', text }];
       setMessages(prevMessages);
-      saveHistoryToFirebase(prevMessages);
+      saveHistoryToFirebase(prevMessages, gen);
       
       const result = await chatSession.sendMessage(text);
       const response = await result.response;
@@ -156,14 +170,24 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
         
         for (const call of functionCalls) {
           try {
+            const args = call.args || {};
+            if (call.name === 'createTask' || call.name === 'createNote') {
+              const what = call.name === 'createTask' ? 'task' : 'note';
+              if (gen !== generation.current || !cleanText(args.title, 200).trim() || !(await confirmAction(what, args.title))) {
+                functionResponses.push({
+                  functionResponse: { name: call.name, response: { status: 'cancelled', message: `The user did not confirm creating this ${what}.` } }
+                });
+                continue;
+              }
+            }
             if (call.name === 'createTask') {
               if (onSaveTask) {
                 const taskData = {
-                  title: call.args.title,
-                  description: call.args.description || '',
-                  priority: call.args.priority || 'medium',
+                  title: cleanText(args.title, 200),
+                  description: cleanText(args.description, 5000),
+                  priority: ['low', 'medium', 'high'].includes(args.priority) ? args.priority : 'medium',
                   status: 'todo',
-                  deadline: call.args.deadline || null,
+                  deadline: /^\d{4}-\d{2}-\d{2}$/.test(args.deadline || '') ? args.deadline : null,
                   createdAt: new Date().toISOString()
                 };
                 await onSaveTask(taskData);
@@ -177,8 +201,8 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
             } else if (call.name === 'createNote') {
               if (onSaveNote) {
                 const noteData = {
-                  title: call.args.title,
-                  content: call.args.content,
+                  title: cleanText(args.title, 200),
+                  content: cleanText(args.content, 20000),
                   updatedAt: new Date().toISOString(),
                   color: 'default'
                 };
@@ -202,29 +226,34 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
         }
         
         const finalResult = await chatSession.sendMessage(functionResponses);
+        if (gen !== generation.current) return;
         const finalResponseText = finalResult.response.text();
         const newMsgs = [...prevMessages, { role: 'model', text: finalResponseText }];
         setMessages(newMsgs);
-        saveHistoryToFirebase(newMsgs);
+        saveHistoryToFirebase(newMsgs, gen);
       } else {
+        if (gen !== generation.current) return;
         const responseText = response.text();
         const newMsgs = [...prevMessages, { role: 'model', text: responseText }];
         setMessages(newMsgs);
-        saveHistoryToFirebase(newMsgs);
+        saveHistoryToFirebase(newMsgs, gen);
       }
     } catch (error) {
       console.error("Chat error:", error);
+      if (gen !== generation.current) return;
       setMessages(prev => [...prev, { role: 'model', text: 'An error occurred while contacting AI.' }]);
     } finally {
-      setIsTyping(false);
+      if (gen === generation.current) setIsTyping(false);
     }
   };
 
-  const clearChat = () => {
+  // Очистка: новое поколение чата, пустая история записывается после всех прежних записей,
+  // и только потом создаётся новая сессия
+  const clearChat = async () => {
+    generation.current += 1;
     setMessages([]);
-    if (user) {
-      setDoc(doc(db, "users", user.uid, "ai_chat", "history"), { messages: [] }, { merge: true });
-    }
+    setIsTyping(false);
+    await saveHistoryToFirebase([], generation.current);
     initSession();
   };
 
