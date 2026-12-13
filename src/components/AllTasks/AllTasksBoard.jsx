@@ -363,7 +363,7 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
         <input className="tb-search" type="search" placeholder="Search or V-806…" aria-label="Search"
           value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="tb-theme" role="group" aria-label="Show">
-          {[['open', 'Open'], ['done', 'Done'], ['all', 'All']].map(([k, label]) => (
+          {[['open', 'Open'], ['shef', 'Waiting for you'], ['done', 'Done'], ['all', 'All']].map(([k, label]) => (
             <button type="button" key={k} className={show === k ? 'on' : ''} aria-pressed={show === k} onClick={() => setShow(k)}>{label}</button>
           ))}
         </div>

@@ -21,16 +21,26 @@ export function readBoard(docs) {
   const tasks = [];
   let threads = {};
   let charts = null;
+  let notes = null;
+  let rules = null;
   for (const id of chunks) {
     const doc = docs[id];
     if (!doc) continue;
     if (doc.part === 'threads') threads = doc.threads || {};
     else if (doc.part === 'charts') charts = doc;
+    else if (doc.part === 'notes') notes = doc;
+    else if (doc.part === 'rules') rules = doc;
     else if (Array.isArray(doc.tasks)) tasks.push(...doc.tasks);
   }
   const missing = chunks.filter(id => !docs[id]);
-  return { tasks, threads, charts, meta, missing };
+  return { tasks, threads, charts, notes, rules, meta, missing };
 }
+
+/**
+ * «Ждёт шефа»: флаг waitsShef считает компьютер по одному общему правилу (Veyvo/tools/shef_waiting.py,
+ * им же пользуется session-start.py). Сайт правило не повторяет - только читает флаг; закрытые не показываются.
+ */
+export const waitsForShef = (task) => task?.waitsShef === true && !task.done;
 
 /** Номер задачи для показа: поле label из снимка («806», «V-1», «N-4»); старый снимок без label - «код-номер» без буквы в номере. */
 export function taskLabel(task) {
@@ -51,6 +61,7 @@ export function filterTasks(tasks, { project = '', show = 'open', query = '' } =
     if (project && t.code !== project) return false;
     if (show === 'open' && t.done) return false;
     if (show === 'done' && !t.done) return false;
+    if (show === 'shef' && !waitsForShef(t)) return false;
     if (!q) return true;
     return t.id.toLowerCase() === q || (`${t.code}-${t.num}`.toLowerCase().includes(q) || taskLabel(t).toLowerCase().includes(q))
       || (t.cells || []).some(c => String(c).toLowerCase().includes(q));
@@ -74,6 +85,7 @@ export function projectCounts(tasks, show) {
   for (const t of tasks) {
     if (show === 'open' && t.done) continue;
     if (show === 'done' && !t.done) continue;
+    if (show === 'shef' && !waitsForShef(t)) continue;
     counts[t.code] = (counts[t.code] || 0) + 1;
   }
   return counts;
@@ -145,6 +157,7 @@ export function actionState(action) {
 }
 
 export const describeAction = (a) => {
-  const what = { add: 'New task', edit: 'Edit', close: 'Close', answer: 'Answer', closeThread: 'Question' }[a.type] || a.type;
+  const what = { add: 'New task', edit: 'Edit', close: 'Close', answer: 'Answer', closeThread: 'Question', notes: 'Notes' }[a.type] || a.type;
+  if (a.type === 'notes') return what;
   return a.type === 'add' ? `${what}: ${a.title || ''}` : `${what} ${a.taskId || ''}`;
 };
