@@ -6,12 +6,14 @@ import { db } from '../firebase';
 
 import { AIAssistantContext } from './useAIAssistant';
 import { useConfirm } from '../hooks/useConfirm';
-import { historyForModel } from '../utils/aiHistory';
+import { geminiHistory } from '../utils/aiHistory';
 
 export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSaveNote }) => {
   const [messages, setMessages] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
-  const [chatSession, setChatSession] = useState(null);
+  // Модель, а не сессия: сессия Gemini копит историю сама, поэтому чат открывается заново
+  // перед каждым сообщением с последними HISTORY_SENT_TO_MODEL сообщениями (N42)
+  const [chatModel, setChatModel] = useState(null);
   const confirm = useConfirm();
   // Поколение чата: «Очистить» увеличивает его, и поздние ответы и записи старого поколения отбрасываются (аудит F16)
   const generation = useRef(0);
@@ -20,7 +22,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
 
   // Ключ удалили — старая сессия больше не должна работать
   const keyChanged = useChangedDuringRender([apiKey]);
-  if (keyChanged && !apiKey && chatSession) setChatSession(null);
+  if (keyChanged && !apiKey && chatModel) setChatModel(null);
 
   // Собирает сессию чата и загружает историю; состояние не трогает — его выставляет applySession
   const buildSession = async () => {
@@ -98,14 +100,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
         systemInstruction: "You are an AI Coach and psychologist embedded within a personal planner app (nuri.life). Your goal is to help the user brainstorm ideas, resolve problems, and organize their life. Be concise, empathetic, and highly actionable. If the user comes up with a concrete action, you MUST use the 'createTask' tool to add it to their planner. If the user wants to save an insight or write down thoughts, use the 'createNote' tool. Always inform the user when you create a task or note.\n\n" + contextStr
       });
 
-      // Format history for Gemini (needs role 'user' or 'model' and parts array)
-      const formattedHistory = historyForModel(chatHistory).map(msg => ({
-        role: msg.role === 'model' ? 'model' : 'user',
-        parts: [{ text: msg.text }]
-      }));
-
-      const session = model.startChat({ history: formattedHistory });
-      return { session, history: loadedHistory };
+      return { model, history: loadedHistory };
     } catch (error) {
       console.error("Error initializing Gemini:", error);
       return null;
@@ -115,7 +110,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
   const applySession = (result) => {
     if (!result) return;
     if (result.history) setMessages(result.history);
-    setChatSession(result.session);
+    setChatModel(result.model);
   };
 
   const initSession = () => buildSession().then(applySession);
@@ -149,7 +144,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
   const cleanText = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 
   const sendMessage = async (text) => {
-    if (!chatSession) {
+    if (!chatModel) {
       setMessages(prev => [...prev, { role: 'user', text }, { role: 'model', text: 'Please configure a valid API key in Settings.' }]);
       return;
     }
@@ -161,6 +156,9 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
       setMessages(prevMessages);
       saveHistoryToFirebase(prevMessages, gen);
       
+      // Новый чат на каждое сообщение: модели уходят только последние сообщения истории (N42);
+      // ответы на вызовы функций идут в этот же чат, в пределах одного хода
+      const chatSession = chatModel.startChat({ history: geminiHistory(messages) });
       const result = await chatSession.sendMessage(text);
       const response = await result.response;
       

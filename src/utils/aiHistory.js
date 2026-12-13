@@ -7,3 +7,11 @@ export function historyForModel(messages, limit = HISTORY_SENT_TO_MODEL) {
   const firstUser = recent.findIndex(m => m.role !== 'model');
   return firstUser === -1 ? [] : recent.slice(firstUser);
 }
+
+/** История в формате Gemini (role 'user' | 'model', parts) из последних сообщений. */
+export function geminiHistory(messages, limit = HISTORY_SENT_TO_MODEL) {
+  return historyForModel(messages, limit).map(msg => ({
+    role: msg.role === 'model' ? 'model' : 'user',
+    parts: [{ text: msg.text }],
+  }));
+}
