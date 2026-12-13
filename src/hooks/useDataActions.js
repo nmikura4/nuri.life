@@ -1,4 +1,4 @@
-import { doc, setDoc, deleteDoc, writeBatch, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, deleteDoc, writeBatch, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { db } from '../firebase';
 import { fileToRelease } from '../utils/attachments';
 import { linkChanges } from '../utils/links';
@@ -119,7 +119,15 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       return;
     }
 
-    await setDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { ...task, status: newStatus, completedAt: isBecomingDone ? Date.now() : null });
+    // только статус и дата выполнения (N52): целиком задача из памяти затёрла бы правку из другой вкладки;
+    // updateDoc не создаёт заново задачу, удалённую в другой вкладке
+    try {
+      await updateDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { status: newStatus, completedAt: isBecomingDone ? Date.now() : null });
+    } catch (e) {
+      console.error("Error saving task status:", e);
+      showAlert("The task status was not saved: " + e.message);
+      return;
+    }
 
     if (isBecomingDone && task.recurrence && task.recurrence !== 'none') {
       const anchorDay = seriesDay(task);
@@ -150,49 +158,54 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     updateTaskStatus(id, newStatus);
   };
 
-  // Списки настроек: переименование меняет поле у задач, удаление ставит запасное значение
-  const saveTaskField = (t, field, value) =>
-    setDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { ...t, [field]: value });
+  // Списки настроек: переименование меняет поле у задач, удаление ставит запасное значение.
+  // Пишется только это поле (N52), ошибки - одним сообщением на всё переименование.
+  const saveTaskField = (list, field, value) =>
+    Promise.all(list.map(t => updateDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { [field]: value })))
+      .catch(e => {
+        console.error("Error updating tasks:", e);
+        showAlert("Some tasks were not updated: " + e.message);
+      });
 
   const handleRenameProject = (oldName, newName) => {
     if (projects.includes(newName)) return;
     const updated = projects.map(p => p === oldName ? newName : p);
     syncSettings({ projects: updated });
-    tasks.filter(t => t.project === oldName).forEach(t => saveTaskField(t, 'project', newName));
+    return saveTaskField(tasks.filter(t => t.project === oldName), 'project', newName);
   };
 
   const handleDeleteProject = (proj) => {
     const updated = projects.filter(p => p !== proj);
     syncSettings({ projects: updated });
-    tasks.filter(t => t.project === proj).forEach(t => saveTaskField(t, 'project', ''));
+    return saveTaskField(tasks.filter(t => t.project === proj), 'project', '');
   };
 
   const handleRenamePriority = (oldName, newName) => {
     if (priorities.includes(newName)) return;
     const updated = priorities.map(p => p === oldName ? newName : p);
     syncSettings({ priorities: updated });
-    tasks.filter(t => t.priority === oldName).forEach(t => saveTaskField(t, 'priority', newName));
+    return saveTaskField(tasks.filter(t => t.priority === oldName), 'priority', newName);
   };
 
   const handleDeletePriority = (pri) => {
     const updated = priorities.filter(p => p !== pri);
     const fallback = updated[0] || 'low';
     syncSettings({ priorities: updated });
-    tasks.filter(t => t.priority === pri).forEach(t => saveTaskField(t, 'priority', fallback));
+    return saveTaskField(tasks.filter(t => t.priority === pri), 'priority', fallback);
   };
 
   const handleRenameStatus = (oldName, newName) => {
     if (statuses.includes(newName)) return;
     const updated = statuses.map(s => s === oldName ? newName : s);
     syncSettings({ statuses: updated });
-    tasks.filter(t => t.status === oldName).forEach(t => saveTaskField(t, 'status', newName));
+    return saveTaskField(tasks.filter(t => t.status === oldName), 'status', newName);
   };
 
   const handleDeleteStatus = (stat) => {
     const updated = statuses.filter(s => s !== stat);
     const fallback = updated[0] || 'todo';
     syncSettings({ statuses: updated });
-    tasks.filter(t => t.status === stat).forEach(t => saveTaskField(t, 'status', fallback));
+    return saveTaskField(tasks.filter(t => t.status === stat), 'status', fallback);
   };
 
   return {
