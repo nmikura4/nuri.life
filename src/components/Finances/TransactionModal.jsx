@@ -11,6 +11,7 @@ import { ICON_OPTIONS } from '../Settings/icons';
 import { calculateNextDeadline } from '../../utils/recurrence';
 import safeStorage from '../../utils/safeStorage';
 import '../UI/UI.css';
+import { localDateStr } from '../../utils/localDate';
 
 const WALLET_OPTIONS = [
   { 
@@ -30,7 +31,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     type: 'expense',
     paymentMethod: 'card',
     amount: '',
-    date: new Date().toISOString().substring(0, 10),
+    date: localDateStr(),
     categoryId: '',
     subcategoryId: '',
     person: '',
@@ -65,7 +66,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
       });
       setIsCommentOpen(!!transaction.comment);
     } else {
-      const lastDate = safeStorage.getItem('lastTxDate', new Date().toISOString().substring(0, 10));
+      const lastDate = safeStorage.getItem('lastTxDate', localDateStr());
       const lastType = safeStorage.getItem('lastTxType', 'expense');
       const lastCatId = safeStorage.getItem('lastTxCatId', null);
       const lastCounterparty = safeStorage.getItem('lastTxCounterparty', '');

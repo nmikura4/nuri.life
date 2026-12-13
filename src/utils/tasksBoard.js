@@ -1,3 +1,4 @@
+import { localDateStr } from './localDate';
 /**
  * Логика страницы «Tasks» (вид в стиле таблицы задач): статусы, разделы, фильтры, итоги, данные графика.
  * Только чистые функции — компонент TasksBoardView лишь отображает результат.
@@ -46,11 +47,8 @@ export const statusKind = (status, statuses = []) => {
 /** Выполнена ли задача (с учётом старых написаний статуса) */
 export const isTaskDone = (task, statuses = []) => statusKind(task.status, statuses) === 'done';
 
-/** Date → 'YYYY-MM-DD' по местному времени */
-export const localDateStr = (date) => {
-  const d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+/** Date → 'YYYY-MM-DD' по местному времени (одна функция на приложение - utils/localDate.js, N46) */
+export { localDateStr };
 
 /** Сколько дней до срока: 0 — сегодня, < 0 — просрочено, null — срока нет */
 export const daysLeft = (deadline, now = Date.now()) => {

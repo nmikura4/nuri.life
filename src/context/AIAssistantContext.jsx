@@ -7,6 +7,7 @@ import { db } from '../firebase';
 import { AIAssistantContext } from './useAIAssistant';
 import { useConfirm } from '../hooks/useConfirm';
 import { geminiHistory } from '../utils/aiHistory';
+import { localDateStr } from '../utils/localDate';
 
 export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSaveNote }) => {
   const [messages, setMessages] = useState([]);
@@ -48,7 +49,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
           const tasksSnap = await getDocs(collection(db, "users", user.uid, "tasks"));
           const tasks = tasksSnap.docs.map(d => d.data());
           const pendingTasks = tasks.filter(t => t.status !== 'done').length;
-          const todayStr = new Date().toISOString().split('T')[0];
+          const todayStr = localDateStr();
           const dueToday = tasks.filter(t => t.status !== 'done' && t.deadline === todayStr).length;
           
           const habitsSnap = await getDocs(collection(db, "users", user.uid, "habits"));

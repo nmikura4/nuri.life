@@ -32,3 +32,17 @@ describe('TransactionModal: дата следующего повтора (N40)',
     expect(changed.recurrenceNextDate).toBe('2026-02-28');
   });
 });
+
+describe('TransactionModal: дата новой операции по местному времени (N46)', () => {
+  const tz = globalThis.process.env.TZ;
+  afterEach(() => { cleanup(); vi.useRealTimers(); globalThis.process.env.TZ = tz; localStorage.clear(); });
+
+  it('в Баку в 01:30 новая операция получает сегодняшнюю дату, а не вчерашнюю по UTC', () => {
+    globalThis.process.env.TZ = 'Asia/Baku';
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-13T21:30:00Z'));
+    localStorage.clear();
+    const saved = save(null, '5');
+    expect(saved.date).toBe('2026-12-14');
+  });
+});

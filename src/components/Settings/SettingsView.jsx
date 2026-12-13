@@ -10,6 +10,7 @@ import { collection, getDocs, getDoc, doc, writeBatch } from 'firebase/firestore
 import DOMPurify from 'dompurify';
 import { db } from '../../firebase';
 import { parseImportFile, exportRow, MAX_IMPORT_BYTES } from '../../utils/importData';
+import { localDateStr } from '../../utils/localDate';
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({
   value: i,
@@ -306,7 +307,7 @@ const SettingsView = ({
                       const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' }));
                       const downloadAnchorNode = document.createElement('a');
                       downloadAnchorNode.setAttribute("href", blobUrl);
-                      downloadAnchorNode.setAttribute("download", "nuri_life_export_" + new Date().toISOString().split('T')[0] + ".json");
+                      downloadAnchorNode.setAttribute("download", "nuri_life_export_" + localDateStr() + ".json");
                       document.body.appendChild(downloadAnchorNode);
                       downloadAnchorNode.click();
                       downloadAnchorNode.remove();

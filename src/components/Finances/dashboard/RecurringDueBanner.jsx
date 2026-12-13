@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CheckCircle, Clock } from 'lucide-react';
 import GlassCard from '../../UI/GlassCard';
 import { useAlert } from '../../../hooks/useAlert';
+import { localDateStr } from '../../../utils/localDate';
 
 /**
  * Плашка «есть повторяющиеся операции к проведению». По кнопке создаёт копии операции на каждую
@@ -12,7 +13,7 @@ const RecurringDueBanner = ({ allTransactions, onProcessRecurring }) => {
   const [isProcessingRecurring, setIsProcessingRecurring] = useState(false);
 
   const dueRecurring = useMemo(() => {
-    const today = new Date().toISOString().substring(0, 10);
+    const today = localDateStr();
     return allTransactions ? allTransactions.filter(t => 
       t.recurrence && t.recurrence !== 'none' && 
       t.recurrenceNextDate && t.recurrenceNextDate <= today &&
@@ -24,7 +25,7 @@ const RecurringDueBanner = ({ allTransactions, onProcessRecurring }) => {
     if (dueRecurring.length === 0 || isProcessingRecurring) return;
     setIsProcessingRecurring(true);
     try {
-      await onProcessRecurring(dueRecurring, new Date().toISOString().substring(0, 10));
+      await onProcessRecurring(dueRecurring, localDateStr());
     } catch (e) {
       // пачки идут по порядку, исходная операция сдвигается последней - повтор допишет то, что не записалось (N40)
       console.error('Recurring transactions failed', e);
