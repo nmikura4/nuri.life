@@ -190,7 +190,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
                   deadline: /^\d{4}-\d{2}-\d{2}$/.test(args.deadline || '') ? args.deadline : null,
                   createdAt: new Date().toISOString()
                 };
-                await onSaveTask(taskData);
+                if (await onSaveTask(taskData) !== true) throw new Error('The task was not saved');
                 functionResponses.push({
                   functionResponse: {
                     name: 'createTask',
@@ -206,7 +206,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
                   updatedAt: new Date().toISOString(),
                   color: 'default'
                 };
-                await onSaveNote(noteData);
+                if (await onSaveNote(noteData) !== true) throw new Error('The note was not saved');
                 functionResponses.push({
                   functionResponse: {
                     name: 'createNote',

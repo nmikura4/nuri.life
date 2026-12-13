@@ -236,6 +236,8 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
   const [isDescOpen, setIsDescOpen] = useState(false);
   const [tagInput, setTagInput] = useState('');
   const [isRecurrenceModalOpen, setIsRecurrenceModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const taskInitChanged = useChangedDuringRender([task, isOpen, statuses, defaultStatus, initialDeadline, initialStartTime, initialDeadlineTime]);
   if (taskInitChanged) {
@@ -350,8 +352,9 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
     setFormData(prev => ({ ...prev, tags: prev.tags.filter(t => t !== tagToRemove) }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (savingRef.current) return;
     if (!formData.title.trim()) {
       alert("Task title is required");
       return;
@@ -367,15 +370,25 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
     const finalTagInput = tagInput.trim();
     if (finalTagInput && !tagsArray.includes(finalTagInput)) {
       tagsArray = [...tagsArray, finalTagInput];
-      setTagInput('');
     }
     
-    onSave({ 
-      ...task, 
-      ...formData, 
-      tags: tagsArray,
-      id: task?.id || crypto.randomUUID() 
-    });
+    // Окно закрывается только после записи; при ошибке всё введённое остаётся (N37)
+    savingRef.current = true;
+    setIsSaving(true);
+    let saved;
+    try {
+      saved = await onSave({ 
+        ...task, 
+        ...formData, 
+        tags: tagsArray,
+        id: task?.id || crypto.randomUUID() 
+      }) !== false;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+    if (!saved) return;
+    if (finalTagInput) setTagInput('');
     onClose();
   };
 
@@ -634,7 +647,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                   </button>
                 )}
                 <button type="button" className="pill-btn" onClick={onClose}>Cancel</button>
-                <button type="submit" className="pill-btn primary">Save Task</button>
+                <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save Task'}</button>
               </div>
             </form>
           </GlassCard>

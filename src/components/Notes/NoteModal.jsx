@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import DOMPurify from 'dompurify';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
@@ -6,6 +6,7 @@ import { X, Smile, Meh, Frown, Zap, Coffee, CloudRain, Tag as TagIcon } from 'lu
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { useConfirm } from '../../hooks/useConfirm';
+import { useAlert } from '../../hooks/useAlert';
 import FileUploader from '../UI/FileUploader';
 import safeStorage from '../../utils/safeStorage';
 import '../UI/UI.css';
@@ -65,6 +66,9 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   const [file, setFile] = useState(null);
   const [tagInput, setTagInput] = useState('');
   const [drawingHandle, setDrawingHandle] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
+  const showAlert = useAlert();
   const onDrawingReady = useCallback((h) => setDrawingHandle(() => h), []);
   const [penSize, setPenSize] = useState(() => initialPenSize(key => safeStorage.getItem(key, null)));
   const changePenSize = (val) => {
@@ -153,6 +157,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   };
 
   const handleSave = async () => {
+    if (savingRef.current) return;
     if (!formData.title.trim() && !formData.content.trim() && formData.type !== 'drawing') {
       onClose();
       return;
@@ -170,7 +175,10 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           inkScene = plan.inkScene;
         }
       } catch (e) {
+        // без снимка сохранился бы старый рисунок и новые штрихи пропали бы молча - окно не закрываем (N37)
         console.error("Canvas export failed", e);
+        showAlert("The drawing could not be read, nothing was saved. Try Save again.");
+        return;
       }
     }
 
@@ -179,7 +187,12 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       finalTags.push(tagInput.trim());
     }
     
-    onSave({
+    // Окно закрывается только после записи в Firestore; при ошибке текст и рисунок остаются в окне (N37)
+    savingRef.current = true;
+    setIsSaving(true);
+    let saved;
+    try {
+      saved = await onSave({
       ...note,
       ...formData,
       // HTML из редактора очищается перед сохранением: у Quill 2.0.3 есть бюллетень XSS, исправления пока нет (аудит F19)
@@ -189,8 +202,12 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       canvasImage,
       ...(inkScene !== undefined ? { inkScene } : {}),
       updatedAt: new Date().toISOString()
-    });
-    onClose();
+      }) !== false;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+    if (saved) onClose();
   };
 
   const handlePointerDown = (e) => {
@@ -291,7 +308,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 </button>
               )}
               <button type="button" onClick={onClose} className="pill-btn">Cancel</button>
-              <button type="button" onClick={handleSave} className="pill-btn primary">Save & Exit</button>
+              <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save & Exit'}</button>
             </div>
           </div>
         </div>
@@ -476,7 +493,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           )}
           <div style={{ display: 'flex', gap: '10px' }}>
             <button type="button" onClick={onClose} className="pill-btn">Cancel</button>
-            <button type="button" onClick={handleSave} className="pill-btn primary">Save</button>
+            <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save'}</button>
           </div>
         </div>
       </GlassCard>

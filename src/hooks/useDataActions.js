@@ -12,8 +12,10 @@ import { statusKind } from '../utils/tasksBoard';
 export function useDataActions({ user, tasks, notes, projects, priorities, statuses, syncSettings }) {
   const showAlert = useAlert();
 
+  // Сохранение задачи/заметки возвращает true после записи в Firestore, false при ошибке (ошибка показана).
+  // Окно закрывается только после true, иначе введённое теряется молча (N37, внешний аудит 13.12 B01/B13).
   const handleSaveTask = async (taskData) => {
-    if (!user) return;
+    if (!user) return false;
     try {
       const id = taskData.id || crypto.randomUUID();
       const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
@@ -42,9 +44,11 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
           }
         });
       }
+      return true;
     } catch (e) {
-      alert("Error saving task: " + e.message);
       console.error(e);
+      showAlert("The task was not saved: " + e.message);
+      return false;
     }
   };
 
@@ -76,7 +80,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   };
 
   const handleSaveNote = async (noteData) => {
-    if (!user) return;
+    if (!user) return false;
     try {
       const id = noteData.id || crypto.randomUUID();
       const updatedNote = { ...noteData, id };
@@ -97,8 +101,11 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
           }
         });
       }
+      return true;
     } catch (e) {
       console.error("Error saving note: ", e);
+      showAlert("The note was not saved: " + e.message);
+      return false;
     }
   };
 
