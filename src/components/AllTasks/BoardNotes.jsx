@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { parseBlocks, parseInline } from '../../utils/miniMarkdown';
 import { actionState } from '../../utils/allTasks';
+import '../Tasks/TasksBoard.css';
+import './AllTasks.css';
 
 /**
  * «Notes» на странице задач (Veyvo, шеф 13.12): заметки из раздела «📝 Заметки» Veyvo/ЗАДАЧИ.md и вкладка «Rules»
@@ -123,7 +125,7 @@ const BoardNotes = ({ notes = null, rules = null, actions = [], loading = false,
     return () => document.body.classList.remove('tb-body');
   }, []);
   return (
-    <div className="main-content tb at bn">
+    <div className="main-content tb bn">
       <div className="tb-top">
         <header className="tb-header">
           <h1>Notes</h1>

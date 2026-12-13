@@ -35,13 +35,14 @@ service cloud.firestore {
 
     function validAction(d) {
       return d.keys().hasOnly(['type', 'taskId', 'cells', 'values', 'move', 'result', 'text', 'closed',
-                               'title', 'description', 'section', 'project', 'who', 'due', 'status', 'createdAt'])
-        && d.type in ['add', 'edit', 'close', 'answer', 'closeThread']
+                               'title', 'description', 'section', 'project', 'who', 'due', 'status', 'createdAt', 'notes', 'base'])
+        && d.type in ['add', 'edit', 'close', 'answer', 'closeThread', 'notes']
         && d.status == 'new'
         && d.createdAt == request.time
         && strMax(d, 'taskId', 40) && strMax(d, 'move', 10) && strMax(d, 'result', 2000) && strMax(d, 'text', 4000)
         && strMax(d, 'title', 200) && strMax(d, 'description', 2000) && strMax(d, 'section', 10)
         && strMax(d, 'project', 20) && strMax(d, 'who', 10) && strMax(d, 'due', 10)
+        && strMax(d, 'notes', 100000) && strMax(d, 'base', 64)
         && (!('cells' in d) || (d.cells is list && d.cells.size() <= 40))
         && (!('values' in d) || (d.values is map && d.values.size() <= 40))
         && (!('closed' in d) || d.closed is bool);

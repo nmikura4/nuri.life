@@ -4,6 +4,7 @@ import { db } from '../../firebase';
 import { readBoard } from '../../utils/allTasks';
 import AllTasksBoard from './AllTasksBoard';
 import TodayBoard from './TodayBoard';
+import BoardNotes from './BoardNotes';
 
 /**
  * Данные для «All tasks»: снимок задач (users/{uid}/taskBoard, пишет служба на компьютере шефа)
@@ -44,6 +45,12 @@ const AllTasksView = ({ user, viewSwitch = null, mode = 'projects' }) => {
     await addDoc(collection(db, 'users', uid, 'taskActions'), { ...action, status: 'new', createdAt: serverTimestamp() });
   }, [uid]);
 
+  if (mode === 'notes') {
+    return (
+      <BoardNotes notes={board.notes} rules={board.rules} actions={actions}
+        loading={loading} loadError={loadError} onSend={onSend} viewSwitch={viewSwitch} />
+    );
+  }
   if (mode === 'today') {
     return (
       <TodayBoard tasks={board.tasks} threads={board.threads} charts={board.charts} meta={board.meta}

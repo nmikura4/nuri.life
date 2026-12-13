@@ -5,7 +5,7 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 
 // Firestore не нужен: «Projects» подменён заглушкой, проверяется только переключение вида
 vi.mock('../AllTasks/AllTasksView', () => ({
-  default: ({ viewSwitch }) => <div><p>projects-board</p>{viewSwitch}</div>,
+  default: ({ viewSwitch, mode }) => <div><p>projects-board</p><p>mode:{mode}</p>{viewSwitch}</div>,
 }));
 import TasksHub from './TasksHub';
 
@@ -28,6 +28,9 @@ describe('TasksHub', () => {
     expect(screen.getByTestId('where').textContent).toBe('?view=mine');
     fireEvent.click(screen.getByRole('tab', { name: 'Projects' }));
     expect(screen.getByTestId('where').textContent).toBe('?view=projects');
+    fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
+    expect(screen.getByTestId('where').textContent).toBe('?view=notes');
+    expect(screen.getByText('mode:notes')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Today' }));
     expect(screen.getByTestId('where').textContent).toBe('');
   });

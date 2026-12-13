@@ -8,14 +8,15 @@ export const TasksViewSwitch = ({ view, onChange }) => (
     <button type="button" role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'on' : ''} onClick={() => onChange('mine')}>Mine</button>
     <button type="button" role="tab" aria-selected={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => onChange('projects')}>Projects</button>
     <button type="button" role="tab" aria-selected={view === 'today'} className={view === 'today' ? 'on' : ''} onClick={() => onChange('today')}>Today</button>
+    <button type="button" role="tab" aria-selected={view === 'notes'} className={view === 'notes' ? 'on' : ''} onClick={() => onChange('notes')}>Notes</button>
   </div>
 );
 
-/** Страница /tasks: вид хранится в адресе (?view=projects, ?view=mine; без вида - Today, Veyvo №900/№942), чтобы ссылка и «назад» в браузере открывали тот же вид */
+/** Страница /tasks: вид хранится в адресе (?view=projects, ?view=mine, ?view=notes; без вида - Today, Veyvo №900/№942), чтобы ссылка и «назад» в браузере открывали тот же вид */
 const TasksHub = ({ user, ...boardProps }) => {
   const [params, setParams] = useSearchParams();
   // по умолчанию «Today» (Veyvo №942, шеф 13.12): /tasks без вида = Today, свои задачи - ?view=mine
-  const view = ['projects', 'mine'].includes(params.get('view')) ? params.get('view') : 'today';
+  const view = ['projects', 'mine', 'notes'].includes(params.get('view')) ? params.get('view') : 'today';
   const onChange = (v) => setParams(v === 'today' ? {} : { view: v }, { replace: true });
   const viewSwitch = <TasksViewSwitch view={view} onChange={onChange} />;
   return view !== 'mine'

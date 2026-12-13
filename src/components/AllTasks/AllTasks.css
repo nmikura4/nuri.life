@@ -224,3 +224,33 @@ body.tb-body.dark-theme .at-dlg-back { background: rgba(0, 0, 0, .35); }
 .at-thread-head { align-items: center; color: var(--muted); font-size: 14px; }
 .at-thread.at-fold:not(.is-open) { padding-bottom: 0; }
 .at-thread-body { display: flex; flex-direction: column; gap: 6px; }
+
+/* «Notes» (Veyvo, шеф 13.12): заметки из ЗАДАЧИ.md и вкладка «Rules» */
+.bn .tb-header { flex-wrap: wrap; }
+.bn-panel { margin: 14px 0 0; padding: 14px 18px; border-radius: 22px; min-width: 0; }
+.bn-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bn-head h2, .bn-panel > h2 { flex: 1; font-size: 15px; font-weight: 600; margin: 0; }
+.bn-head .tb-muted { font-weight: 400; font-size: 12px; margin-left: 6px; }
+.bn-status { margin: 8px 0 0; }
+.bn-file > summary { cursor: pointer; font-size: 14px; padding: 2px 0; }
+.bn-file[open] > summary { margin-bottom: 8px; }
+.bn-md { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.bn-md h3, .bn-md h4, .bn-md h5, .bn-md h6 { margin: 14px 0 6px; font-weight: 600; line-height: 1.3; }
+.bn-md h3 { font-size: 17px; } .bn-md h4 { font-size: 15px; } .bn-md h5, .bn-md h6 { font-size: 14px; }
+.bn-md p, .bn-md ul, .bn-md ol, .bn-md blockquote { margin: 6px 0; }
+.bn-md ul, .bn-md ol { padding-left: 20px; }
+.bn-md li + li { margin-top: 3px; }
+.bn-md code { font-size: 12.5px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 0 4px; }
+.bn-md blockquote { border-left: 3px solid var(--line); padding-left: 10px; color: var(--muted); }
+.bn-table { overflow-x: auto; margin: 8px 0; -webkit-overflow-scrolling: touch; }
+.bn .bn-table table { border-collapse: collapse; font-size: 13px; width: auto; min-width: 100%; } /* не min-width 720 как у таблиц задач */
+.bn .bn-table th, .bn .bn-table td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; } /* слова целиком, узкий экран - прокрутка таблицы */
+.bn .bn-table thead th { background: var(--head); color: var(--text); font-weight: 600; white-space: normal; }
+.bn-edit { min-height: 50vh; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; }
+.bn-memory { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
+.bn-memory li + li { margin-top: 4px; }
+@media (max-width: 700px) {
+  .bn-panel { padding: 12px; border-radius: 18px; }
+  .bn-md { font-size: 15px; }
+  .bn-edit { font-size: 16px; } /* iOS не приближает поле при вводе */
+}

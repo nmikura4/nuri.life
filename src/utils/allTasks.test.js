@@ -105,3 +105,26 @@ describe('taskLabel', () => {
     expect(filterTasks(list, { query: 'n-4' }).map(x => x.id)).toEqual(['N-N4']);
   });
 });
+
+describe('Notes/Rules и «Waiting for you» (шеф 13.12)', () => {
+  it('readBoard отдаёт документы notes и rules отдельно, задачами их не считает', () => {
+    const docs = {
+      meta: { chunks: ['V-open-0', 'notes', 'rules'] },
+      'V-open-0': { tasks: [t()] },
+      notes: { part: 'notes', text: '## A', hash: 'h1' },
+      rules: { part: 'rules', files: [], memory: [] },
+    };
+    const b = readBoard(docs);
+    expect(b.tasks).toHaveLength(1);
+    expect(b.notes).toMatchObject({ text: '## A', hash: 'h1' });
+    expect(b.rules).toMatchObject({ files: [] });
+    expect(readBoard({})).toMatchObject({ notes: null, rules: null });
+  });
+
+  it('show=shef: только открытые с waitsShef === true; счётчик проектов так же', () => {
+    const list = [t({ id: 'V-1', waitsShef: true }), t({ id: 'V-2', waitsShef: true, done: true }), t({ id: 'V-3' }),
+      t({ id: 'V-4', waitsShef: 'yes' }), t({ id: 'Y-5', code: 'Y', project: 'Yuvam', waitsShef: true })];
+    expect(filterTasks(list, { show: 'shef' }).map(x => x.id)).toEqual(['V-1', 'Y-5']);
+    expect(projectCounts(list, 'shef')).toEqual({ V: 1, Y: 1 });
+  });
+});
