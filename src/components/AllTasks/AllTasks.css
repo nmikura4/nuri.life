@@ -189,3 +189,38 @@ body.tb-body.dark-theme .at-dlg-back { background: rgba(0, 0, 0, .35); }
   /* «Средний приоритет» в половине ширины обрезался - раздел и «Who» на всю ширину */
   .at-dlg-grid .at-dlg-m-wide { grid-column: 1 / -1; }
 }
+
+/* №944: свёрнутые «Что входит» и «Комментарий» - заголовок-кнопка (касание от 44 px) и 2 строки начала */
+.at-fold-btn {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; width: 100%; min-height: 44px;
+  margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.at-fold-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.at-fold-caret { flex: none; margin-top: 3px; color: var(--muted); transition: transform .2s ease; }
+.at-fold.is-open .at-fold-caret { transform: rotate(90deg); }
+.at-fold:not(.is-open) .at-fold-body { cursor: pointer; }
+.at-fold:not(.is-open) .at-fold-body .at-plain {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+@media (max-width: 700px) {
+  .at-fold-btn { align-items: center; justify-content: flex-start; margin-bottom: -10px; }
+  .at-fold-caret { margin-top: 0; }
+  .at-fold-body { padding-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .at-fold-caret { transition: none; } }
+
+/* №944 п.2: «Что входит» по меткам, «Комментарий» записями, закрытое обсуждение свёрнуто */
+.at-fold-body strong { font-weight: 600; color: var(--text); }
+.at-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.at-secs, .at-entries { display: grid; gap: 8px; }
+.at-sec-label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--muted); }
+.at-sec-owner { padding: 8px 10px; border-left: 3px solid #e8743b; border-radius: 8px; background: rgba(232, 116, 59, .1); }
+.at-sec-owner .at-sec-label { color: #c25a24; }
+.dark-theme .at-sec-owner { background: rgba(232, 116, 59, .16); }
+.dark-theme .at-sec-owner .at-sec-label { color: #f0a47c; }
+.at-entry + .at-entry { padding-top: 8px; border-top: 1px dashed var(--line); }
+.at-more { color: var(--muted); font-size: 13px; }
+.at-thread-head { align-items: center; color: var(--muted); font-size: 14px; }
+.at-thread.at-fold:not(.is-open) { padding-bottom: 0; }
+.at-thread-body { display: flex; flex-direction: column; gap: 6px; }

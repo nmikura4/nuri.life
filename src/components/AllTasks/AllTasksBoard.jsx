@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useSubmit } from './useSubmit';
 import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle } from 'lucide-react';
 import {
@@ -11,6 +11,7 @@ import ProjectCharts from './ProjectCharts';
 import TaskDialog from './TaskDialog';
 import { IconText, SectionTitle, WhoCell } from './taskIcons';
 import { splitEmoji } from '../../utils/taskEmoji';
+import { OWNER_SECTION, boldParts, parseSections, splitEntries } from '../../utils/taskText';
 
 const PAGE = 150; // строк на раздел до «Show more»: в файле Veyvo сотни закрытых задач
 
@@ -24,6 +25,64 @@ const StatusIcon = ({ kind }) => {
 const SKIP_IN_DETAILS = new Set(['№', 'Задача']);
 
 const isLong = (v) => String(v).length > 40 || String(v).includes('\n');
+
+/** №944: длинные «Что входит» и «Комментарий» в открытой задаче свёрнуты до 2 строк, раскрываются нажатием */
+const FOLD_COLUMNS = new Set(['Что входит', 'Комментарий']);
+const COLLAPSED_ENTRIES = 2;
+const shouldFold = (label, value) => FOLD_COLUMNS.has(label) && (String(value).length > 140 || String(value).split('\n').length > 2
+  || (label === 'Что входит' && !!parseSections(value)) || (label === 'Комментарий' && splitEntries(value).length > COLLAPSED_ENTRIES));
+
+const Rich = ({ text }) => boldParts(text).map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>));
+
+/** №944 п.2б: «Что входит» по меткам; «Осталось шефу» выделено и видно первым даже в свёрнутом виде */
+const SectionsView = ({ sections, open }) => {
+  const owner = sections[0].label === OWNER_SECTION ? sections[0] : null;
+  const rest = owner ? sections.slice(1) : sections;
+  const shown = open ? rest : rest.slice(0, 1);
+  return (
+    <div className="at-secs">
+      {owner && <div className="at-sec at-sec-owner"><span className="at-sec-label">{owner.label}</span><p className="tb-pre"><Rich text={owner.text} /></p></div>}
+      {shown.map((s, i) => (
+        <div key={i} className="at-sec">
+          {s.label && <span className="at-sec-label">{s.label}</span>}
+          <p className={`tb-pre${open ? '' : ' at-clamp'}`}><Rich text={s.text} /></p>
+        </div>
+      ))}
+      {!open && rest.length > shown.length && <p className="at-more">+{rest.length - shown.length}: {rest.slice(shown.length).map(s => s.label || '…').join(', ')}</p>}
+    </div>
+  );
+};
+
+/** №944 п.2а: «Комментарий» записями по « · », новые сверху; свёрнуто - последние 2 */
+const EntriesView = ({ entries, open }) => {
+  const shown = open ? entries : entries.slice(0, COLLAPSED_ENTRIES);
+  return (
+    <div className="at-entries">
+      {shown.map((e, i) => <p key={i} className={`tb-pre at-entry${open ? '' : ' at-clamp'}`}><Rich text={e} /></p>)}
+      {!open && entries.length > shown.length && <p className="at-more">+{entries.length - shown.length} earlier</p>}
+    </div>
+  );
+};
+
+const FoldRow = ({ label, value }) => {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const sections = useMemo(() => (label === 'Что входит' ? parseSections(value) : null), [label, value]);
+  const entries = useMemo(() => (label === 'Комментарий' ? splitEntries(value) : []), [label, value]);
+  let body = <p className="tb-pre at-plain">{value}</p>;
+  if (sections) body = <SectionsView sections={sections} open={open} />;
+  else if (entries.length > 1) body = <EntriesView entries={entries} open={open} />;
+  return (
+    <div className={`tb-box-row at-fold${open ? ' is-open' : ''}`}>
+      <button type="button" className="at-fold-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen(o => !o)}>
+        <b>{label}</b><ChevronRight size={14} className="at-fold-caret" aria-hidden="true" />
+      </button>
+      <div id={id} className="at-fold-body" onClick={() => { if (!open) setOpen(true); }}>
+        {body}
+      </div>
+    </div>
+  );
+};
 
 const DialogActions = ({ error, busy, label, onCancel }) => (
   <>
@@ -95,28 +154,43 @@ const Thread = ({ task, thread, onSend }) => {
   const [text, setText] = useState('');
   const { error, busy, submit } = useSubmit(onSend);
   const messages = thread?.messages || [];
+  // №944 п.2в: закрытое обсуждение свёрнуто по умолчанию
+  const closedAt = thread?.closed && messages.length > 0;
+  const [open, setOpen] = useState(!closedAt);
+  const bodyId = useId();
+  const asked = String(messages[0]?.at || thread?.closed || '').slice(0, 10).split('-');
+  const header = closedAt && (
+    <button type="button" className="at-fold-btn at-thread-head" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(o => !o)}>
+      <span>Question from {asked.length === 3 ? `${asked[2]}.${asked[1]}` : '—'}, closed</span>
+      <ChevronRight size={14} className="at-fold-caret" aria-hidden="true" />
+    </button>
+  );
+  if (closedAt && !open) return <div className="at-thread at-fold">{header}</div>;
   return (
-    <div className="at-thread">
-      {messages.map((m, i) => (
-        <div key={i} className={`at-msg at-msg-${m.from === 'owner' ? 'me' : 'them'}`}>
-          <small>{m.from === 'owner' ? 'You' : 'Claude'} · {String(m.at || '').replace('T', ' ').slice(0, 16)}</small>
-          <p className="tb-pre">{m.text}</p>
-        </div>
-      ))}
-      {thread?.closed && <p className="tb-muted">Question closed {String(thread.closed).slice(0, 10)}</p>}
-      <form onSubmit={(e) => { e.preventDefault(); submit(() => answerAction(task, text), () => setText('')); }}>
-        <textarea className="at-reply" rows={2} placeholder="Answer…" aria-label="Answer" value={text} onChange={(e) => setText(e.target.value)} />
-        {error && <p className="at-error" role="alert">{error}</p>}
-        <div className="tb-box-actions">
-          <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Send</button>
-          {messages.length > 0 && (
-            <button type="button" className="tb-btn" disabled={busy}
-              onClick={() => submit(() => closeThreadAction(task, !thread?.closed))}>
-              {thread?.closed ? 'Reopen question' : 'Close question'}
-            </button>
-          )}
-        </div>
-      </form>
+    <div className={`at-thread${closedAt ? ' at-fold is-open' : ''}`}>
+      {header}
+      <div id={bodyId} className="at-thread-body">
+        {messages.map((m, i) => (
+          <div key={i} className={`at-msg at-msg-${m.from === 'owner' ? 'me' : 'them'}`}>
+            <small>{m.from === 'owner' ? 'You' : 'Claude'} · {String(m.at || '').replace('T', ' ').slice(0, 16)}</small>
+            <p className="tb-pre">{m.text}</p>
+          </div>
+        ))}
+        {thread?.closed && <p className="tb-muted">Question closed {String(thread.closed).slice(0, 10)}</p>}
+        <form onSubmit={(e) => { e.preventDefault(); submit(() => answerAction(task, text), () => setText('')); }}>
+          <textarea className="at-reply" rows={2} placeholder="Answer…" aria-label="Answer" value={text} onChange={(e) => setText(e.target.value)} />
+          {error && <p className="at-error" role="alert">{error}</p>}
+          <div className="tb-box-actions">
+            <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Send</button>
+            {messages.length > 0 && (
+              <button type="button" className="tb-btn" disabled={busy}
+                onClick={() => submit(() => closeThreadAction(task, !thread?.closed))}>
+                {thread?.closed ? 'Reopen question' : 'Close question'}
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
     </div>
   );
 };
@@ -148,8 +222,9 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
               {mode === 'close' && <CloseForm task={task} onSend={onSend} onDone={() => setMode('')} />}
               {mode !== 'close' && (
                 <>
-                  {details.length ? details.map(([label, value]) => (
-                    <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
+                  {details.length ? details.map(([label, value]) => (shouldFold(label, value)
+                    ? <FoldRow key={label} label={label} value={value} />
+                    : <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
                   )) : <p className="tb-muted">No details.</p>}
                   {task.editable ? (
                     <div className="tb-box-actions">

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import AllTasksBoard from './AllTasksBoard';
+import AllTasksBoard, { TaskRow } from './AllTasksBoard';
 
 const head = ['№', 'Задача', 'Кто', 'Срок', 'Что входит'];
 const tasks = [
@@ -153,5 +153,61 @@ describe('AllTasksBoard', () => {
     expect(screen.getByText(/No task list yet/)).toBeTruthy();
     expect(screen.getByText(/Задача не найдена/)).toBeTruthy();
     expect(screen.getByText(/Not sent yet/)).toBeTruthy();
+  });
+
+  it('№944: длинные «Что входит» и «Комментарий» свёрнуты, раскрываются нажатием; короткие и другие поля - как были', () => {
+    const long = 'Платёжный сервис и договор. '.repeat(10);
+    const t = { id: 'V-9', code: 'V', project: 'Veyvo', num: '9', head: ['№', 'Задача', 'Что нужно от вас', 'Что входит', 'Комментарий'],
+      cells: ['9', 'Pay', long, long, 'short note'], title: 'Pay', status: 'todo', who: '', due: '', done: false, editable: true };
+    render(<table><tbody><TaskRow task={t} thread={null} expanded onToggle={() => {}} onSend={vi.fn()} /></tbody></table>);
+    const btn = screen.getByRole('button', { name: /Что входит/ });
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(btn.closest('.at-fold').classList.contains('is-open')).toBe(false);
+    expect(screen.queryByRole('button', { name: /Комментарий/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Что нужно от вас/ })).toBeNull();
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(btn.closest('.at-fold').classList.contains('is-open')).toBe(true);
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(document.getElementById(btn.getAttribute('aria-controls')));
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+  });
+  it('№944 п.2: «Что входит» по меткам («Осталось шефу» первым и в свёрнутом), комментарий записями новые сверху, закрытый вопрос свёрнут', () => {
+    const what = '**Суть:** платит картой. **Сделано:** ключи включены. **Осталось шефу:** сменить пароль. **Осталось Claude:** проверить вход.';
+    const com = '22.11: перенос · 26.11: письмо банка · **11.12 шеф:** да · 13.12: переписано';
+    const t = { id: 'V-212', code: 'V', project: 'Veyvo', num: '212', head: ['№', 'Задача', 'Что входит', 'Комментарий'],
+      cells: ['212', 'Pay', what, com], title: 'Pay', status: 'todo', who: '', due: '', done: false, editable: true };
+    const thread = { closed: '2026-12-11T10:00:00Z', messages: [{ from: 'claude', at: '2026-12-10T09:12', text: 'Какой вариант?' }, { from: 'owner', at: '2026-12-10T10:01', text: 'а' }] };
+    const { container } = render(<table><tbody><TaskRow task={t} thread={thread} expanded onToggle={() => {}} onSend={vi.fn()} /></tbody></table>);
+    const secs = () => [...container.querySelectorAll('.at-sec-label')].map(e => e.textContent);
+    expect(secs()).toEqual(['Осталось шефу', 'Суть']);
+    expect(container.querySelector('.at-sec-owner').textContent).toContain('сменить пароль.');
+    expect(container.textContent).not.toContain('**');
+    fireEvent.click(screen.getByRole('button', { name: /Что входит/ }));
+    expect(secs()).toEqual(['Осталось шефу', 'Суть', 'Сделано', 'Осталось Claude']);
+    const entries = () => [...container.querySelectorAll('.at-entry')].map(e => e.textContent);
+    expect(entries()).toEqual(['13.12: переписано', '11.12 шеф: да']);
+    expect(screen.getByText('+2 earlier')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Комментарий/ }));
+    expect(entries()).toEqual(['13.12: переписано', '11.12 шеф: да', '26.11: письмо банка', '22.11: перенос']);
+    const q = screen.getByRole('button', { name: /Question from 10\.12, closed/ });
+    expect(q.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('Какой вариант?')).toBeNull();
+    expect(screen.queryByLabelText('Answer')).toBeNull();
+    fireEvent.click(q);
+    expect(screen.getByText('Какой вариант?')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reopen question' })).toBeTruthy();
+  });
+
+  it('№944 п.2: старый текст без меток и открытый вопрос - как раньше', () => {
+    const t = { id: 'V-1', code: 'V', project: 'Veyvo', num: '1', head: ['№', 'Задача', 'Что входит', 'Комментарий'],
+      cells: ['1', 'X', 'Старый текст без меток', 'одна запись'], title: 'X', status: 'todo', who: '', due: '', done: false, editable: true };
+    const thread = { closed: null, messages: [{ from: 'claude', at: '2026-12-12T09:00', text: 'Вопрос?' }] };
+    const { container } = render(<table><tbody><TaskRow task={t} thread={thread} expanded onToggle={() => {}} onSend={vi.fn()} /></tbody></table>);
+    expect(container.querySelector('.at-fold')).toBeNull();
+    expect(screen.getByText('Старый текст без меток')).toBeTruthy();
+    expect(screen.getByText('Вопрос?')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Question from/ })).toBeNull();
   });
 });
