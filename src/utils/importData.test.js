@@ -5,7 +5,7 @@ describe('parseImportFile', () => {
   it('maps every collection item to its own id and merges settings', () => {
     const { writes, counts } = parseImportFile(JSON.stringify({
       tasks: [{ id: 'a', title: 'T' }, { id: 7, title: 'N' }],
-      notes: [], habits: [{ id: 'h' }], categories: [], transactions: [{ id: 't1', amount: 5 }],
+      notes: [], habits: [{ id: 'h' }], categories: [], transactions: [{ id: 't1', type: 'expense', amount: 5 }],
       settings: { projects: ['Work'] },
       ai_chat: { history: { messages: [{ role: 'user', text: 'hi' }] } },
     }));
@@ -25,5 +25,35 @@ describe('parseImportFile', () => {
   it('accepts the real export file shape (settings_all and empty ai_chat are ignored)', () => {
     const { counts } = parseImportFile(JSON.stringify({ tasks: [{ id: 'x' }], settings: {}, settings_all: { global: {} }, ai_chat: {} }));
     expect(counts).toEqual({ tasks: 1, notes: 0, habits: 0, categories: 0, transactions: 0, settings: 1 });
+  });
+});
+
+describe('parseImportFile: checks (audit F12)', () => {
+  it('never imports the AI key and drops unsafe settings', () => {
+    const { writes } = parseImportFile(JSON.stringify({
+      settings: { geminiApiKey: 'secret', avatarUrl: 'https://evil.example/a.png', projects: ['Work', 5], theme: 'neon', currency: 'AZN', calendarStartHour: 8 },
+    }));
+    expect(writes[0].data).toEqual({ currency: 'AZN', calendarStartHour: 8 });
+  });
+
+  it('rejects wrong field types, unknown transaction types and duplicate ids', () => {
+    expect(() => parseImportFile(JSON.stringify({ tasks: [{ id: 'a', title: 5 }] }))).toThrow(/title/);
+    expect(() => parseImportFile(JSON.stringify({ transactions: [{ id: 't', type: 'expense', amount: 'x' }] }))).toThrow(/amount/);
+    expect(() => parseImportFile(JSON.stringify({ transactions: [{ id: 't', type: 'gift', amount: 1 }] }))).toThrow(/income or expense/);
+    expect(() => parseImportFile(JSON.stringify({ notes: [{ id: 'a' }, { id: 'a' }] }))).toThrow(/same id/);
+    expect(() => parseImportFile(JSON.stringify({ tasks: {} }))).toThrow(/must be a list/);
+  });
+
+  it('cleans attachments, drawings, note HTML and chat messages', () => {
+    const { writes } = parseImportFile(JSON.stringify({
+      tasks: [{ id: 'a', file: { name: 'x', url: 'https://evil.example/x' } }, { id: 'b', file: { name: 'y', url: 'https://firebasestorage.googleapis.com/v0/b/x', size: 3 } }],
+      notes: [{ id: 'n', content: '<p>hi</p><img src=x onerror=alert(1)>', canvasImage: 'https://evil.example/c.png' }],
+      ai_chat: { history: { messages: [{ role: 'user', text: 'q' }, { role: 'system', text: 'x' }, { role: 'model', text: 'a', extra: 1 }] } },
+    }), { sanitizeHtml: (h) => h.replace(/<img[^>]*>/g, '') });
+    const byId = Object.fromEntries(writes.map(w => [w.path.join('/'), w.data]));
+    expect(byId['tasks/a'].file).toBeNull();
+    expect(byId['tasks/b'].file).toMatchObject({ name: 'y', size: 3 });
+    expect(byId['notes/n']).toMatchObject({ content: '<p>hi</p>', canvasImage: null });
+    expect(byId['ai_chat/history'].messages).toEqual([{ role: 'user', text: 'q' }, { role: 'model', text: 'a' }]);
   });
 });

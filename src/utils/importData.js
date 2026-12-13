@@ -1,26 +1,107 @@
 // Collections that a JSON import may write; each item is stored under its own `id`, so a repeat import overwrites, not duplicates.
 const IMPORT_COLLECTIONS = ['tasks', 'notes', 'habits', 'categories', 'transactions'];
 
-export function parseImportFile(text) {
+// Limits (audit F12): the file is read whole in the browser, and a Firestore document is at most 1 MiB.
+export const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
+const MAX_ROWS_PER_COLLECTION = 10000;
+const MAX_ROW_BYTES = 900 * 1024;
+const MAX_CHAT_MESSAGES = 500;
+
+// Expected types of known fields; a field of another type makes the whole file invalid.
+const STR = 'string', NUM = 'number', ARR = 'array', OBJ = 'object';
+const FIELD_TYPES = {
+  tasks: { title: STR, desc: STR, description: STR, status: STR, priority: STR, project: STR, deadline: STR, deadlineTime: STR, startTime: STR, recurrence: STR, recurrenceEndDate: STR, tags: ARR, subtasks: ARR, linkedNotes: ARR },
+  notes: { title: STR, content: STR, color: STR, mood: STR, type: STR, updatedAt: STR, tags: ARR, linkedTasks: ARR },
+  habits: { name: STR, desc: STR, color: STR, frequency: STR, logs: OBJ },
+  categories: { name: STR, type: STR, iconName: STR, order: NUM, subcategories: ARR },
+  transactions: { type: STR, amount: NUM, date: STR, categoryId: STR, subcategoryId: STR, comment: STR, counterparty: STR, person: STR, paymentMethod: STR, tags: ARR },
+};
+
+const typeOf = (v) => (Array.isArray(v) ? ARR : v === null ? 'null' : typeof v);
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isDataImage = (v) => typeof v === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/.test(v);
+const isStorageUrl = (v) => typeof v === 'string' && v.startsWith('https://firebasestorage.googleapis.com/');
+
+/** Attachment: only a file in this project's Storage; anything else (links to other sites, other projects) is dropped. */
+function cleanFile(file) {
+  if (!isPlainObject(file) || !isStorageUrl(file.url)) return null;
+  return {
+    name: String(file.name || 'file').slice(0, 255),
+    url: file.url,
+    path: typeof file.path === 'string' ? file.path : null,
+    size: Number.isFinite(file.size) ? file.size : 0,
+    type: typeof file.type === 'string' ? file.type : '',
+  };
+}
+
+function cleanRow(col, row, sanitizeHtml) {
+  for (const [field, type] of Object.entries(FIELD_TYPES[col])) {
+    if (row[field] === undefined || row[field] === null) continue;
+    if (typeOf(row[field]) !== type || (type === NUM && !Number.isFinite(row[field]))) {
+      throw new Error(`"${col}" item ${row.id}: field "${field}" must be ${type}.`);
+    }
+  }
+  if (col === 'transactions' && !['income', 'expense'].includes(row.type)) {
+    throw new Error(`"transactions" item ${row.id}: type must be income or expense.`);
+  }
+  const out = { ...row, id: String(row.id) };
+  if ('file' in out) out.file = cleanFile(out.file);
+  if (col === 'notes') {
+    if (typeof out.content === 'string') out.content = sanitizeHtml(out.content);
+    if ('canvasImage' in out && !isDataImage(out.canvasImage)) out.canvasImage = null;
+  }
+  if (JSON.stringify(out).length > MAX_ROW_BYTES) throw new Error(`"${col}" item ${row.id} is too large.`);
+  return out;
+}
+
+/** Settings: the AI key is never imported; lists must be lists of strings, the avatar only an embedded picture. */
+function cleanSettings(settings) {
+  const out = { ...settings };
+  delete out.geminiApiKey;
+  for (const list of ['projects', 'priorities', 'statuses']) {
+    if (list in out && !(Array.isArray(out[list]) && out[list].every(x => typeof x === 'string'))) delete out[list];
+  }
+  if ('avatarUrl' in out && out.avatarUrl !== null && !isDataImage(out.avatarUrl)) delete out.avatarUrl;
+  if ('theme' in out && !['light', 'dark'].includes(out.theme)) delete out.theme;
+  for (const n of ['calendarStartHour', 'calendarEndHour']) {
+    if (n in out && !(Number.isInteger(out[n]) && out[n] >= 0 && out[n] <= 23)) delete out[n];
+  }
+  return out;
+}
+
+/**
+ * Parses an export file into Firestore writes. Throws with a readable message if the file is not a valid export.
+ * `sanitizeHtml` cleans note HTML (the app passes DOMPurify.sanitize).
+ */
+export function parseImportFile(text, { sanitizeHtml = (html) => html } = {}) {
+  if (typeof text === 'string' && text.length > MAX_IMPORT_BYTES) throw new Error('The file is larger than 20 MB.');
   const data = JSON.parse(text);
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('The file is not a nuri.life export.');
+  if (!isPlainObject(data)) throw new Error('The file is not a nuri.life export.');
   const writes = [];
   const counts = {};
   for (const col of IMPORT_COLLECTIONS) {
-    const rows = Array.isArray(data[col]) ? data[col] : [];
-    const valid = rows.filter(r => r && typeof r === 'object' && r.id !== undefined && r.id !== null && String(r.id).trim() !== '' && !String(r.id).includes('/'));
+    if (data[col] !== undefined && !Array.isArray(data[col])) throw new Error(`"${col}" must be a list.`);
+    const rows = data[col] || [];
+    if (rows.length > MAX_ROWS_PER_COLLECTION) throw new Error(`"${col}" has more than ${MAX_ROWS_PER_COLLECTION} items.`);
+    const valid = rows.filter(r => isPlainObject(r) && r.id !== undefined && r.id !== null && String(r.id).trim() !== '' && !String(r.id).includes('/'));
     if (valid.length !== rows.length) throw new Error(`${rows.length - valid.length} item(s) in "${col}" have no usable id.`);
-    valid.forEach(r => writes.push({ path: [col, String(r.id)], data: r }));
+    const ids = new Set(valid.map(r => String(r.id)));
+    if (ids.size !== valid.length) throw new Error(`"${col}" has items with the same id.`);
+    valid.forEach(r => writes.push({ path: [col, String(r.id)], data: cleanRow(col, r, sanitizeHtml) }));
     counts[col] = valid.length;
   }
-  if (data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings)) {
-    writes.push({ path: ['settings', 'global'], data: data.settings, merge: true });
+  if (isPlainObject(data.settings)) {
+    writes.push({ path: ['settings', 'global'], data: cleanSettings(data.settings), merge: true });
     counts.settings = 1;
   }
   const history = data.ai_chat && data.ai_chat.history;
-  if (history && typeof history === 'object' && Array.isArray(history.messages)) {
-    writes.push({ path: ['ai_chat', 'history'], data: history });
-    counts.ai_chat = history.messages.length;
+  if (isPlainObject(history) && Array.isArray(history.messages)) {
+    const messages = history.messages
+      .filter(m => isPlainObject(m) && ['user', 'model'].includes(m.role) && typeof m.text === 'string')
+      .slice(-MAX_CHAT_MESSAGES)
+      .map(m => ({ role: m.role, text: m.text }));
+    writes.push({ path: ['ai_chat', 'history'], data: { messages } });
+    counts.ai_chat = messages.length;
   }
   if (writes.length === 0) throw new Error('Nothing to import in this file.');
   return { writes, counts };
