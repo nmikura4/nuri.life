@@ -32,7 +32,7 @@ const PeriodButton = ({ value, label, trendsPeriod, isCollapsed, onChange }) => 
  */
 const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallScreen, isCollapsed, onToggleCollapsed }) => {
   const [trendsPeriod, setTrendsPeriod] = useState(() => {
-    return safeStorage.getItem('finances_trends_period', 6);
+    return safeStorage.getChoice('finances_trends_period', [6, 12], 6);
   });
 
   const handlePeriodChange = (period) => {

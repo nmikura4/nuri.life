@@ -17,8 +17,9 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
     const MAX_SIZE = 10 * 1024 * 1024; // 10MB
     const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
 
-    if (file.size > MAX_SIZE) {
-      setError("File is too large. Maximum size is 10MB.");
+    // правила Storage пускают только меньше 10 МБ (N48)
+    if (file.size >= MAX_SIZE) {
+      setError("File is too large. It must be smaller than 10 MB.");
       return;
     }
 

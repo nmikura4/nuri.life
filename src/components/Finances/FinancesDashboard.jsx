@@ -36,7 +36,7 @@ const FinancesDashboard = () => {
   }, []);
 
   const [isTrendsCollapsed, setIsTrendsCollapsed] = useState(() => {
-    return safeStorage.getItem('finances_trends_collapsed', false);
+    return safeStorage.getBool('finances_trends_collapsed', false);
   });
 
   const toggleTrendsCollapsed = () => {

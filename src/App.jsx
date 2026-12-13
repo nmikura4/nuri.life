@@ -3,7 +3,7 @@ import { filterAndSortTasks } from './utils/taskFilters';
 import { auth } from './firebase';
 import { signOut } from 'firebase/auth';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import safeStorage from './utils/safeStorage';
+import safeStorage, { clearAccountStorage } from './utils/safeStorage';
 import { useUserData } from './hooks/useUserData';
 import { useDataActions } from './hooks/useDataActions';
 
@@ -95,7 +95,7 @@ function App() {
   // открытых форм и ключа AI прошлого аккаунта (аудит F04, F11)
   const handleLogout = async () => {
     await signOut(auth);
-    safeStorage.removeItem('nuri_avatar');
+    clearAccountStorage();
     window.location.assign('/');
   };
 

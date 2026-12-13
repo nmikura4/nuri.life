@@ -24,6 +24,18 @@ export const safeStorage = {
     }
   },
 
+  // localStorage хранит только строки (N48): «false» и «12» - строки, а не false и 12
+  getBool: (key, fallback = false) => {
+    const val = safeStorage.getItem(key, null);
+    return val === 'true' ? true : val === 'false' ? false : fallback;
+  },
+
+  /** Число из разрешённых `allowed`, иначе fallback. */
+  getChoice: (key, allowed, fallback) => {
+    const val = Number(safeStorage.getItem(key, null));
+    return allowed.includes(val) ? val : fallback;
+  },
+
   removeItem: (key) => {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return;
@@ -33,5 +45,10 @@ export const safeStorage = {
     }
   }
 };
+
+// Подсказки формы операции из прошлых записей (контрагент, категория...) - данные аккаунта, при выходе стираются (N48)
+export const ACCOUNT_STORAGE_KEYS = ['lastTxDate', 'lastTxType', 'lastTxCatId', 'lastTxCounterparty', 'lastTxPaymentMethod', 'nuri_avatar'];
+
+export const clearAccountStorage = () => ACCOUNT_STORAGE_KEYS.forEach(key => safeStorage.removeItem(key));
 
 export default safeStorage;
