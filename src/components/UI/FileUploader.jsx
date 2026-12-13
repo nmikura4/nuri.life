@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { storage, auth } from '../../firebase';
 import { Paperclip, X, Download, FileText, Loader2 } from 'lucide-react';
 import './UI.css';
@@ -33,14 +33,8 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
       return;
     }
 
-    if (fileData?.path) {
-      try {
-        const oldRef = ref(storage, fileData.path);
-        await deleteObject(oldRef);
-      } catch (err) {
-        console.error("Failed to delete old file", err);
-      }
-    }
+    // Старый файл здесь не удаляется (аудит F13): форму могут закрыть без сохранения, и тогда задача или заметка
+    // ссылались бы на удалённый файл. Лишний файл в хранилище безопаснее битой ссылки.
 
     const filePath = `uploads/${user.uid}/${folder}/${Date.now()}_${file.name}`;
     const storageRef = ref(storage, filePath);
@@ -63,9 +57,17 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
         if (onUploadStateChange) onUploadStateChange(false);
       },
       async () => {
-        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        setIsUploading(false);
-        if (onUploadStateChange) onUploadStateChange(false);
+        let downloadURL;
+        try {
+          downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+        } catch (err) {
+          console.error("Upload failed", err);
+          setError("Upload failed");
+          return;
+        } finally {
+          setIsUploading(false);
+          if (onUploadStateChange) onUploadStateChange(false);
+        }
         onChange({
           name: file.name,
           url: downloadURL,
@@ -77,16 +79,9 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
     );
   };
 
-  const handleRemove = async (e) => {
+  // Убирает файл только из формы; сам файл остаётся в хранилище (см. выше, аудит F13)
+  const handleRemove = (e) => {
     e.preventDefault();
-    if (fileData?.path) {
-        try {
-            const fileRef = ref(storage, fileData.path);
-            await deleteObject(fileRef);
-        } catch (err) {
-            console.error("Delete failed", err);
-        }
-    }
     onChange(null);
   };
 

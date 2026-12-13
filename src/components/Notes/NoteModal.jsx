@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, createContext, useContext } from 'react';
+import DOMPurify from 'dompurify';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
@@ -326,6 +327,8 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     onSave({
       ...note,
       ...formData,
+      // HTML из редактора очищается перед сохранением: у Quill 2.0.3 есть бюллетень XSS, исправления пока нет (аудит F19)
+      content: DOMPurify.sanitize(formData.content || ''),
       tags: finalTags,
       file: file,
       canvasImage,
