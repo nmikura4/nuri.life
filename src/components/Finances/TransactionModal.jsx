@@ -8,6 +8,7 @@ import CustomSelect from '../UI/CustomSelect';
 import FileUploader from '../UI/FileUploader';
 import CategoryPickerModal from './CategoryPickerModal';
 import { ICON_OPTIONS } from '../Settings/icons';
+import { calculateNextDeadline } from '../../utils/recurrence';
 import safeStorage from '../../utils/safeStorage';
 import '../UI/UI.css';
 
@@ -180,18 +181,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     };
 
     if (finalData.recurrence && finalData.recurrence !== 'none') {
-      const [y, m, d] = finalData.date.split('-');
-      const dateObj = new Date(y, m - 1, d);
-      
-      if (finalData.recurrence === 'daily') dateObj.setDate(dateObj.getDate() + 1);
-      else if (finalData.recurrence === 'weekly') dateObj.setDate(dateObj.getDate() + 7);
-      else if (finalData.recurrence === 'monthly') dateObj.setMonth(dateObj.getMonth() + 1);
-      else if (finalData.recurrence === 'yearly') dateObj.setFullYear(dateObj.getFullYear() + 1);
-
-      const ny = dateObj.getFullYear();
-      const nm = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const nd = String(dateObj.getDate()).padStart(2, '0');
-      finalData.recurrenceNextDate = `${ny}-${nm}-${nd}`;
+      finalData.recurrenceNextDate = calculateNextDeadline(finalData.date, finalData.recurrence); // N38: без 31.01 → 03.03
     } else {
       finalData.recurrenceNextDate = null;
     }

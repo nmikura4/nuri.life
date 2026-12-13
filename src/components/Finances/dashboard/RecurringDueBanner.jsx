@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle, Clock } from 'lucide-react';
 import GlassCard from '../../UI/GlassCard';
+import { calculateNextDeadline } from '../../../utils/recurrence';
 
 /**
  * Плашка «есть повторяющиеся операции к проведению». По кнопке создаёт копии операции на каждую
@@ -25,7 +26,7 @@ const RecurringDueBanner = ({ allTransactions, handleSaveTransaction }) => {
       const dateParts = t.recurrenceNextDate.split('-');
       if (dateParts.length !== 3) continue;
       let nextDateStr = t.recurrenceNextDate;
-      let d = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+      const anchorDay = Number(String(t.date || t.recurrenceNextDate).split('-')[2]); // день серии - из исходной операции (N38)
       let clonedTransactions = [];
       const today = new Date().toISOString().substring(0, 10);
 
@@ -41,15 +42,8 @@ const RecurringDueBanner = ({ allTransactions, handleSaveTransaction }) => {
         };
         clonedTransactions.push(clonedTx);
         
-        if (t.recurrence === 'daily') d.setDate(d.getDate() + 1);
-        else if (t.recurrence === 'weekly') d.setDate(d.getDate() + 7);
-        else if (t.recurrence === 'monthly') d.setMonth(d.getMonth() + 1);
-        else if (t.recurrence === 'yearly') d.setFullYear(d.getFullYear() + 1);
-        
-        const ny = d.getFullYear();
-        const nm = String(d.getMonth() + 1).padStart(2, '0');
-        const nd = String(d.getDate()).padStart(2, '0');
-        nextDateStr = `${ny}-${nm}-${nd}`;
+        nextDateStr = calculateNextDeadline(nextDateStr, t.recurrence, anchorDay);
+        if (!nextDateStr) break;
 
         if (t.recurrenceEndDate && nextDateStr > t.recurrenceEndDate) {
           break;

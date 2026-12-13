@@ -38,21 +38,31 @@ export const isTaskOnDate = (task, targetDateStr) => {
     case 'weekly':
       return taskDate.getDay() === targetDate.getDay();
 
-    case 'monthly': {
-      // Matches same day of the month (e.g. the 15th of every month)
-      if (taskDate.getDate() === targetDate.getDate()) return true;
-      // Handle edge cases where target month has fewer days than initial task date (e.g. 31st on Feb/Apr)
-      const lastDayOfTargetMonth = new Date(cY, cM, 0).getDate();
-      if (tD > lastDayOfTargetMonth && cD === lastDayOfTargetMonth) return true;
-      return false;
-    }
+    case 'monthly':
+      // день серии (31-е), в коротком месяце - его последний день
+      return cD === Math.min(seriesDay(task), daysInMonth(cY, cM));
 
     case 'yearly':
-      return taskDate.getMonth() === targetDate.getMonth() && taskDate.getDate() === targetDate.getDate();
+      return cM === tM && cD === Math.min(seriesDay(task), daysInMonth(cY, cM));
 
     default:
       return false;
   }
+};
+
+const daysInMonth = (y, m) => new Date(y, m, 0).getDate();
+const toDateStr = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+/**
+ * День месяца серии повторов (N38). Задача 31.01 после февраля стоит на 28.02, но серия - «31-го»:
+ * recurrenceDay хранит 31. Берётся, только если срок стоит на последнем дне месяца меньше этого дня;
+ * иначе (срок поменяли руками, старые задачи без поля) - день самого срока.
+ */
+export const seriesDay = (task) => {
+  const [y, m, d] = String(task?.deadline || '').split('-').map(Number);
+  const anchor = Number(task?.recurrenceDay);
+  if (Number.isInteger(anchor) && anchor > d && anchor <= 31 && d === daysInMonth(y, m)) return anchor;
+  return d;
 };
 
 /**
@@ -60,9 +70,10 @@ export const isTaskOnDate = (task, targetDateStr) => {
  *
  * @param {string} currentDeadlineStr - Current deadline in YYYY-MM-DD format.
  * @param {string} recurrence - Recurrence rule: 'daily', 'weekly', 'monthly', 'yearly'.
+ * @param {number} [anchorDay] - Day of month of the series (31 for «every 31st»); default - day of currentDeadlineStr.
  * @returns {string|null} Next deadline string in YYYY-MM-DD format, or null.
  */
-export const calculateNextDeadline = (currentDeadlineStr, recurrence) => {
+export const calculateNextDeadline = (currentDeadlineStr, recurrence, anchorDay) => {
   if (!currentDeadlineStr || !recurrence || recurrence === 'none') return null;
   const [y, m, d] = currentDeadlineStr.split('-').map(Number);
   const date = new Date(y, m - 1, d);
@@ -72,10 +83,12 @@ export const calculateNextDeadline = (currentDeadlineStr, recurrence) => {
     date.setDate(date.getDate() + 1);
   } else if (recurrence === 'weekly') {
     date.setDate(date.getDate() + 7);
-  } else if (recurrence === 'monthly') {
-    date.setMonth(date.getMonth() + 1);
-  } else if (recurrence === 'yearly') {
-    date.setFullYear(date.getFullYear() + 1);
+  } else if (recurrence === 'monthly' || recurrence === 'yearly') {
+    // Не setMonth: 31.01 + месяц дал бы 03.03 (N38). День серии, в коротком месяце - последний день.
+    const day = anchorDay || d;
+    const ny = recurrence === 'yearly' ? y + 1 : y + Math.floor(m / 12);
+    const nm = recurrence === 'yearly' ? m : (m % 12) + 1;
+    return toDateStr(ny, nm, Math.min(day, daysInMonth(ny, nm)));
   } else {
     return null;
   }

@@ -2,7 +2,7 @@ import { doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { ref, deleteObject } from 'firebase/storage';
 import { db, storage } from '../firebase';
 import { useAlert } from './useAlert';
-import { calculateNextDeadline } from '../utils/recurrence';
+import { calculateNextDeadline, seriesDay } from '../utils/recurrence';
 import { statusKind } from '../utils/tasksBoard';
 
 /**
@@ -141,7 +141,8 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     await setDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { ...task, status: newStatus, completedAt: isBecomingDone ? Date.now() : null });
 
     if (isBecomingDone && task.recurrence && task.recurrence !== 'none') {
-      const nextDeadline = calculateNextDeadline(task.deadline, task.recurrence);
+      const anchorDay = seriesDay(task);
+      const nextDeadline = calculateNextDeadline(task.deadline, task.recurrence, anchorDay);
       if (nextDeadline && (!task.recurrenceEndDate || nextDeadline <= task.recurrenceEndDate)) {
         const newId = crypto.randomUUID();
         await setDoc(doc(db, "users", user?.uid, "tasks", newId.toString()), {
@@ -152,6 +153,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
           deadline: nextDeadline,
           recurrence: task.recurrence,
           recurrenceEndDate: task.recurrenceEndDate || '',
+          recurrenceDay: anchorDay, // 31.01 → 28.02 → 31.03, а не 28-е навсегда (N38)
           subtasks: task.subtasks ? task.subtasks.map(s => ({ ...s, isCompleted: false })) : []
         });
       }
