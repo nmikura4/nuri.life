@@ -2,6 +2,16 @@
 
 .at .at-code { width: 74px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
 .at .at-who { width: 120px; white-space: nowrap; }
+/* Ширины колонок одинаковы во всех разделах (Veyvo №942): раньше длинный «Срок» (nowrap) растягивал Due и сжимал Task */
+.at .tb-sec table { table-layout: fixed; }
+.at .tb-sec thead th:nth-child(1) { width: 74px; }
+.at .tb-sec thead th:nth-child(3) { width: 90px; }
+.at .tb-sec thead th:nth-child(4) { width: 130px; }
+.at .tb-sec thead th:nth-child(5) { width: 170px; }
+.at .tb-sec .tb-due { width: auto; white-space: normal; overflow-wrap: anywhere; }
+.at .tb-sec .at-who { overflow: hidden; text-overflow: ellipsis; }
+/* длинный «Срок» - не больше 3 строк, целиком - в подсказке и в раскрытой строке */
+.at .at-due { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .at-q { margin-left: 6px; vertical-align: -2px; color: var(--accent-2); }
 .at-synced { font-size: 12px; }
 .at-more { margin: 8px auto 0; display: flex; }
@@ -41,6 +51,8 @@
   .at table { min-width: 0; }
   .at th:nth-child(4), .at td.at-who, .at th:nth-child(3), .at td.tb-st { display: none; }
   .at .at-code { width: 56px; }
+  .at .tb-sec thead th:nth-child(1) { width: 56px; }
+  .at .tb-sec thead th:nth-child(5) { width: 104px; }
   .at-msg { max-width: 100%; }
 }
 

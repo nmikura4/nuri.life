@@ -119,7 +119,7 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
         </td>
         <td className="tb-st"><StatusIcon kind={task.status} /></td>
         <td className="at-who">{WHO_LABELS[task.who] ? <WhoCell who={task.who} label={WHO_LABELS[task.who]} /> : <span className="tb-muted">—</span>}</td>
-        <td className="tb-due">{task.due && task.due !== '-' && task.due !== '—' ? task.due : <span className="tb-muted">—</span>}</td>
+        <td className="tb-due">{task.due && task.due !== '-' && task.due !== '—' ? <span className="at-due" title={task.due}>{task.due}</span> : <span className="tb-muted">—</span>}</td>
       </tr>
       {expanded && (
         <tr className="tb-detail">

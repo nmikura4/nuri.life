@@ -19,24 +19,29 @@ const setup = (url = '/tasks') => render(
 describe('TasksHub', () => {
   afterEach(() => { cleanup(); localStorage.clear(); });
 
-  it('по умолчанию свои задачи; «Projects» открывает задачи проектов и пишет вид в адрес', () => {
+  it('по умолчанию «Today» (№942); «Mine» пишет ?view=mine, «Today» убирает вид из адреса', () => {
     setup();
-    expect(screen.getByRole('tab', { name: 'Mine' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.queryByText('projects-board')).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Projects' }));
-    expect(screen.getByText('projects-board')).toBeTruthy();
-    expect(screen.getByTestId('where').textContent).toBe('?view=projects');
-    fireEvent.click(screen.getByRole('tab', { name: 'Mine' }));
-    expect(screen.queryByText('projects-board')).toBeNull();
-    expect(screen.getByTestId('where').textContent).toBe('');
-  });
-
-  it('адрес ?view=today открывает «Today», «Mine» убирает вид из адреса', () => {
-    setup('/tasks?view=today');
     expect(screen.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByText('projects-board')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Mine' }));
+    expect(screen.queryByText('projects-board')).toBeNull();
+    expect(screen.getByTestId('where').textContent).toBe('?view=mine');
+    fireEvent.click(screen.getByRole('tab', { name: 'Projects' }));
+    expect(screen.getByTestId('where').textContent).toBe('?view=projects');
+    fireEvent.click(screen.getByRole('tab', { name: 'Today' }));
     expect(screen.getByTestId('where').textContent).toBe('');
+  });
+
+  it('старая ссылка ?view=today и неизвестный вид открывают «Today»; ?view=mine - свои задачи', () => {
+    setup('/tasks?view=today');
+    expect(screen.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')).toBe('true');
+    cleanup();
+    setup('/tasks?view=xxx');
+    expect(screen.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')).toBe('true');
+    cleanup();
+    setup('/tasks?view=mine');
+    expect(screen.getByRole('tab', { name: 'Mine' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByText('projects-board')).toBeNull();
   });
 
   it('адрес ?view=projects сразу открывает задачи проектов', () => {
