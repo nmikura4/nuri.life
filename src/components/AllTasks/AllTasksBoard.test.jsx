@@ -24,6 +24,18 @@ const setup = (props = {}) => {
 describe('AllTasksBoard', () => {
   afterEach(cleanup);
 
+  it('номер задачи - из label (серии V-1, N-4), без label - без двойной буквы', () => {
+    const extra = [
+      { ...tasks[0], id: 'V-V1', num: 'V1', label: 'V-1', title: 'New series', cells: ['V1', 'New series', '', '', ''], order: 4 },
+      { ...tasks[0], id: 'N-N4', code: 'N', project: 'nuri.life', num: 'N4', title: 'Old snap', cells: ['N4', 'Old snap', '', '', ''], order: 5 },
+      { ...tasks[0], id: 'V-806', num: '806', label: '806', title: 'Old veyvo', cells: ['806', 'Old veyvo', '', '', ''], order: 6 },
+    ];
+    setup({ tasks: [...tasks, ...extra] });
+    const codes = [...document.querySelectorAll('td.at-code')].map(td => td.textContent);
+    expect(codes).toEqual(expect.arrayContaining(['V-1', 'N-4', '806']));
+    expect(codes.join(' ')).not.toMatch(/V-V1|N-N4|V-806/);
+  });
+
   it('открытые задачи всех проектов, готовые скрыты; фильтр проекта', () => {
     setup();
     expect(screen.getByText('Fix login')).toBeTruthy();

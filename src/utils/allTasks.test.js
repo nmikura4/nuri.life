@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readBoard, filterTasks, groupSections, projectCounts, editAction, closeAction, answerAction, addAction, actionState, priorityKey } from './allTasks';
+import { readBoard, filterTasks, groupSections, projectCounts, editAction, closeAction, answerAction, addAction, actionState, priorityKey, taskLabel } from './allTasks';
 
 const head = ['№', 'Задача', 'Кто', 'Срок'];
 const t = (over) => ({ id: 'V-1', code: 'V', project: 'Veyvo', num: '1', section: '🔴 Высокий приоритет', head,
@@ -83,5 +83,25 @@ describe('действия', () => {
     expect(actionState({ status: 'new', pending: true }).tone).toBe('wait');
     expect(actionState({ status: 'done', message: 'Готово' })).toEqual({ tone: 'done', text: 'Готово' });
     expect(actionState({ status: 'error', message: 'Задача не найдена' }).tone).toBe('error');
+  });
+});
+
+describe('taskLabel', () => {
+  it('shows the label from the snapshot', () => {
+    expect(taskLabel(t({ num: '806', label: '806' }))).toBe('806');
+    expect(taskLabel(t({ id: 'V-V1', num: 'V1', label: 'V-1' }))).toBe('V-1');
+    expect(taskLabel(t({ code: 'N', num: 'N4', label: 'N-4' }))).toBe('N-4');
+    expect(taskLabel(t({ code: 'Y', num: 'Y1', label: 'Y-1' }))).toBe('Y-1');
+  });
+  it('old snapshot without label: code-number, no letter doubled', () => {
+    expect(taskLabel(t({ code: 'N', num: 'N4' }))).toBe('N-4');
+    expect(taskLabel(t({ code: 'Л', num: 'Л1' }))).toBe('Л-1');
+    expect(taskLabel(t({ code: 'V', num: 'V1' }))).toBe('V-1');
+    expect(taskLabel(t({ num: '806' }))).toBe('V-806');
+    expect(taskLabel(t({ num: '806', label: '  ' }))).toBe('V-806');
+  });
+  it('search finds a task by its label', () => {
+    const list = [t({ id: 'V-V1', num: 'V1', label: 'V-1' }), t({ id: 'N-N4', code: 'N', num: 'N4', label: 'N-4' })];
+    expect(filterTasks(list, { query: 'n-4' }).map(x => x.id)).toEqual(['N-N4']);
   });
 });

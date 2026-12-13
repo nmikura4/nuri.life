@@ -3,7 +3,7 @@ import { MessageCircle, CalendarClock, CircleCheck, Image } from 'lucide-react';
 import { TaskRow } from './AllTasksBoard';
 import { useSubmit } from './useSubmit';
 import { IconText } from './taskIcons';
-import { answerAction, canAnswer } from '../../utils/allTasks';
+import { answerAction, canAnswer, taskLabel } from '../../utils/allTasks';
 import { decisions, dueTasks, doneToday, screenTasks, todayCounts } from '../../utils/today';
 import { TodayKpis, DoneDaysChart, OverdueAgeChart } from './TodayCharts';
 import '../Tasks/TasksBoard.css';
@@ -21,7 +21,7 @@ const Decision = ({ item, onSend }) => {
   return (
     <article className="td-card">
       <header className="td-card-head">
-        <span className="at-code">{task.code}-{task.num}</span>
+        <span className="at-code">{taskLabel(task)}</span>
         <b><IconText value={task.title} /></b>
         <small className="tb-muted">Claude · {when(last.at)}</small>
       </header>
@@ -42,7 +42,7 @@ const Decision = ({ item, onSend }) => {
           )}
           <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
             <textarea className="at-reply" rows={2} placeholder={options.length ? 'Or your own answer…' : 'Answer…'}
-              aria-label={`Answer ${task.code}-${task.num}`} value={text} onChange={(e) => setText(e.target.value)} />
+              aria-label={`Answer ${taskLabel(task)}`} value={text} onChange={(e) => setText(e.target.value)} />
             {error && <p className="at-error" role="alert">{error}</p>}
             <div className="tb-box-actions">
               <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Send</button>

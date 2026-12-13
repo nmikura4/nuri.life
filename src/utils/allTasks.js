@@ -32,6 +32,13 @@ export function readBoard(docs) {
   return { tasks, threads, charts, meta, missing };
 }
 
+/** Номер задачи для показа: поле label из снимка («806», «V-1», «N-4»); старый снимок без label - «код-номер» без буквы в номере. */
+export function taskLabel(task) {
+  if (task && typeof task.label === 'string' && task.label.trim()) return task.label.trim();
+  const num = String(task?.num ?? '').replace(/^\p{L}+/u, '');
+  return task?.code ? `${task.code}-${num}` : num;
+}
+
 /** Значение столбца по его названию */
 export const cell = (task, column) => {
   const i = Array.isArray(task.head) ? task.head.indexOf(column) : -1;
@@ -45,7 +52,7 @@ export function filterTasks(tasks, { project = '', show = 'open', query = '' } =
     if (show === 'open' && t.done) return false;
     if (show === 'done' && !t.done) return false;
     if (!q) return true;
-    return t.id.toLowerCase() === q || `${t.code}-${t.num}`.toLowerCase().includes(q)
+    return t.id.toLowerCase() === q || (`${t.code}-${t.num}`.toLowerCase().includes(q) || taskLabel(t).toLowerCase().includes(q))
       || (t.cells || []).some(c => String(c).toLowerCase().includes(q));
   });
 }

@@ -3,7 +3,7 @@ import { useSubmit } from './useSubmit';
 import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle } from 'lucide-react';
 import {
   ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
-  priorityKey, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, ADD_STATUSES, actionState, describeAction,
+  priorityKey, taskLabel, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, ADD_STATUSES, actionState, describeAction,
 } from '../../utils/allTasks';
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
@@ -104,7 +104,7 @@ const EditForm = ({ task, onSend, onDone }) => {
   const { error, busy, submit } = useSubmit(onSend);
   const set = (c) => (e) => setValues(v => ({ ...v, [c]: e.target.value }));
   return (
-    <TaskDialog title={`Edit ${task.code}-${task.num.replace(/^[NЛ]/, '')}`} onClose={onDone}>
+    <TaskDialog title={`Edit ${taskLabel(task)}`} onClose={onDone}>
       <form className="at-dlg-form" onSubmit={(e) => { e.preventDefault(); submit(() => editAction(task, values, move), onDone); }}>
         {hasTitle && (
           <label className="at-field at-dlg-title"><span>Задача</span>
@@ -204,7 +204,7 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
     <>
       <tr className={`tb-row${task.done ? ' is-done' : ''}`} tabIndex={0} aria-expanded={expanded}
         onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>
-        <td className="at-code">{task.code}-{task.num.replace(/^[NЛ]/, '')}</td>
+        <td className="at-code">{taskLabel(task)}</td>
         <td className="tb-t">
           <span className="tb-caret"><ChevronRight size={13} /></span>
           {task.title ? <IconText value={task.title} /> : 'Untitled'}
