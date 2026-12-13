@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle, Clock } from 'lucide-react';
 import GlassCard from '../../UI/GlassCard';
-import { calculateNextDeadline } from '../../../utils/recurrence';
+import { useAlert } from '../../../hooks/useAlert';
 
 /**
  * Плашка «есть повторяющиеся операции к проведению». По кнопке создаёт копии операции на каждую
- * пропущенную дату до сегодня и сдвигает у исходной дату следующего повтора.
+ * пропущенную дату до сегодня и сдвигает у исходной дату следующего повтора (utils/financeRecurring.js).
  */
-const RecurringDueBanner = ({ allTransactions, handleSaveTransaction }) => {
+const RecurringDueBanner = ({ allTransactions, onProcessRecurring }) => {
+  const showAlert = useAlert();
   const [isProcessingRecurring, setIsProcessingRecurring] = useState(false);
 
   const dueRecurring = useMemo(() => {
@@ -20,49 +21,17 @@ const RecurringDueBanner = ({ allTransactions, handleSaveTransaction }) => {
   }, [allTransactions]);
 
   const processRecurring = async () => {
-    if (dueRecurring.length === 0) return;
+    if (dueRecurring.length === 0 || isProcessingRecurring) return;
     setIsProcessingRecurring(true);
-    for (const t of dueRecurring) {
-      const dateParts = t.recurrenceNextDate.split('-');
-      if (dateParts.length !== 3) continue;
-      let nextDateStr = t.recurrenceNextDate;
-      const anchorDay = Number(String(t.date || t.recurrenceNextDate).split('-')[2]); // день серии - из исходной операции (N38)
-      let clonedTransactions = [];
-      const today = new Date().toISOString().substring(0, 10);
-
-      while (nextDateStr <= today) {
-        let clonedTx = { 
-          ...t, 
-          id: crypto.randomUUID(), 
-          date: nextDateStr, 
-          createdAt: new Date().toISOString(),
-          recurrence: 'none',
-          recurrenceNextDate: null,
-          recurrenceEndDate: null
-        };
-        clonedTransactions.push(clonedTx);
-        
-        nextDateStr = calculateNextDeadline(nextDateStr, t.recurrence, anchorDay);
-        if (!nextDateStr) break;
-
-        if (t.recurrenceEndDate && nextDateStr > t.recurrenceEndDate) {
-          break;
-        }
-      }
-
-      const updatedOriginal = { ...t, recurrenceNextDate: nextDateStr };
-      
-      if (t.recurrenceEndDate && nextDateStr > t.recurrenceEndDate) {
-        updatedOriginal.recurrence = 'none';
-        updatedOriginal.recurrenceNextDate = null;
-      }
-
-      await handleSaveTransaction(updatedOriginal);
-      for (const ctx of clonedTransactions) {
-        await handleSaveTransaction(ctx);
-      }
+    try {
+      await onProcessRecurring(dueRecurring, new Date().toISOString().substring(0, 10));
+    } catch (e) {
+      // пачки идут по порядку, исходная операция сдвигается последней - повтор допишет то, что не записалось (N40)
+      console.error('Recurring transactions failed', e);
+      showAlert('Not all recurring transactions were added: ' + e.message + '. Press the button again - nothing will be doubled.');
+    } finally {
+      setIsProcessingRecurring(false);
     }
-    setIsProcessingRecurring(false);
   };
 
   if (dueRecurring.length === 0) return null;

@@ -6,6 +6,7 @@ import FinancesDashboard from './FinancesDashboard';
 import TransactionsTable from './TransactionsTable';
 import TransactionModal from './TransactionModal';
 import { useConfirm } from '../../hooks/useConfirm';
+import { writeRecurring } from '../../utils/financeRecurring';
 
 import { FinanceContext } from './financeContext';
 
@@ -158,7 +159,8 @@ const FinancesView = ({ user }) => {
     openNewTransaction: () => { setEditingTransaction(null); setIsModalOpen(true); },
     openEditTransaction: (tx) => { setEditingTransaction(tx); setIsModalOpen(true); },
     handleDeleteTransaction,
-    handleSaveTransaction
+    handleSaveTransaction,
+    processRecurring: (due, today) => writeRecurring(db, user.uid, due, today)
   };
 
   return (

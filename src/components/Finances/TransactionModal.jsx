@@ -180,8 +180,13 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
       paymentMethod: formData.paymentMethod || 'card',
     };
 
+    const sameSeries = transaction && transaction.recurrenceNextDate &&
+      transaction.recurrence === finalData.recurrence && String(transaction.date).substring(0, 10) === finalData.date;
     if (finalData.recurrence && finalData.recurrence !== 'none') {
-      finalData.recurrenceNextDate = calculateNextDeadline(finalData.date, finalData.recurrence); // N38: без 31.01 → 03.03
+      // Правка суммы/категории не возвращает повтор к началу: иначе плашка снова провела бы уже проведённые даты (N40)
+      finalData.recurrenceNextDate = sameSeries
+        ? transaction.recurrenceNextDate
+        : calculateNextDeadline(finalData.date, finalData.recurrence); // N38: без 31.01 → 03.03
     } else {
       finalData.recurrenceNextDate = null;
     }

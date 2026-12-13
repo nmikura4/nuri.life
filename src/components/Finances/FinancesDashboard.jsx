@@ -22,7 +22,7 @@ const FinancesDashboard = () => {
     initialCardBalance,
     initialCashBalance,
     updateInitialBalances,
-    handleSaveTransaction
+    processRecurring
   } = useFinance();
   const [isSmallScreen, setIsSmallScreen] = useState(() => typeof window !== 'undefined' && window.innerWidth < 520);
   const [isInitialModalOpen, setIsInitialModalOpen] = useState(false);
@@ -62,7 +62,7 @@ const FinancesDashboard = () => {
       marginBottom: isTrendsCollapsed ? '-14px' : '-6px',
       transition: 'all 0.3s ease'
     }}>
-      <RecurringDueBanner allTransactions={allTransactions} handleSaveTransaction={handleSaveTransaction} />
+      <RecurringDueBanner allTransactions={allTransactions} onProcessRecurring={processRecurring} />
 
       {/* Main Stats Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '30px' }}>
