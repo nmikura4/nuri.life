@@ -22,32 +22,9 @@ const spaFallbackPlugin = () => ({
   }
 })
 
-// Шрифты Excalidraw (Veyvo №945): CSP пускает шрифты только со своего домена, CDN Excalidraw закрыт.
-// Сборка копирует их в dist/excalidraw-assets/fonts, dev отдаёт прямо из node_modules (в git их нет).
-const EXCALIDRAW_FONTS = path.resolve(__dirname, 'node_modules/@excalidraw/excalidraw/dist/prod/fonts')
-const FONT_PREFIX = '/excalidraw-assets/fonts/'
-const excalidrawFontsPlugin = () => ({
-  name: 'excalidraw-fonts',
-  configureServer(server) {
-    server.middlewares.use((req, res, next) => {
-      const url = (req.url || '').split('?')[0]
-      if (!url.startsWith(FONT_PREFIX)) return next()
-      const file = path.resolve(EXCALIDRAW_FONTS, decodeURIComponent(url.slice(FONT_PREFIX.length)))
-      if (!file.startsWith(EXCALIDRAW_FONTS + path.sep) || !fs.existsSync(file)) return next()
-      res.setHeader('Content-Type', file.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream')
-      fs.createReadStream(file).pipe(res)
-    })
-  },
-  closeBundle() {
-    const out = path.resolve(__dirname, 'dist/excalidraw-assets/fonts')
-    if (!fs.existsSync(path.resolve(__dirname, 'dist'))) return
-    fs.cpSync(EXCALIDRAW_FONTS, out, { recursive: true })
-  }
-})
-
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), spaFallbackPlugin(), excalidrawFontsPlugin()],
+  plugins: [react(), spaFallbackPlugin()],
   test: {
     include: ['src/**/*.test.{js,jsx}'],
   },

@@ -84,4 +84,27 @@ describe('parseImportFile: checks (audit F12)', () => {
     expect(byId.c.excalidrawScene).toBeNull();
     expect('excalidrawScene' in byId.d).toBe(false);
   });
+
+  it('cleans the ink drawing of a note: bad strokes dropped, broken scene -> null', () => {
+    const scene = JSON.stringify({
+      type: 'nuri-ink', version: 1,
+      strokes: [
+        { c: '#1E1E1E', w: 6, p: [0, 0, 50, 10, 10, 60] },
+        { c: 'red;background:url(x)', w: 6, p: [0, 0, 50] },
+        { c: '#000000', w: 1e9, p: [0, 0, 50] },
+        { c: '#000000', w: 6, p: [0, 0] },
+        { c: '#000000', w: 6, p: [0, 'x', 50] },
+        { c: '#000000', w: 6, p: [0, 0, 500] },
+        'junk',
+      ],
+    });
+    const { writes } = parseImportFile(JSON.stringify({
+      notes: [{ id: 'a', inkScene: scene }, { id: 'b', inkScene: '{broken' }, { id: 'c', inkScene: { strokes: [] } }, { id: 'd', inkScene: '{"type":"other","strokes":[]}' }],
+    }));
+    const byId = Object.fromEntries(writes.map(w => [w.path[1], w.data]));
+    expect(JSON.parse(byId.a.inkScene).strokes).toEqual([{ c: '#1e1e1e', w: 6, p: [0, 0, 50, 10, 10, 60] }]);
+    expect(byId.b.inkScene).toBeNull();
+    expect(byId.c.inkScene).toBeNull();
+    expect(byId.d.inkScene).toBeNull();
+  });
 });

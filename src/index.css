@@ -398,9 +398,20 @@ body.dark-theme .ql-toolbar.ql-snow .ql-fill { fill: var(--text-main) !important
   }
 }
 
-/* Холст Excalidraw в окне рисунка (Veyvo №945): фон и узор под прозрачным холстом */
-.drawing-canvas{position:absolute;inset:0;transition:background .3s ease}
-.drawing-canvas .excalidraw{--color-surface-lowest:transparent;background:transparent}
+/* Холст-тетрадь в окне рисунка (шеф 13.12): фон и узор под прозрачными холстами, панель инструментов снизу */
+.drawing-canvas{position:absolute;inset:0;overflow:hidden;transition:background .3s ease}
 .drawing-pattern{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.drawing-canvas .excalidraw-container,.drawing-canvas .excalidraw{position:relative;z-index:1}
+.drawing-canvas .ink-layer{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.drawing-canvas .ink-input{touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.drawing-canvas .ink-input.is-eraser{cursor:none}
+.ink-toolbar{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:4px;padding:6px 8px;max-width:calc(100% - 24px);overflow-x:auto;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.08);border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.12);touch-action:manipulation}
+.ink-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:36px;height:36px;border:none;border-radius:50%;background:transparent;color:#1e1e1e;cursor:pointer}
+.ink-btn:hover:not(:disabled){background:rgba(0,0,0,.06)}
+.ink-btn.is-active{background:#1e1e1e;color:#fff}
+.ink-btn:disabled{opacity:.3;cursor:default}
+.ink-swatch{flex:0 0 auto;width:24px;height:24px;margin:0 2px;border-radius:50%;border:2px solid #fff;background:var(--swatch);box-shadow:0 0 0 1px rgba(0,0,0,.15);cursor:pointer;padding:0}
+.ink-swatch.is-active{box-shadow:0 0 0 2px var(--swatch)}
+.ink-sep{flex:0 0 auto;width:1px;height:22px;margin:0 4px;background:rgba(0,0,0,.12)}
+@media (max-width:480px){.ink-toolbar{gap:1px;padding:4px 6px}.ink-btn{width:32px;height:32px}.ink-swatch{width:21px;height:21px;margin:0 1px}.ink-sep{margin:0 2px}}
+@media (max-width:380px){.ink-btn{width:30px;height:30px}.ink-swatch{width:18px;height:18px}}
 .drawing-canvas-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-size:14px}
