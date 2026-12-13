@@ -9,7 +9,7 @@ import { useConfirm } from '../../hooks/useConfirm';
 import FileUploader from '../UI/FileUploader';
 import safeStorage from '../../utils/safeStorage';
 import '../UI/UI.css';
-import { PEN_SIZE_KEY, OLD_PEN_SIZE_KEY, planDrawingSave } from './drawingScene';
+import { PEN_SIZE_KEY, PEN_SIZE_MIN, PEN_SIZE_MAX, initialPenSize, planDrawingSave } from './drawingScene';
 
 // Холст Excalidraw - отдельным куском, грузится только при открытии рисунка (Veyvo №945)
 const DrawingCanvas = lazy(() => import('./DrawingCanvas'));
@@ -66,7 +66,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   const [tagInput, setTagInput] = useState('');
   const [drawingHandle, setDrawingHandle] = useState(null);
   const onDrawingReady = useCallback((h) => setDrawingHandle(() => h), []);
-  const [penSize, setPenSize] = useState(() => safeStorage.getItem(PEN_SIZE_KEY, null) || safeStorage.getItem(OLD_PEN_SIZE_KEY, '2'));
+  const [penSize, setPenSize] = useState(() => initialPenSize(key => safeStorage.getItem(key, null)));
   const changePenSize = (val) => {
     setPenSize(val);
     safeStorage.setItem(PEN_SIZE_KEY, val);
@@ -265,12 +265,12 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>Thickness:</span>
               <input
                 type="range"
-                min="1" max="5" step="1"
+                min={PEN_SIZE_MIN} max={PEN_SIZE_MAX} step="1"
                 value={penSize}
                 onChange={(e) => changePenSize(e.target.value)}
                 className="pen-size-slider"
                 aria-label="Pen thickness"
-                style={{ '--slider-percent': `${((Number(penSize) - 1) / 4) * 100}%` }}
+                style={{ '--slider-percent': `${((Number(penSize) - PEN_SIZE_MIN) / (PEN_SIZE_MAX - PEN_SIZE_MIN)) * 100}%` }}
               />
               <span className="pen-size-value">{penSize}</span>
             </label>
