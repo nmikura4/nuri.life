@@ -1,6 +1,7 @@
-import { doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, deleteDoc, writeBatch, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { db } from '../firebase';
 import { fileToRelease } from '../utils/attachments';
+import { linkChanges } from '../utils/links';
 import { removeStoredFile } from '../utils/removeStoredFile';
 import { useAlert } from './useAlert';
 import { calculateNextDeadline, seriesDay } from '../utils/recurrence';
@@ -12,6 +13,17 @@ import { statusKind } from '../utils/tasksBoard';
  */
 export function useDataActions({ user, tasks, notes, projects, priorities, statuses, syncSettings }) {
   const showAlert = useAlert();
+
+  // Обратные связи (N47): добавить новые и снять убранные одной пачкой, меняя только поле связей у другой записи.
+  // Ошибка пачки - ошибка сохранения (окно остаётся открытым, повтор безопасен).
+  const syncBackLinks = async (id, linkedIds, others, otherCol, backField) => {
+    const { add, remove } = linkChanges(id, linkedIds, others, backField);
+    if (add.length === 0 && remove.length === 0) return;
+    const batch = writeBatch(db);
+    add.forEach(oid => batch.update(doc(db, "users", user.uid, otherCol, oid.toString()), { [backField]: arrayUnion(id) }));
+    remove.forEach(oid => batch.update(doc(db, "users", user.uid, otherCol, oid.toString()), { [backField]: arrayRemove(id) }));
+    await batch.commit();
+  };
 
   // Сохранение задачи/заметки возвращает true после записи в Firestore, false при ошибке (ошибка показана).
   // Окно закрывается только после true, иначе введённое теряется молча (N37, внешний аудит 13.12 B01/B13).
@@ -33,21 +45,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       // файл, убранный или заменённый в форме, - после записи и если он больше ни у кого (N44)
       if (previous) await removeStoredFile(fileToRelease(previous, updatedTask, [tasks, notes]));
 
-      // Bidirectional sync for linkedNotes
-      if (updatedTask.linkedNotes && Array.isArray(updatedTask.linkedNotes)) {
-        updatedTask.linkedNotes.forEach(noteId => {
-          const note = notes.find(n => n.id === noteId);
-          if (note) {
-            const currentLinkedTasks = Array.isArray(note.linkedTasks) ? note.linkedTasks : [];
-            if (!currentLinkedTasks.includes(id)) {
-              setDoc(doc(db, "users", user.uid, "notes", noteId.toString()), {
-                ...note,
-                linkedTasks: [...currentLinkedTasks, id]
-              });
-            }
-          }
-        });
-      }
+      await syncBackLinks(id, updatedTask.linkedNotes, notes, 'notes', 'linkedTasks');
       return true;
     } catch (e) {
       console.error(e);
@@ -61,6 +59,8 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     await deleteDoc(doc(db, "users", user?.uid, "tasks", id.toString()));
     // файл - после удаления записи и только если на него не ссылаются копии-повторы (N44)
     if (taskToDelete) await removeStoredFile(fileToRelease(taskToDelete, null, [tasks, notes]));
+    // ссылки на удалённую задачу в заметках снимаются (N47); запись уже удалена - ошибка только в консоль
+    await syncBackLinks(id, [], notes, 'notes', 'linkedTasks').catch(e => console.error('Error unlinking notes: ', e));
   };
 
   const handleReorderTasks = async (reorderedTasks) => {
@@ -87,21 +87,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       await setDoc(doc(db, "users", user.uid, "notes", id.toString()), updatedNote);
       if (previous) await removeStoredFile(fileToRelease(previous, updatedNote, [tasks, notes]));
 
-      // Bidirectional sync for linkedTasks
-      if (updatedNote.linkedTasks && Array.isArray(updatedNote.linkedTasks)) {
-        updatedNote.linkedTasks.forEach(taskId => {
-          const task = tasks.find(t => t.id === taskId);
-          if (task) {
-            const currentLinkedNotes = Array.isArray(task.linkedNotes) ? task.linkedNotes : [];
-            if (!currentLinkedNotes.includes(id)) {
-              setDoc(doc(db, "users", user.uid, "tasks", taskId.toString()), {
-                ...task,
-                linkedNotes: [...currentLinkedNotes, id]
-              });
-            }
-          }
-        });
-      }
+      await syncBackLinks(id, updatedNote.linkedTasks, tasks, 'tasks', 'linkedNotes');
       return true;
     } catch (e) {
       console.error("Error saving note: ", e);
@@ -116,6 +102,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       const noteToDelete = notes.find(n => n.id === id);
       await deleteDoc(doc(db, "users", user.uid, "notes", id.toString()));
       if (noteToDelete) await removeStoredFile(fileToRelease(noteToDelete, null, [tasks, notes]));
+      await syncBackLinks(id, [], tasks, 'tasks', 'linkedNotes').catch(e => console.error('Error unlinking tasks: ', e));
     } catch (e) {
       console.error("Error deleting note: ", e);
     }

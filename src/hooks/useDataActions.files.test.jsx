@@ -4,7 +4,7 @@ import { renderHook } from '@testing-library/react';
 
 // N44: файл вложения удаляется после записи в базу и только если на него не ссылаются другие записи
 const calls = [];
-const batch = { set: vi.fn(), commit: vi.fn(async () => {}) };
+const batch = { set: vi.fn(), update: vi.fn(), commit: vi.fn(async () => { calls.push(['commit']); }) };
 const setDoc = vi.fn(async (path) => { calls.push(['setDoc', path]); });
 const deleteDoc = vi.fn(async (path) => { calls.push(['deleteDoc', path]); });
 const deleteObject = vi.fn(async (path) => { calls.push(['deleteObject', path]); });
@@ -13,6 +13,8 @@ vi.mock('firebase/firestore', () => ({
   setDoc: (...a) => setDoc(...a),
   deleteDoc: (...a) => deleteDoc(...a),
   writeBatch: () => batch,
+  arrayUnion: (v) => ({ union: v }),
+  arrayRemove: (v) => ({ remove: v }),
 }));
 vi.mock('firebase/storage', () => ({ ref: (_s, path) => path, deleteObject: (...a) => deleteObject(...a) }));
 vi.mock('../firebase', () => ({ db: {}, storage: {} }));
@@ -86,5 +88,32 @@ describe('useDataActions: порядок Kanban (N45)', () => {
     const { result } = setup([]);
     await result.current.handleReorderTasks([{ id: 'a', title: 'A', status: 'done', order: 0 }]);
     expect(batch.set).toHaveBeenCalledWith('users/u1/tasks/a', { order: 0 }, { merge: true });
+  });
+});
+
+describe('useDataActions: связи задача-заметка (N47)', () => {
+  beforeEach(() => { calls.length = 0; vi.clearAllMocks(); });
+  const notes = [{ id: 'n1', title: 'A', linkedTasks: ['t1'] }, { id: 'n2', title: 'B', linkedTasks: [] }];
+  const task = { id: 't1', title: 'T', status: 'todo', linkedNotes: ['n1'] };
+
+  it('связь n1 снята, n2 добавлена: одна пачка, меняется только поле linkedTasks, с ожиданием', async () => {
+    const { result } = setup([task], notes);
+    expect(await result.current.handleSaveTask({ ...task, linkedNotes: ['n2'] })).toBe(true);
+    expect(batch.update).toHaveBeenCalledWith('users/u1/notes/n2', { linkedTasks: { union: 't1' } });
+    expect(batch.update).toHaveBeenCalledWith('users/u1/notes/n1', { linkedTasks: { remove: 't1' } });
+    expect(setDoc).toHaveBeenCalledTimes(1); // только сама задача, заметки целиком не перезаписываются
+    expect(calls.at(-1)).toEqual(['commit']);
+  });
+
+  it('пачка связей не записалась - сохранение сообщает ошибку', async () => {
+    batch.commit.mockRejectedValueOnce(new Error('denied'));
+    const { result } = setup([task], notes);
+    expect(await result.current.handleSaveTask({ ...task, linkedNotes: ['n2'] })).toBe(false);
+  });
+
+  it('удаление задачи снимает ссылку на неё в заметках', async () => {
+    const { result } = setup([task], notes);
+    await result.current.handleDeleteTask('t1');
+    expect(batch.update).toHaveBeenCalledWith('users/u1/notes/n1', { linkedTasks: { remove: 't1' } });
   });
 });
