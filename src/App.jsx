@@ -91,8 +91,12 @@ function App() {
     statuses, selectedDate, sortBy, searchQuery,
   }), [tasks, searchQuery, selectedDate, showDone, sortBy, location.pathname, viewMode, statuses]);
 
+  // Выход: после signOut страница загружается заново, чтобы в памяти вкладки не осталось данных,
+  // открытых форм и ключа AI прошлого аккаунта (аудит F04, F11)
   const handleLogout = async () => {
     await signOut(auth);
+    safeStorage.removeItem('nuri_avatar');
+    window.location.assign('/');
   };
 
   if (authLoading) {
@@ -131,7 +135,7 @@ function App() {
   };
 
   return (
-    <AIAssistantProvider apiKey={geminiApiKey} user={user} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
+    <AIAssistantProvider key={user?.uid || 'signed-out'} apiKey={geminiApiKey} user={user} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
       <BackgroundBlobs />
 
       <div className="app-container" style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', gap: '30px', minHeight: '100dvh' }}>

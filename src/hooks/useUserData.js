@@ -37,9 +37,14 @@ export function useUserData() {
     return () => unsubscribe();
   }, []);
 
-  // При выходе из аккаунта очищаем задачи сразу во время рендера
-  const userChanged = useChangedDuringRender([user]);
-  if (userChanged && !user && tasks.length > 0) setTasks([]);
+  // При смене аккаунта сразу во время рендера сбрасываем данные прошлого (аудит F11),
+  // чтобы до первого ответа Firestore не мелькали его задачи, заметки и ключ AI
+  const userChanged = useChangedDuringRender([user?.uid]);
+  if (userChanged) {
+    if (tasks.length > 0) setTasks([]);
+    if (notes.length > 0) setNotes([]);
+    if (geminiApiKey) setGeminiApiKey('');
+  }
 
   useEffect(() => {
     if (!user) return;
