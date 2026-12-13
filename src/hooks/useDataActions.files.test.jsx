@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { renderHook } from '@testing-library/react';
+
+// N44: файл вложения удаляется после записи в базу и только если на него не ссылаются другие записи
+const calls = [];
+const setDoc = vi.fn(async (path) => { calls.push(['setDoc', path]); });
+const deleteDoc = vi.fn(async (path) => { calls.push(['deleteDoc', path]); });
+const deleteObject = vi.fn(async (path) => { calls.push(['deleteObject', path]); });
+vi.mock('firebase/firestore', () => ({
+  doc: (...parts) => parts.slice(1).join('/'),
+  setDoc: (...a) => setDoc(...a),
+  deleteDoc: (...a) => deleteDoc(...a),
+  writeBatch: vi.fn(),
+}));
+vi.mock('firebase/storage', () => ({ ref: (_s, path) => path, deleteObject: (...a) => deleteObject(...a) }));
+vi.mock('../firebase', () => ({ db: {}, storage: {} }));
+
+import { AlertContext } from './useAlert';
+import { useDataActions } from './useDataActions';
+
+const file = (path) => ({ name: 'a.pdf', url: 'u', path });
+const setup = (tasks, notes = []) => renderHook(() => useDataActions({
+  user: { uid: 'u1' }, tasks, notes, projects: [], priorities: [], statuses: ['todo', 'done'], syncSettings: vi.fn(),
+}), { wrapper: ({ children }) => <AlertContext.Provider value={vi.fn()}>{children}</AlertContext.Provider> });
+
+describe('useDataActions: вложения (N44)', () => {
+  beforeEach(() => { calls.length = 0; vi.clearAllMocks(); vi.spyOn(console, 'error').mockImplementation(() => {}); });
+
+  it('удаление задачи: сначала документ, потом файл', async () => {
+    const { result } = setup([{ id: 't1', title: 'A', file: file('p1') }]);
+    await result.current.handleDeleteTask('t1');
+    expect(calls).toEqual([['deleteDoc', 'users/u1/tasks/t1'], ['deleteObject', 'p1']]);
+  });
+
+  it('удаление одной копии-повтора не стирает файл у другой', async () => {
+    const { result } = setup([{ id: 't1', title: 'A', file: file('p1') }, { id: 't2', title: 'A', file: file('p1') }]);
+    await result.current.handleDeleteTask('t1');
+    expect(deleteObject).not.toHaveBeenCalled();
+  });
+
+  it('удаление документа не прошло - файл остаётся', async () => {
+    deleteDoc.mockRejectedValueOnce(new Error('offline'));
+    const { result } = setup([{ id: 't1', title: 'A', file: file('p1') }]);
+    await expect(result.current.handleDeleteTask('t1')).rejects.toThrow();
+    expect(deleteObject).not.toHaveBeenCalled();
+  });
+
+  it('файл убран из формы заметки - удаляется после записи; запись не прошла - не удаляется', async () => {
+    const note = { id: 'n1', title: 'N', file: file('p2') };
+    const { result } = setup([], [note]);
+    expect(await result.current.handleSaveNote({ ...note, file: null })).toBe(true);
+    expect(calls).toEqual([['setDoc', 'users/u1/notes/n1'], ['deleteObject', 'p2']]);
+
+    calls.length = 0; deleteObject.mockClear();
+    setDoc.mockRejectedValueOnce(new Error('denied'));
+    expect(await result.current.handleSaveNote({ ...note, file: null })).toBe(false);
+    expect(deleteObject).not.toHaveBeenCalled();
+  });
+
+  it('файл заменён в задаче - старый удаляется; файл тот же - ничего не удаляется', async () => {
+    const task = { id: 't1', title: 'A', status: 'todo', file: file('p1') };
+    const { result } = setup([task]);
+    await result.current.handleSaveTask({ ...task, file: file('p9') });
+    expect(deleteObject).toHaveBeenCalledWith('p1');
+    deleteObject.mockClear();
+    await result.current.handleSaveTask({ ...task, title: 'B' });
+    expect(deleteObject).not.toHaveBeenCalled();
+  });
+});

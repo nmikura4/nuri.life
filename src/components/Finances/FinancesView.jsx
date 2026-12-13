@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { collection, onSnapshot, doc, setDoc, deleteDoc } from 'firebase/firestore';
-import { ref, deleteObject } from 'firebase/storage';
-import { db, storage } from '../../firebase';
+import { db } from '../../firebase';
+import { fileToRelease } from '../../utils/attachments';
+import { removeStoredFile } from '../../utils/removeStoredFile';
 import FinancesDashboard from './FinancesDashboard';
 import TransactionsTable from './TransactionsTable';
 import TransactionModal from './TransactionModal';
@@ -69,22 +70,19 @@ const FinancesView = ({ user }) => {
     if (!data.id) {
       payload.createdAt = new Date().toISOString();
     }
+    const previous = data.id ? transactions.find(t => t.id === data.id) : null;
     await setDoc(doc(db, "users", user.uid, "transactions", id), payload, { merge: true });
+    // файл, убранный или заменённый в форме, - после записи и если на него не ссылаются повторы (N44)
+    if (previous) await removeStoredFile(fileToRelease(previous, payload, [transactions]));
     setIsModalOpen(false);
   };
 
   const handleDeleteTransaction = async (id) => {
     if (await confirm("Are you sure you want to delete this transaction?")) {
       const txToDelete = transactions.find(t => t.id === id);
-      if (txToDelete?.file?.path) {
-        try {
-          const fileRef = ref(storage, txToDelete.file.path);
-          await deleteObject(fileRef);
-        } catch (err) {
-          console.error("Failed to delete attached file: ", err);
-        }
-      }
       await deleteDoc(doc(db, "users", user.uid, "transactions", id));
+      // файл - после удаления записи и только если на него не ссылаются повторы (N44)
+      if (txToDelete) await removeStoredFile(fileToRelease(txToDelete, null, [transactions]));
     }
   };
 

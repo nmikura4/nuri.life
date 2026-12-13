@@ -1,6 +1,7 @@
 import { doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
-import { ref, deleteObject } from 'firebase/storage';
-import { db, storage } from '../firebase';
+import { db } from '../firebase';
+import { fileToRelease } from '../utils/attachments';
+import { removeStoredFile } from '../utils/removeStoredFile';
 import { useAlert } from './useAlert';
 import { calculateNextDeadline, seriesDay } from '../utils/recurrence';
 import { statusKind } from '../utils/tasksBoard';
@@ -28,6 +29,8 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
         completedAt: taskData.status === doneStatus ? (taskData.completedAt || previous?.completedAt || Date.now()) : null
       };
       await setDoc(doc(db, "users", user.uid, "tasks", id.toString()), updatedTask);
+      // файл, убранный или заменённый в форме, - после записи и если он больше ни у кого (N44)
+      if (previous) await removeStoredFile(fileToRelease(previous, updatedTask, [tasks, notes]));
 
       // Bidirectional sync for linkedNotes
       if (updatedTask.linkedNotes && Array.isArray(updatedTask.linkedNotes)) {
@@ -54,15 +57,9 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
 
   const handleDeleteTask = async (id) => {
     const taskToDelete = tasks.find(t => t.id === id);
-    if (taskToDelete?.file?.path) {
-      try {
-        const fileRef = ref(storage, taskToDelete.file.path);
-        await deleteObject(fileRef);
-      } catch (err) {
-        console.error("Failed to delete attached file: ", err);
-      }
-    }
     await deleteDoc(doc(db, "users", user?.uid, "tasks", id.toString()));
+    // файл - после удаления записи и только если на него не ссылаются копии-повторы (N44)
+    if (taskToDelete) await removeStoredFile(fileToRelease(taskToDelete, null, [tasks, notes]));
   };
 
   const handleReorderTasks = async (reorderedTasks) => {
@@ -84,7 +81,9 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     try {
       const id = noteData.id || crypto.randomUUID();
       const updatedNote = { ...noteData, id };
+      const previous = notes.find(n => n.id === noteData.id);
       await setDoc(doc(db, "users", user.uid, "notes", id.toString()), updatedNote);
+      if (previous) await removeStoredFile(fileToRelease(previous, updatedNote, [tasks, notes]));
 
       // Bidirectional sync for linkedTasks
       if (updatedNote.linkedTasks && Array.isArray(updatedNote.linkedTasks)) {
@@ -113,15 +112,8 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     if (!user) return;
     try {
       const noteToDelete = notes.find(n => n.id === id);
-      if (noteToDelete?.file?.path) {
-        try {
-          const fileRef = ref(storage, noteToDelete.file.path);
-          await deleteObject(fileRef);
-        } catch (err) {
-          console.error("Failed to delete attached file: ", err);
-        }
-      }
       await deleteDoc(doc(db, "users", user.uid, "notes", id.toString()));
+      if (noteToDelete) await removeStoredFile(fileToRelease(noteToDelete, null, [tasks, notes]));
     } catch (e) {
       console.error("Error deleting note: ", e);
     }
