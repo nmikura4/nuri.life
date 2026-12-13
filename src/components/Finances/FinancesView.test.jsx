@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/re
 
 // N51: окно операции закрывается только после записи; ошибка записи видна, введённое остаётся
 const setDoc = vi.fn();
+const deleteDoc = vi.fn();
 vi.mock('firebase/firestore', () => ({
   collection: (...p) => p.slice(1).join('/'),
   doc: (...p) => p.slice(1).join('/'),
@@ -14,7 +15,7 @@ vi.mock('firebase/firestore', () => ({
     return () => {};
   },
   setDoc: (...a) => setDoc(...a),
-  deleteDoc: vi.fn(),
+  deleteDoc: (...a) => deleteDoc(...a),
 }));
 vi.mock('firebase/storage', () => ({ ref: vi.fn(), deleteObject: vi.fn() }));
 vi.mock('../../firebase', () => ({ db: {}, storage: {} }));
@@ -22,7 +23,10 @@ vi.mock('../UI/FileUploader', () => ({ default: () => null }));
 vi.mock('./FinancesDashboard', () => ({ default: () => null }));
 vi.mock('./TransactionsTable', async () => {
   const { useFinance } = await import('./financeContext');
-  const NewButton = () => <button onClick={useFinance().openNewTransaction}>new</button>;
+  const NewButton = () => {
+    const f = useFinance();
+    return <><button onClick={f.openNewTransaction}>new</button><button onClick={() => f.handleDeleteTransaction('t1')}>delete</button></>;
+  };
   return { default: NewButton };
 });
 
@@ -62,6 +66,33 @@ describe('FinancesView: сохранение операции (N51)', () => {
     openAndSave();
     await waitFor(() => expect(screen.queryByPlaceholderText('0.00')).toBeNull());
     expect(setDoc).toHaveBeenCalledTimes(1);
+    expect(showAlert).not.toHaveBeenCalled();
+  });
+});
+
+describe('FinancesView: удаление операции (N52)', () => {
+  beforeEach(() => { deleteDoc.mockReset(); showAlert.mockReset(); vi.spyOn(console, 'error').mockImplementation(() => {}); });
+  afterEach(cleanup);
+  const renderView = () => render(
+    <AlertContext.Provider value={showAlert}>
+      <ConfirmContext.Provider value={async () => true}>
+        <FinancesView user={{ uid: 'u1' }} />
+      </ConfirmContext.Provider>
+    </AlertContext.Provider>
+  );
+
+  it('удаление не прошло - сообщение, без необработанной ошибки', async () => {
+    deleteDoc.mockRejectedValue(new Error('permission-denied'));
+    renderView();
+    fireEvent.click(screen.getByText('delete'));
+    await waitFor(() => expect(showAlert).toHaveBeenCalledWith(expect.stringContaining('transaction was not deleted')));
+  });
+
+  it('удаление прошло - без сообщения', async () => {
+    deleteDoc.mockResolvedValue();
+    renderView();
+    fireEvent.click(screen.getByText('delete'));
+    await waitFor(() => expect(deleteDoc).toHaveBeenCalledWith('users/u1/transactions/t1'));
     expect(showAlert).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { collection, doc, setDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
+import { collection, doc, setDoc, updateDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
 import { db, auth } from '../../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import GlassCard from '../UI/GlassCard';
@@ -92,19 +92,21 @@ const HabitsView = () => {
     try {
       await deleteDoc(doc(db, "users", user.uid, "habits", id.toString()));
     } catch (e) {
-      alert("Error deleting habit: " + e.message);
+      console.error('Error deleting habit: ', e);
+      showAlert("The habit was not deleted: " + e.message); // своё окно сообщений, как у сохранения (N52)
     }
   };
 
   const handleToggleLog = async (habit, dateStr) => {
     if (!user) return;
-    const newLogs = { ...(habit.logs || {}) };
-    if (newLogs[dateStr]) {
-      newLogs[dateStr] = false;
-    } else {
-      newLogs[dateStr] = true;
+    // Только отметка этого дня (N52): вся привычка из памяти затёрла бы отметки и правки из другой вкладки.
+    // Отклонённую запись Firestore сам откатывает в списке; сообщение - чтобы ошибка не была молчаливой.
+    try {
+      await updateDoc(doc(db, "users", user.uid, "habits", habit.id.toString()), { [`logs.${dateStr}`]: !habit.logs?.[dateStr] });
+    } catch (e) {
+      console.error('Error saving habit mark: ', e);
+      showAlert("The mark was not saved: " + e.message);
     }
-    await handleSaveHabit({ ...habit, logs: newLogs });
   };
 
   const currentWeekDays = useMemo(() => getCurrentWeekDays(), []);
