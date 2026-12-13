@@ -8,6 +8,7 @@ import { X, Edit2, ChevronDown, ChevronUp, Tag as TagIcon } from 'lucide-react';
 import { useConfirm } from '../../hooks/useConfirm';
 import FileUploader from '../UI/FileUploader';
 import { formatDisplayDate } from '../../utils/recurrence';
+import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 
 const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = [], parentDeadline, parentDeadlineTime }) => {
@@ -238,6 +239,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
   const [isRecurrenceModalOpen, setIsRecurrenceModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const savingRef = useRef(false);
+  const uploads = useUploadSession(isOpen); // файл формы, закрытой без сохранения, удаляется (N52)
 
   const taskInitChanged = useChangedDuringRender([task, isOpen, statuses, defaultStatus, initialDeadline, initialStartTime, initialDeadlineTime]);
   if (taskInitChanged) {
@@ -375,7 +377,8 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
     // Окно закрывается только после записи; при ошибке всё введённое остаётся (N37)
     savingRef.current = true;
     setIsSaving(true);
-    let saved;
+    uploads.saveStarted();
+    let saved = false;
     try {
       saved = await onSave({ 
         ...task, 
@@ -386,6 +389,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
     } finally {
       savingRef.current = false;
       setIsSaving(false);
+      uploads.saveFinished(saved, formData.file);
     }
     if (!saved) return;
     if (finalTagInput) setTagInput('');
@@ -621,7 +625,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                   <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Attachment</label>
                   <FileUploader 
                     fileData={formData.file} 
-                    onChange={(val) => setFormData(prev => ({ ...prev, file: val }))} 
+                    onChange={(val) => setFormData(prev => ({ ...prev, file: uploads.track(val) }))} 
                     folder="tasks" 
                   />
                 </div>

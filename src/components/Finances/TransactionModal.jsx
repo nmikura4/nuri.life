@@ -10,6 +10,7 @@ import CategoryPickerModal from './CategoryPickerModal';
 import { ICON_OPTIONS } from '../Settings/icons';
 import { calculateNextDeadline } from '../../utils/recurrence';
 import safeStorage from '../../utils/safeStorage';
+import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { localDateStr } from '../../utils/localDate';
 
@@ -46,6 +47,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
   const [tagInput, setTagInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const savingRef = useRef(false);
+  const uploads = useUploadSession(isOpen); // файл формы, закрытой без сохранения, удаляется (N52)
   const [isCommentOpen, setIsCommentOpen] = useState(false);
   const [isCategoryPickerOpen, setIsCategoryPickerOpen] = useState(false);
   const [isSubcategoryPickerOpen, setIsSubcategoryPickerOpen] = useState(false);
@@ -191,12 +193,14 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     // Окно закрывается только после записи; при ошибке введённое остаётся (N51)
     savingRef.current = true;
     setIsSaving(true);
-    let saved;
+    uploads.saveStarted();
+    let saved = false;
     try {
       saved = await onSave(finalData) !== false;
     } finally {
       savingRef.current = false;
       setIsSaving(false);
+      uploads.saveFinished(saved, finalData.file);
     }
     if (!saved) return;
     if (!transaction) {
@@ -413,7 +417,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                 <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Attachment</label>
                 <FileUploader 
                   fileData={formData.file} 
-                  onChange={(val) => setFormData(prev => ({ ...prev, file: val }))} 
+                  onChange={(val) => setFormData(prev => ({ ...prev, file: uploads.track(val) }))} 
                   folder="finances" 
                 />
               </div>

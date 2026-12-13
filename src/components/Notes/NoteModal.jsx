@@ -9,6 +9,7 @@ import { useConfirm } from '../../hooks/useConfirm';
 import { useAlert } from '../../hooks/useAlert';
 import FileUploader from '../UI/FileUploader';
 import safeStorage from '../../utils/safeStorage';
+import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { PEN_SIZE_KEY, PEN_SIZE_MIN, PEN_SIZE_MAX, initialPenSize, planDrawingSave } from './drawingScene';
 
@@ -68,6 +69,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   const [drawingHandle, setDrawingHandle] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const savingRef = useRef(false);
+  const uploads = useUploadSession(isOpen); // файл формы, закрытой без сохранения, удаляется (N52)
   const showAlert = useAlert();
   const onDrawingReady = useCallback((h) => setDrawingHandle(() => h), []);
   const [penSize, setPenSize] = useState(() => initialPenSize(key => safeStorage.getItem(key, null)));
@@ -190,7 +192,8 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     // Окно закрывается только после записи в Firestore; при ошибке текст и рисунок остаются в окне (N37)
     savingRef.current = true;
     setIsSaving(true);
-    let saved;
+    uploads.saveStarted();
+    let saved = false;
     try {
       saved = await onSave({
       ...note,
@@ -206,6 +209,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
     } finally {
       savingRef.current = false;
       setIsSaving(false);
+      uploads.saveFinished(saved, file);
     }
     if (saved) onClose();
   };
@@ -409,7 +413,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Attachment</label>
               <FileUploader 
                 fileData={file} 
-                onChange={setFile} 
+                onChange={(val) => setFile(uploads.track(val))} 
                 folder="notes" 
               />
             </div>
