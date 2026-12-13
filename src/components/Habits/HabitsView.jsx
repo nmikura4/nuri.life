@@ -8,6 +8,7 @@ import HabitsHeatmap from './HabitsHeatmap';
 import { Activity, Plus, Check, Flame } from 'lucide-react';
 import '../UI/UI.css';
 import { calculateStreak } from '../../utils/habitStreak';
+import { useAlert } from '../../hooks/useAlert';
 
 const COLORS = {
   default: 'var(--card-bg)',
@@ -39,6 +40,7 @@ const getCurrentWeekDays = () => {
 
 
 const HabitsView = () => {
+  const showAlert = useAlert();
   const [habits, setHabits] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState(null);
@@ -71,13 +73,17 @@ const HabitsView = () => {
     setIsModalOpen(true);
   };
 
+  // true - записано, false - ошибка показана; окно привычки закрывается только после true (N51)
   const handleSaveHabit = async (habitData) => {
-    if (!user) return;
+    if (!user) return false;
     try {
       const id = habitData.id || crypto.randomUUID();
       await setDoc(doc(db, "users", user.uid, "habits", id.toString()), { ...habitData, id }, { merge: true });
+      return true;
     } catch (e) {
-      alert("Error saving habit: " + e.message);
+      console.error('Error saving habit: ', e);
+      showAlert("The habit was not saved: " + e.message);
+      return false;
     }
   };
 

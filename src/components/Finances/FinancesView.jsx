@@ -7,12 +7,14 @@ import FinancesDashboard from './FinancesDashboard';
 import TransactionsTable from './TransactionsTable';
 import TransactionModal from './TransactionModal';
 import { useConfirm } from '../../hooks/useConfirm';
+import { useAlert } from '../../hooks/useAlert';
 import { writeRecurring } from '../../utils/financeRecurring';
 
 import { FinanceContext } from './financeContext';
 
 const FinancesView = ({ user }) => {
   const confirm = useConfirm();
+  const showAlert = useAlert();
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState(() => {
@@ -64,17 +66,25 @@ const FinancesView = ({ user }) => {
     };
   }, [user]);
 
+  // true - записано (окно закрывает себя само), false - ошибка показана, окно и введённое остаются (N51, как N37)
   const handleSaveTransaction = async (data) => {
-    const id = data.id || crypto.randomUUID();
-    const payload = { ...data, id };
-    if (!data.id) {
-      payload.createdAt = new Date().toISOString();
+    if (!user) return false;
+    try {
+      const id = data.id || crypto.randomUUID();
+      const payload = { ...data, id };
+      if (!data.id) {
+        payload.createdAt = new Date().toISOString();
+      }
+      const previous = data.id ? transactions.find(t => t.id === data.id) : null;
+      await setDoc(doc(db, "users", user.uid, "transactions", id), payload, { merge: true });
+      // файл, убранный или заменённый в форме, - после записи и если на него не ссылаются повторы (N44)
+      if (previous) await removeStoredFile(fileToRelease(previous, payload, [transactions]));
+      return true;
+    } catch (e) {
+      console.error('Error saving transaction: ', e);
+      showAlert('The transaction was not saved: ' + e.message);
+      return false;
     }
-    const previous = data.id ? transactions.find(t => t.id === data.id) : null;
-    await setDoc(doc(db, "users", user.uid, "transactions", id), payload, { merge: true });
-    // файл, убранный или заменённый в форме, - после записи и если на него не ссылаются повторы (N44)
-    if (previous) await removeStoredFile(fileToRelease(previous, payload, [transactions]));
-    setIsModalOpen(false);
   };
 
   const handleDeleteTransaction = async (id) => {

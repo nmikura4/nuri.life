@@ -44,6 +44,8 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
   });
   
   const [tagInput, setTagInput] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
   const [isCommentOpen, setIsCommentOpen] = useState(false);
   const [isCategoryPickerOpen, setIsCategoryPickerOpen] = useState(false);
   const [isSubcategoryPickerOpen, setIsSubcategoryPickerOpen] = useState(false);
@@ -139,8 +141,9 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     setFormData(prev => ({ ...prev, tags: prev.tags.filter(t => t !== tagToRemove) }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (savingRef.current) return;
     
     const numAmount = Number(formData.amount);
     if (!numAmount || numAmount <= 0) {
@@ -164,14 +167,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     if (finalTagInput && !finalTags.includes(finalTagInput)) {
       finalTags = [...finalTags, finalTagInput];
       setTagInput('');
-    }
-    
-    if (!transaction) {
-      safeStorage.setItem('lastTxDate', formData.date);
-      safeStorage.setItem('lastTxType', formData.type);
-      safeStorage.setItem('lastTxCatId', formData.categoryId);
-      safeStorage.setItem('lastTxCounterparty', formData.counterparty);
-      safeStorage.setItem('lastTxPaymentMethod', formData.paymentMethod || 'card');
+      setFormData(prev => ({ ...prev, tags: finalTags })); // при ошибке записи метка не пропадёт
     }
 
     const finalData = {
@@ -192,7 +188,25 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
       finalData.recurrenceNextDate = null;
     }
     
-    onSave(finalData);
+    // Окно закрывается только после записи; при ошибке введённое остаётся (N51)
+    savingRef.current = true;
+    setIsSaving(true);
+    let saved;
+    try {
+      saved = await onSave(finalData) !== false;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+    if (!saved) return;
+    if (!transaction) {
+      safeStorage.setItem('lastTxDate', formData.date);
+      safeStorage.setItem('lastTxType', formData.type);
+      safeStorage.setItem('lastTxCatId', formData.categoryId);
+      safeStorage.setItem('lastTxCounterparty', formData.counterparty);
+      safeStorage.setItem('lastTxPaymentMethod', formData.paymentMethod || 'card');
+    }
+    onClose();
   };
 
   const filteredCategories = categories.filter(c => c.type === formData.type).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -449,8 +463,8 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px' }}>
               <button type="button" className="pill-btn" onClick={onClose}>Cancel</button>
-              <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId}>
-                {transaction ? 'Save Changes' : 'Add Transaction'}
+              <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving}>
+                {isSaving ? 'Saving…' : transaction ? 'Save Changes' : 'Add Transaction'}
               </button>
             </div>
           </form>

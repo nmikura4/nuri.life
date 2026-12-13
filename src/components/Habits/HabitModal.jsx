@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import GlassCard from '../UI/GlassCard';
@@ -15,6 +15,23 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
   const [frequency, setFrequency] = useState('daily');
   const [color, setColor] = useState('default');
   const [archived, setArchived] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
+
+  // Окно закрывается только после записи; при ошибке введённое остаётся (N51, как N37)
+  const saveAndClose = async (data) => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setIsSaving(true);
+    let saved;
+    try {
+      saved = await onSave(data) !== false;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+    if (saved) onClose();
+  };
 
   const habitInitChanged = useChangedDuringRender([isOpen, habit]);
   if (habitInitChanged) {
@@ -49,7 +66,7 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
       alert("Name is required");
       return;
     }
-    onSave({
+    saveAndClose({
       ...(habit || {}),
       name,
       desc,
@@ -59,7 +76,6 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
       createdAt: habit?.createdAt || new Date().toISOString(),
       logs: habit?.logs || {}
     });
-    onClose();
   };
 
   return (
@@ -149,17 +165,15 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
                   <button 
                     type="button"
                     className="pill-btn secondary"
-                    onClick={() => {
-                      onSave({ ...(habit || {}), name, desc, frequency, color, archived: !archived, createdAt: habit?.createdAt || new Date().toISOString(), logs: habit?.logs || {} });
-                      onClose();
-                    }}
+                    disabled={isSaving}
+                    onClick={() => saveAndClose({ ...(habit || {}), name, desc, frequency, color, archived: !archived, createdAt: habit?.createdAt || new Date().toISOString(), logs: habit?.logs || {} })}
                   >
                     {archived ? 'Unarchive' : 'Archive'}
                   </button>
                 </>
               )}
               <button type="button" className="pill-btn" onClick={onClose}>Cancel</button>
-              <button type="submit" className="pill-btn primary">Save Habit</button>
+              <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save Habit'}</button>
             </div>
           </form>
         </GlassCard>
