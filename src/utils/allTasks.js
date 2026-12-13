@@ -111,14 +111,23 @@ export const closeThreadAction = (task, closed) => ({ type: 'closeThread', taskI
 /** Проекты, куда можно добавить задачу с сайта (у Yuvam нет столбца «Кто») */
 export const ADD_PROJECTS = ['Veyvo', 'nuri.life', 'Yuvam'];
 
-export function addAction({ title, description = '', project = 'Veyvo', section = 'mid', who = 'claude', due }) {
+/** Статус новой задачи (как в окне правки ЗАДАЧИ.html) */
+export const ADD_STATUSES = { todo: '⬜ Not started', progress: '🔄 In progress', paused: '⏸ Paused' };
+
+export function addAction({ title, description = '', project = 'Veyvo', section = 'mid', who = 'claude', due,
+  critical = '', status = 'todo', need = '', comment = '' }) {
   const t = String(title || '').trim();
   if (!t) throw new Error('Task title is required');
   if (t.length > LIMITS.title) throw new Error(`Title is longer than ${LIMITS.title} characters`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(due || ''))) throw new Error('Pick a due date');
   if (!ADD_PROJECTS.includes(project)) throw new Error('New tasks can go to Veyvo, nuri.life or Yuvam only');
   if (!PRIORITY_SECTIONS[section] || !WHO_LABELS[who]) throw new Error('Wrong priority or owner');
-  return { type: 'add', title: t, description: String(description).trim().slice(0, LIMITS.description), project, section, who, due };
+  if (!ADD_STATUSES[status]) throw new Error('Wrong status');
+  const crit = String(critical ?? '').trim();
+  if (crit && !/^(100|[1-9]?\d)$/.test(crit)) throw new Error('Criticality is a whole number 0-100');
+  const short = (v) => String(v ?? '').trim().slice(0, LIMITS.description);
+  return { type: 'add', title: t, description: short(description), project, section, who, due,
+    critical: crit, status, need: short(need), comment: short(comment) };
 }
 
 /** Текст состояния просьбы для пользователя */

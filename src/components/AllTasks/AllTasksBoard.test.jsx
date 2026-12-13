@@ -96,7 +96,7 @@ describe('AllTasksBoard', () => {
     fireEvent.click(screen.getByRole('button', { name: /New task/ }));
     const dlg = screen.getByRole('dialog', { name: 'New task' });
     expect(document.activeElement).toBe(screen.getByLabelText('Task title'));
-    for (const l of ['Project', 'Deadline', 'Priority', 'Who', 'Description']) expect(screen.getByLabelText(l)).toBeTruthy();
+    for (const l of ['Project', 'Deadline', 'Priority', 'Who', 'Status', 'Criticality (0-100)', 'Description', 'What is needed from you', 'Comment']) expect(screen.getByLabelText(l)).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /New task/ }));
@@ -115,10 +115,23 @@ describe('AllTasksBoard', () => {
     fireEvent.change(screen.getByLabelText('Deadline'), { target: { value: '2030-01-01' } });
     fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Ask about limits' } });
     fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'low' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'progress' } });
+    fireEvent.change(screen.getByLabelText('Criticality (0-100)'), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText('What is needed from you'), { target: { value: 'Bank login' } });
+    fireEvent.change(screen.getByLabelText('Comment'), { target: { value: ' before Friday ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
     await waitFor(() => expect(onSend).toHaveBeenCalledWith({ type: 'add', title: 'Call bank', description: 'Ask about limits',
-      project: 'Veyvo', section: 'low', who: 'claude', due: '2030-01-01' }));
+      project: 'Veyvo', section: 'low', who: 'claude', due: '2030-01-01', critical: '40', status: 'progress',
+      need: 'Bank login', comment: 'before Friday' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('новая задача Yuvam: нет «Кто», «Критичность», «Что нужно от вас» (таких столбцов в файле Yuvam нет)', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'Yuvam' } });
+    for (const l of ['Who', 'Criticality (0-100)', 'What is needed from you']) expect(screen.queryByLabelText(l)).toBeNull();
+    for (const l of ['Status', 'Comment', 'Description']) expect(screen.getByLabelText(l)).toBeTruthy();
   });
 
   it('правка - то же окно, «Cancel» ничего не отправляет', () => {

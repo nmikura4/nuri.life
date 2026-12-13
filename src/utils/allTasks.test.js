@@ -71,6 +71,13 @@ describe('действия', () => {
     expect(addAction({ ...ok, project: 'Yuvam' })).toMatchObject({ type: 'add', project: 'Yuvam' });
     expect(() => addAction({ ...ok, project: 'Village' })).toThrow();
     expect(() => addAction({ ...ok, section: 'urgent' })).toThrow();
+    // №942 «а»: критичность 0-100 целым, статус из трёх, пустые поля - пустые строки
+    expect(addAction(ok)).toMatchObject({ critical: '', status: 'todo', need: '', comment: '' });
+    for (const c of ['0', '7', '55', '100', ' 30 ']) expect(addAction({ ...ok, critical: c }).critical).toBe(c.trim());
+    for (const c of ['-1', '101', '1000', '5.5', 'abc', '05', '1e2']) expect(() => addAction({ ...ok, critical: c })).toThrow();
+    expect(addAction({ ...ok, status: 'paused' }).status).toBe('paused');
+    expect(() => addAction({ ...ok, status: 'done' })).toThrow();
+    expect(addAction({ ...ok, need: ' x ', comment: 'y'.repeat(3000) })).toMatchObject({ need: 'x', comment: 'y'.repeat(2000) });
   });
   it('состояние просьбы', () => {
     expect(actionState({ status: 'new', pending: true }).tone).toBe('wait');

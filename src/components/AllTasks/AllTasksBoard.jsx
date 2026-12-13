@@ -3,7 +3,7 @@ import { useSubmit } from './useSubmit';
 import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle } from 'lucide-react';
 import {
   ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
-  priorityKey, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, actionState, describeAction,
+  priorityKey, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, ADD_STATUSES, actionState, describeAction,
 } from '../../utils/allTasks';
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
@@ -168,9 +168,11 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
   );
 };
 
-/** Новая задача: поля, которые сейчас принимает addAction (вариант «б»); новые поля ложатся в ту же сетку */
+/** Новая задача (№942 вариант «а»): поля addAction; служба кладёт их в столбцы ЗАДАЧИ.md по названиям, пустое - «—» */
 const AddForm = ({ onSend, onDone }) => {
-  const [form, setForm] = useState({ title: '', description: '', project: 'Veyvo', section: 'mid', who: 'claude', due: '' });
+  const [form, setForm] = useState({ title: '', description: '', project: 'Veyvo', section: 'mid', who: 'claude', due: '',
+    critical: '', status: 'todo', need: '', comment: '' });
+  const veyvoFile = form.project !== 'Yuvam'; // у Yuvam нет столбцов «Кто», «Критичность», «Что нужно от вас»
   const { error, busy, submit } = useSubmit(onSend);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
   return (
@@ -186,14 +188,28 @@ const AddForm = ({ onSend, onDone }) => {
             <select value={form.section} onChange={set('section')}>
               {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
             </select></label>
-          {form.project !== 'Yuvam' && (
+          {veyvoFile && (
             <label className="at-field at-dlg-m-wide"><span>Who</span>
               <select value={form.who} onChange={set('who')}>
                 {Object.entries(WHO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select></label>
           )}
+          <label className="at-field"><span>Status</span>
+            <select value={form.status} onChange={set('status')}>
+              {Object.entries(ADD_STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select></label>
+          {veyvoFile && (
+            <label className="at-field"><span>Criticality (0-100)</span>
+              <input type="number" inputMode="numeric" min={0} max={100} step={1} value={form.critical} onChange={set('critical')} placeholder="—" /></label>
+          )}
           <label className="at-field at-wide"><span>Description</span>
             <textarea rows={3} value={form.description} onChange={set('description')} maxLength={2000} placeholder="What it includes" /></label>
+          {veyvoFile && (
+            <label className="at-field at-wide"><span>What is needed from you</span>
+              <textarea rows={2} value={form.need} onChange={set('need')} maxLength={2000} placeholder="Decision, access, check…" /></label>
+          )}
+          <label className="at-field at-wide"><span>Comment</span>
+            <textarea rows={2} value={form.comment} onChange={set('comment')} maxLength={2000} /></label>
         </div>
         <DialogActions error={error} busy={busy} label="Add task" onCancel={onDone} />
       </form>
