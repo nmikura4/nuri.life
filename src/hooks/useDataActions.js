@@ -24,6 +24,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       const updatedTask = {
         ...taskData,
         id,
+        status: taskData.status || statuses[0] || 'todo', // задача от AI приходит без статуса (N45)
         createdAt: taskData.createdAt || Date.now(),
         // дата выполнения: сохраняем прежнюю, ставим при переходе в «готово», убираем при возврате
         completedAt: taskData.status === doneStatus ? (taskData.completedAt || previous?.completedAt || Date.now()) : null
@@ -67,7 +68,8 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     try {
       const batch = writeBatch(db);
       reorderedTasks.forEach(t => {
-        batch.set(doc(db, "users", user.uid, "tasks", t.id.toString()), { ...t }, { merge: true });
+        // только порядок: статус меняет updateTaskStatus, остальные поля - форма (N45)
+        batch.set(doc(db, "users", user.uid, "tasks", t.id.toString()), { order: t.order }, { merge: true });
       });
       await batch.commit();
     } catch (e) {

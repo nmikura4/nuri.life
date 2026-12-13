@@ -4,6 +4,7 @@ import { renderHook } from '@testing-library/react';
 
 // N44: файл вложения удаляется после записи в базу и только если на него не ссылаются другие записи
 const calls = [];
+const batch = { set: vi.fn(), commit: vi.fn(async () => {}) };
 const setDoc = vi.fn(async (path) => { calls.push(['setDoc', path]); });
 const deleteDoc = vi.fn(async (path) => { calls.push(['deleteDoc', path]); });
 const deleteObject = vi.fn(async (path) => { calls.push(['deleteObject', path]); });
@@ -11,7 +12,7 @@ vi.mock('firebase/firestore', () => ({
   doc: (...parts) => parts.slice(1).join('/'),
   setDoc: (...a) => setDoc(...a),
   deleteDoc: (...a) => deleteDoc(...a),
-  writeBatch: vi.fn(),
+  writeBatch: () => batch,
 }));
 vi.mock('firebase/storage', () => ({ ref: (_s, path) => path, deleteObject: (...a) => deleteObject(...a) }));
 vi.mock('../firebase', () => ({ db: {}, storage: {} }));
@@ -66,5 +67,24 @@ describe('useDataActions: вложения (N44)', () => {
     deleteObject.mockClear();
     await result.current.handleSaveTask({ ...task, title: 'B' });
     expect(deleteObject).not.toHaveBeenCalled();
+  });
+});
+
+describe('useDataActions: задачи без статуса и порядок (N45)', () => {
+  beforeEach(() => { calls.length = 0; vi.clearAllMocks(); });
+  it('задача без статуса (от AI) получает первый статус, createdAt - число', async () => {
+    const { result } = setup([]);
+    expect(await result.current.handleSaveTask({ title: 'AI' })).toBe(true);
+    const saved = setDoc.mock.calls[0][1];
+    expect(saved.status).toBe('todo');
+    expect(typeof saved.createdAt).toBe('number');
+  });
+});
+
+describe('useDataActions: порядок Kanban (N45)', () => {
+  it('сохранение порядка пишет только order, не статус и не остальные поля', async () => {
+    const { result } = setup([]);
+    await result.current.handleReorderTasks([{ id: 'a', title: 'A', status: 'done', order: 0 }]);
+    expect(batch.set).toHaveBeenCalledWith('users/u1/tasks/a', { order: 0 }, { merge: true });
   });
 });

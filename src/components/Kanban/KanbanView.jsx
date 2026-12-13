@@ -10,7 +10,8 @@ import {
   PointerSensor,
   TouchSensor 
 } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { moveOnBoard, planDragEnd } from './kanbanDrag';
 import { CSS } from '@dnd-kit/utilities';
 import GlassCard from '../UI/GlassCard';
 import Badge from '../UI/Badge';
@@ -279,29 +280,7 @@ const KanbanView = ({ tasks, onEditTask, onStatusChange, onReorderTasks, statuse
 
     if (!isActiveTask) return;
 
-    setBoardTasks(prev => {
-      const activeIndex = prev.findIndex(t => t.id === activeId);
-      const activeTask = prev[activeIndex];
-      
-      if (isOverTask) {
-        const overIndex = prev.findIndex(t => t.id === overId);
-        const overTask = prev[overIndex];
-        
-        if (activeTask.status !== overTask.status) {
-          activeTask.status = overTask.status;
-          return arrayMove(prev, activeIndex, overIndex);
-        }
-        return arrayMove(prev, activeIndex, overIndex);
-      }
-      
-      if (isOverColumn) {
-        if (activeTask.status !== overId) {
-          activeTask.status = overId;
-          return arrayMove(prev, activeIndex, prev.length - 1);
-        }
-      }
-      return prev;
-    });
+    setBoardTasks(prev => moveOnBoard(prev, activeId, overId, { isOverTask, isOverColumn }));
   };
 
   const handleDragEnd = (event) => {
@@ -311,16 +290,11 @@ const KanbanView = ({ tasks, onEditTask, onStatusChange, onReorderTasks, statuse
 
     const overId = over.id;
     
-    // Recalculate order for all tasks to be safe
-    const reordered = boardTasks.map((t, index) => ({ ...t, order: index }));
+    // Порядок - отдельно, статус - только через onStatusChange (updateTaskStatus), не в обход правил «готово» (N45)
+    const { reordered, statusChange } = planDragEnd(tasks, boardTasks, active.id);
     setBoardTasks(reordered);
-    
-    if (onReorderTasks) {
-      onReorderTasks(reordered);
-    } else if (onStatusChange) {
-      const activeTask = reordered.find(t => t.id === active.id);
-      if (activeTask) onStatusChange(active.id, activeTask.status);
-    }
+    if (onReorderTasks) onReorderTasks(reordered);
+    if (statusChange && onStatusChange) onStatusChange(statusChange.id, statusChange.status);
 
     if (over.data.current?.type === 'Column' && collapsedCols.includes(overId)) {
       setCollapsedCols(prev => prev.filter(c => c !== overId));

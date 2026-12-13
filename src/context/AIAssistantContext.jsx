@@ -180,13 +180,12 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
             }
             if (call.name === 'createTask') {
               if (onSaveTask) {
+                // Формат как у формы задачи (N45): desc, статус и createdAt (число) ставит handleSaveTask
                 const taskData = {
                   title: cleanText(args.title, 200),
-                  description: cleanText(args.description, 5000),
+                  desc: cleanText(args.description, 5000),
                   priority: ['low', 'medium', 'high'].includes(args.priority) ? args.priority : 'medium',
-                  status: 'todo',
                   deadline: /^\d{4}-\d{2}-\d{2}$/.test(args.deadline || '') ? args.deadline : null,
-                  createdAt: new Date().toISOString()
                 };
                 if (await onSaveTask(taskData) !== true) throw new Error('The task was not saved');
                 functionResponses.push({

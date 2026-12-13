@@ -5,6 +5,7 @@ import { renderHook, act } from '@testing-library/react';
 // N42: в Gemini с каждым запросом уходит не больше 20 последних сообщений истории,
 // а не всё, что накопилось в сессии с момента открытия
 const sentHistoryLengths = [];
+let pendingCalls = []; // вызовы функций, которые модель вернёт на следующее сообщение
 vi.mock('@google/generative-ai', () => ({
   GoogleGenerativeAI: class {
     getGenerativeModel() {
@@ -14,9 +15,11 @@ vi.mock('@google/generative-ai', () => ({
           const own = [...history];
           return {
             sendMessage: async (text) => {
+              if (typeof text !== 'string') return { response: { text: () => 'done' } }; // ответы функций
               sentHistoryLengths.push(own.length);
               own.push({ role: 'user', parts: [{ text }] }, { role: 'model', parts: [{ text: 'ok' }] });
-              return { response: Promise.resolve({ functionCalls: () => [], text: () => 'ok' }) };
+              const calls = pendingCalls; pendingCalls = [];
+              return { response: Promise.resolve({ functionCalls: () => calls, text: () => 'ok' }) };
             },
           };
         },
@@ -31,6 +34,7 @@ vi.mock('../firebase', () => ({ db: {} }));
 
 import { AIAssistantProvider } from './AIAssistantContext';
 import { useAIAssistant } from './useAIAssistant';
+import { ConfirmContext } from '../hooks/useConfirm';
 
 
 describe('AI: история для модели (N42)', () => {
@@ -48,5 +52,24 @@ describe('AI: история для модели (N42)', () => {
     expect(sentHistoryLengths).toHaveLength(15);
     expect(Math.max(...sentHistoryLengths)).toBeLessThanOrEqual(20);
     expect(sentHistoryLengths.at(-1)).toBe(20);
+  });
+});
+
+describe('AI: задача от модели в формате формы (N45)', () => {
+  it('desc вместо description, без строкового createdAt и без жёсткого статуса todo', async () => {
+    const onSaveTask = vi.fn().mockResolvedValue(true);
+    const { result } = renderHook(() => useAIAssistant(), {
+      wrapper: ({ children }) => (
+        <ConfirmContext.Provider value={() => Promise.resolve(true)}>
+          <AIAssistantProvider apiKey="k" user={null} onSaveTask={onSaveTask}>{children}</AIAssistantProvider>
+        </ConfirmContext.Provider>
+      ),
+    });
+    await act(async () => {});
+    pendingCalls = [{ name: 'createTask', args: { title: 'Купить', description: 'молоко', priority: 'high', deadline: '2026-12-20' } }];
+    await act(async () => { await result.current.sendMessage('создай задачу'); });
+    expect(onSaveTask).toHaveBeenCalledTimes(1);
+    const task = onSaveTask.mock.calls[0][0];
+    expect(task).toEqual({ title: 'Купить', desc: 'молоко', priority: 'high', deadline: '2026-12-20' });
   });
 });
