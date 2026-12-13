@@ -55,8 +55,16 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   };
 
   const handleDeleteTask = async (id) => {
+    if (!user) return;
     const taskToDelete = tasks.find(t => t.id === id);
-    await deleteDoc(doc(db, "users", user?.uid, "tasks", id.toString()));
+    try {
+      await deleteDoc(doc(db, "users", user.uid, "tasks", id.toString()));
+    } catch (e) {
+      // задача остаётся в списке - сказать, что не удалена (N53)
+      console.error("Error deleting task: ", e);
+      showAlert("The task was not deleted: " + e.message);
+      return;
+    }
     // файл - после удаления записи и только если на него не ссылаются копии-повторы (N44)
     if (taskToDelete) await removeStoredFile(fileToRelease(taskToDelete, null, [tasks, notes]));
     // ссылки на удалённую задачу в заметках снимаются (N47); запись уже удалена - ошибка только в консоль
@@ -98,14 +106,17 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
 
   const handleDeleteNote = async (id) => {
     if (!user) return;
+    const noteToDelete = notes.find(n => n.id === id);
     try {
-      const noteToDelete = notes.find(n => n.id === id);
       await deleteDoc(doc(db, "users", user.uid, "notes", id.toString()));
-      if (noteToDelete) await removeStoredFile(fileToRelease(noteToDelete, null, [tasks, notes]));
-      await syncBackLinks(id, [], tasks, 'tasks', 'linkedNotes').catch(e => console.error('Error unlinking tasks: ', e));
     } catch (e) {
+      // заметка остаётся в списке - сказать, что не удалена (N53)
       console.error("Error deleting note: ", e);
+      showAlert("The note was not deleted: " + e.message);
+      return;
     }
+    if (noteToDelete) await removeStoredFile(fileToRelease(noteToDelete, null, [tasks, notes]));
+    await syncBackLinks(id, [], tasks, 'tasks', 'linkedNotes').catch(e => console.error('Error unlinking tasks: ', e));
   };
 
   const updateTaskStatus = async (id, newStatus) => {

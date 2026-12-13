@@ -42,10 +42,10 @@ describe('useDataActions: вложения (N44)', () => {
     expect(deleteObject).not.toHaveBeenCalled();
   });
 
-  it('удаление документа не прошло - файл остаётся', async () => {
+  it('удаление документа не прошло - файл остаётся (ошибку показывает сообщение, N53)', async () => {
     deleteDoc.mockRejectedValueOnce(new Error('offline'));
     const { result } = setup([{ id: 't1', title: 'A', file: file('p1') }]);
-    await expect(result.current.handleDeleteTask('t1')).rejects.toThrow();
+    await result.current.handleDeleteTask('t1');
     expect(deleteObject).not.toHaveBeenCalled();
   });
 

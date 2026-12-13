@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { collection, doc, setDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../../../firebase';
 import { useConfirm } from '../../../hooks/useConfirm';
+import { useAlert } from '../../../hooks/useAlert';
 
 /**
  * Категории финансов (`users/{uid}/categories`) и всё состояние их редактора: новая категория,
@@ -10,6 +11,9 @@ import { useConfirm } from '../../../hooks/useConfirm';
  */
 export function useCategoryEditor(user) {
   const confirm = useConfirm();
+  const showAlert = useAlert();
+  // Ошибка записи видна, введённое не теряется (N53); пишутся только изменённые поля, не категория целиком
+  const report = (what, e) => { console.error(what, e); showAlert(what + ': ' + e.message); };
   const [categories, setCategories] = useState([]);
   const [newCatName, setNewCatName] = useState('');
   const [newCatType, setNewCatType] = useState('expense');
@@ -55,15 +59,20 @@ export function useCategoryEditor(user) {
     if (!newCatName.trim()) return;
     const id = crypto.randomUUID();
     const typeCats = categories.filter(c => c.type === newCatType);
-    await setDoc(doc(db, "users", user.uid, "categories", id), {
-      id,
-      name: newCatName.trim(),
-      type: newCatType,
-      iconName: newCatIcon,
-      budget: newCatType === 'expense' && newCatBudget ? Number(newCatBudget) : null,
-      subcategories: [],
-      order: typeCats.length
-    });
+    try {
+      await setDoc(doc(db, "users", user.uid, "categories", id), {
+        id,
+        name: newCatName.trim(),
+        type: newCatType,
+        iconName: newCatIcon,
+        budget: newCatType === 'expense' && newCatBudget ? Number(newCatBudget) : null,
+        subcategories: [],
+        order: typeCats.length
+      });
+    } catch (err) {
+      report('The category was not added', err);
+      return;
+    }
     setNewCatName('');
     setNewCatBudget('');
   };
@@ -77,19 +86,27 @@ export function useCategoryEditor(user) {
 
   const saveEdit = async (cat) => {
     if (editCatName.trim()) {
-      await setDoc(doc(db, "users", user.uid, "categories", cat.id), { 
-        ...cat, 
-        name: editCatName.trim(),
-        iconName: editCatIcon,
-        budget: cat.type === 'expense' && editCatBudget ? Number(editCatBudget) : null
-      }, { merge: true });
+      try {
+        await setDoc(doc(db, "users", user.uid, "categories", cat.id), {
+          name: editCatName.trim(),
+          iconName: editCatIcon,
+          budget: cat.type === 'expense' && editCatBudget ? Number(editCatBudget) : null
+        }, { merge: true });
+      } catch (err) {
+        report('The category was not saved', err);
+        return; // правка остаётся открытой
+      }
     }
     setEditingCatId(null);
   };
 
   const handleDelete = async (id) => {
     if (await confirm("Delete this category? All its subcategories will be deleted as well.")) {
-      await deleteDoc(doc(db, "users", user.uid, "categories", id));
+      try {
+        await deleteDoc(doc(db, "users", user.uid, "categories", id));
+      } catch (err) {
+        report('The category was not deleted', err);
+      }
     }
   };
 
@@ -105,9 +122,14 @@ export function useCategoryEditor(user) {
       order: (cat.subcategories || []).length
     };
     
-    await setDoc(doc(db, "users", user.uid, "categories", cat.id), {
-      subcategories: [...(cat.subcategories || []), newSub]
-    }, { merge: true });
+    try {
+      await setDoc(doc(db, "users", user.uid, "categories", cat.id), {
+        subcategories: [...(cat.subcategories || []), newSub]
+      }, { merge: true });
+    } catch (err) {
+      report('The subcategory was not added', err);
+      return;
+    }
     
     setNewSubcatName(prev => ({ ...prev, [cat.id]: '' }));
   };
@@ -123,10 +145,12 @@ export function useCategoryEditor(user) {
       const updatedSubcategories = (cat.subcategories || []).map(sub => 
         sub.id === subcatId ? { ...sub, name: editSubcatName.trim(), iconName: editSubcatIcon } : sub
       );
-      await setDoc(doc(db, "users", user.uid, "categories", cat.id), {
-        ...cat,
-        subcategories: updatedSubcategories
-      }, { merge: true });
+      try {
+        await setDoc(doc(db, "users", user.uid, "categories", cat.id), { subcategories: updatedSubcategories }, { merge: true });
+      } catch (err) {
+        report('The subcategory was not saved', err);
+        return; // правка остаётся открытой
+      }
     }
     setEditingSubcatId(null);
   };
@@ -134,10 +158,11 @@ export function useCategoryEditor(user) {
   const handleDeleteSubcat = async (cat, subcatId) => {
     if (await confirm("Delete this subcategory?")) {
       const updatedSubcategories = (cat.subcategories || []).filter(sub => sub.id !== subcatId);
-      await setDoc(doc(db, "users", user.uid, "categories", cat.id), {
-        ...cat,
-        subcategories: updatedSubcategories
-      }, { merge: true });
+      try {
+        await setDoc(doc(db, "users", user.uid, "categories", cat.id), { subcategories: updatedSubcategories }, { merge: true });
+      } catch (err) {
+        report('The subcategory was not deleted', err);
+      }
     }
   };
 
@@ -160,7 +185,8 @@ export function useCategoryEditor(user) {
     const [draggedItem] = items.splice(dragIdx, 1);
     items.splice(dropIdx, 0, draggedItem);
 
-    // Update order optimistically
+    // Update order optimistically; при ошибке записи порядок возвращается
+    const before = categories;
     setCategories(prev => {
       const otherCats = prev.filter(c => c.type !== draggedItem.type);
       const updatedTypeCats = items.map((cat, idx) => ({ ...cat, order: idx }));
@@ -170,7 +196,12 @@ export function useCategoryEditor(user) {
     const batchUpdates = items.map((cat, idx) => {
       return setDoc(doc(db, "users", user.uid, "categories", cat.id), { order: idx }, { merge: true });
     });
-    await Promise.all(batchUpdates);
+    try {
+      await Promise.all(batchUpdates);
+    } catch (err) {
+      setCategories(before);
+      report('The new order was not saved', err);
+    }
     
     dragCatId.current = null;
     draggedOverCatId.current = null;
@@ -196,10 +227,16 @@ export function useCategoryEditor(user) {
 
     const updatedSubcategories = items.map((sub, idx) => ({ ...sub, order: idx }));
     
-    // Update locally first
+    // Update locally first; при ошибке записи порядок возвращается
+    const before = categories;
     setCategories(prev => prev.map(c => c.id === cat.id ? { ...c, subcategories: updatedSubcategories } : c));
     
-    await setDoc(doc(db, "users", user.uid, "categories", cat.id), { subcategories: updatedSubcategories }, { merge: true });
+    try {
+      await setDoc(doc(db, "users", user.uid, "categories", cat.id), { subcategories: updatedSubcategories }, { merge: true });
+    } catch (err) {
+      setCategories(before);
+      report('The new order was not saved', err);
+    }
 
     dragSubcatId.current = null;
     draggedOverSubcatId.current = null;
