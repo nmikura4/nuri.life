@@ -2,7 +2,7 @@ import { useState, useEffect, useEffectEvent, useRef, useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
 import { Clock, CheckCircle2, Circle, Calendar as CalendarIcon, Tag, CheckSquare } from 'lucide-react';
 import { isTaskOnDate } from '../../utils/recurrence';
-import { layoutDayTasks, formatMinutes, rescheduleFields } from './calendarLayout';
+import { layoutDayTasks, rescheduleFields, eventTimeText } from './calendarLayout';
 import { useCalendarDrag, withPreview } from './useCalendarDrag';
 
 const QUARTERS = ['00', '15', '30', '45'];
@@ -104,8 +104,6 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
   const formatSlotTime = (hour, quarterIndex) => {
     return `${String(hour).padStart(2, '0')}:${QUARTERS[quarterIndex]}`;
   };
-
-  const formatMinutesToTime = formatMinutes;
 
   const formatDurationText = (durationM) => {
     const h = Math.floor(durationM / 60);
@@ -427,7 +425,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
               const leftPercent = column * colWidthPercent;
               const priorityColor = getPriorityColor(task.priority);
 
-              const timeRangeDisplay = `${task.startTime || formatMinutesToTime(startM)} – ${task.deadlineTime || formatMinutesToTime(endM)}`;
+              const timeRangeDisplay = eventTimeText(task, startM, endM);
               const durationText = formatDurationText(durationM);
 
               const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];

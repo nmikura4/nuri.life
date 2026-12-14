@@ -3,7 +3,7 @@ import GlassCard from '../UI/GlassCard';
 import { isTaskOnDate } from '../../utils/recurrence';
 import { localDateStr } from '../../utils/localDate';
 import { priorityTone } from '../../utils/tasksBoard';
-import { layoutDayTasks, weekDates, formatMinutes, rescheduleFields, isRecurringTask } from './calendarLayout';
+import { layoutDayTasks, weekDates, formatMinutes, rescheduleFields, isRecurringTask, eventTimeText } from './calendarLayout';
 import { useCalendarDrag, withPreview } from './useCalendarDrag';
 import './WeekScheduleView.css';
 
@@ -143,7 +143,7 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
                 const top = ((Math.max(startM, startMin) - startMin) / 60) * HOUR_PX;
                 const height = Math.max(22, ((Math.min(endM, endMin) - Math.max(startM, startMin)) / 60) * HOUR_PX - 3);
                 const width = 100 / totalColumns;
-                const timeText = `${task.startTime?.trim() || formatMinutes(startM)} – ${task.deadlineTime?.trim() || formatMinutes(endM)}`;
+                const timeText = eventTimeText(task, startM, endM);
                 const dragItem = { id: task.id, startM, endM, dateStr: d.dateStr, canChangeDay: !isRecurringTask(task) };
                 const isDragging = preview?.id === task.id;
                 return (

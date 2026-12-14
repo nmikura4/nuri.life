@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseTimeToMinutes, layoutDayTasks, startOfWeek, weekDates, formatWeekRange, applyDrag, formatEndMinutes, rescheduleFields, isRecurringTask } from './calendarLayout';
+import { parseTimeToMinutes, layoutDayTasks, startOfWeek, weekDates, formatWeekRange, applyDrag, formatEndMinutes, rescheduleFields, isRecurringTask, eventTimeText } from './calendarLayout';
 import { localDateStr } from '../../utils/localDate';
 
 // N56: раскладка календаря - общая для «Дня» и «Недели»
@@ -116,5 +116,17 @@ describe('rescheduleFields', () => {
     const moved = { ...task, ...rescheduleFields(task, { startM: 1425, endM: 1440, dateStr: '2026-12-16' }) };
     const { timed } = layoutDayTasks([moved]);
     expect(timed[0]).toMatchObject({ startM: 1425, endM: 1439 });
+  });
+});
+
+describe('eventTimeText (N61)', () => {
+  it('только срок - «до 15:00», а не «15:00 – 15:00»', () => {
+    expect(eventTimeText({ deadlineTime: '15:00' }, 900, 930)).toBe('до 15:00');
+  });
+  it('начало и срок - диапазон', () => {
+    expect(eventTimeText({ startTime: '09:00', deadlineTime: '10:30' }, 540, 630)).toBe('09:00 – 10:30');
+  });
+  it('только начало - конец из раскладки', () => {
+    expect(eventTimeText({ startTime: '09:00', deadlineTime: ' ' }, 540, 585)).toBe('09:00 – 09:45');
   });
 });

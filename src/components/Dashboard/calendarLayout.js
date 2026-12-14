@@ -19,6 +19,17 @@ export const formatMinutes = (minutes) => {
 };
 
 /**
+ * N61: подпись времени карточки. Только срок - «до 15:00» (а не «15:00 – 15:00»),
+ * иначе «начало – конец» (недостающее берётся из раскладки).
+ */
+export const eventTimeText = (task, startM, endM) => {
+  const start = task.startTime?.trim();
+  const deadline = task.deadlineTime?.trim();
+  if (!start && deadline) return `до ${deadline}`;
+  return `${start || formatMinutes(startM)} – ${deadline || formatMinutes(endM)}`;
+};
+
+/**
  * Задачи одного дня → { allDay, timed, completedCount }.
  * timed: { task, startM, endM, durationM, isDone, column, totalColumns } - пересекающиеся встают рядом.
  * Только начало - 45 мин; только срок - 30 мин от срока; конец не позже начала - 30 мин.
