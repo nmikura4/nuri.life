@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
-import { collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, onSnapshot, query, orderBy, limit, where, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../firebase';
-import { readBoard } from '../../utils/allTasks';
+import { readBoard, applyPending } from '../../utils/allTasks';
 import AllTasksBoard from './AllTasksBoard';
 import TodayBoard from './TodayBoard';
 import BoardNotes from './BoardNotes';
@@ -16,6 +16,7 @@ const AllTasksView = ({ user, viewSwitch = null, mode = 'projects' }) => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [actions, setActions] = useState([]);
+  const [pending, setPending] = useState([]);
 
   useEffect(() => {
     // при выходе App показывает экран входа, этот экран размонтируется — сбрасывать состояние при смене uid не нужно
@@ -35,10 +36,20 @@ const AllTasksView = ({ user, viewSwitch = null, mode = 'projects' }) => {
     }, (err) => {
       setLoadError(`Changes did not load: ${err.message || err.code}`);
     });
-    return () => { unsubBoard(); unsubActions(); };
+    // N62: все неприменённые просьбы (не только последние 20) - сайт показывает их сразу, не дожидаясь компьютера
+    const pq = query(collection(db, 'users', uid, 'taskActions'), where('status', '==', 'new'));
+    const unsubPending = onSnapshot(pq, (snap) => {
+      setPending(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    }, (err) => {
+      setLoadError(`Changes did not load: ${err.message || err.code}`);
+    });
+    return () => { unsubBoard(); unsubActions(); unsubPending(); };
   }, [uid]);
 
-  const board = useMemo(() => readBoard(docs), [docs]);
+  const board = useMemo(() => {
+    const read = readBoard(docs);
+    return { ...read, tasks: applyPending(read.tasks, pending) };
+  }, [docs, pending]);
 
   const onSend = useCallback(async (action) => {
     if (!uid) throw new Error('Not signed in');

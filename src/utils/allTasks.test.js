@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readBoard, filterTasks, groupSections, projectCounts, editAction, closeAction, answerAction, addAction, actionState, priorityKey, taskLabel } from './allTasks';
+import { readBoard, filterTasks, groupSections, projectCounts, editAction, closeAction, answerAction, addAction, actionState, priorityKey, taskLabel, applyPending, pendingActions } from './allTasks';
+import { readFileSync } from 'node:fs';
 
 const head = ['№', 'Задача', 'Кто', 'Срок'];
 const t = (over) => ({ id: 'V-1', code: 'V', project: 'Veyvo', num: '1', section: '🔴 Высокий приоритет', head,
@@ -72,10 +73,12 @@ describe('действия', () => {
     expect(() => addAction({ ...ok, project: 'Village' })).toThrow();
     expect(() => addAction({ ...ok, section: 'urgent' })).toThrow();
     // №942 «а»: критичность 0-100 целым, статус из трёх, пустые поля - пустые строки
-    expect(addAction(ok)).toMatchObject({ critical: '', status: 'todo', need: '', comment: '' });
+    expect(addAction(ok)).toMatchObject({ critical: '', taskStatus: 'todo', need: '', comment: '' });
+    // N62: служебное поле status просьбы ставит сайт ('new') - статус задачи в нём затирался
+    expect(addAction(ok)).not.toHaveProperty('status');
     for (const c of ['0', '7', '55', '100', ' 30 ']) expect(addAction({ ...ok, critical: c }).critical).toBe(c.trim());
     for (const c of ['-1', '101', '1000', '5.5', 'abc', '05', '1e2']) expect(() => addAction({ ...ok, critical: c })).toThrow();
-    expect(addAction({ ...ok, status: 'paused' }).status).toBe('paused');
+    expect(addAction({ ...ok, status: 'paused' }).taskStatus).toBe('paused');
     expect(() => addAction({ ...ok, status: 'done' })).toThrow();
     expect(addAction({ ...ok, need: ' x ', comment: 'y'.repeat(3000) })).toMatchObject({ need: 'x', comment: 'y'.repeat(2000) });
   });
@@ -126,5 +129,55 @@ describe('Notes/Rules и «Waiting for you» (шеф 13.12)', () => {
       t({ id: 'V-4', waitsShef: 'yes' }), t({ id: 'Y-5', code: 'Y', project: 'Yuvam', waitsShef: true })];
     expect(filterTasks(list, { show: 'shef' }).map(x => x.id)).toEqual(['V-1', 'Y-5']);
     expect(projectCounts(list, 'shef')).toEqual({ V: 1, Y: 1 });
+  });
+});
+
+describe('N62: firestore.rules пропускают все поля просьб сайта', () => {
+  const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  const allowed = new Set([...rules.match(/hasOnly\(\[([^\]]+)\]\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
+  const ok = { title: 'New', due: '2026-12-20', critical: '40', need: 'n', comment: 'c' };
+  const sent = (action) => Object.keys({ ...action, status: 'new', createdAt: 1 });
+  it('новая задача, правка, закрытие, ответ', () => {
+    for (const action of [addAction(ok), addAction({ ...ok, project: 'Yuvam' }), editAction(t(), { Задача: 'X' }, 'low'),
+      closeAction(t(), 'done'), answerAction(t(), 'hi')]) {
+      expect(sent(action).filter(k => !allowed.has(k))).toEqual([]);
+    }
+  });
+});
+
+describe('N62: applyPending - правка видна сразу, без компьютера', () => {
+  const at = (ms) => ({ toMillis: () => ms });
+  it('правка меняет столбцы, название, срок, раздел и помечает задачу', () => {
+    const [x] = applyPending([t()], [{ id: 'a', type: 'edit', taskId: 'V-1', status: 'new', createdAt: at(1),
+      values: { Задача: 'Fix login fast', Срок: '2026-12-20', Кто: '👤 Вы' }, move: 'low' }]);
+    expect(x).toMatchObject({ title: 'Fix login fast', due: '2026-12-20', who: 'you', section: '🟢 Низкий приоритет', pending: true });
+    expect(x.cells).toEqual(['1', 'Fix login fast', '👤 Вы', '2026-12-20']);
+  });
+  it('две правки подряд складываются по порядку отправки; применённые и с ошибкой не накладываются', () => {
+    const list = applyPending([t()], [
+      { id: 'b', type: 'edit', taskId: 'V-1', status: 'new', createdAt: at(2), values: { Задача: 'second' } },
+      { id: 'a', type: 'edit', taskId: 'V-1', status: 'new', createdAt: at(1), values: { Задача: 'first', Срок: 'D' } },
+      { id: 'c', type: 'edit', taskId: 'V-1', status: 'error', createdAt: at(3), values: { Задача: 'refused' } },
+      { id: 'd', type: 'edit', taskId: 'V-1', status: 'done', createdAt: at(4), values: { Задача: 'applied' } },
+    ]);
+    expect(list[0]).toMatchObject({ title: 'second', due: 'D' });
+  });
+  it('только что отправленная (без времени сервера) идёт последней', () => {
+    expect(pendingActions([{ id: 'x', status: 'new', createdAt: null }, { id: 'y', status: 'new', createdAt: at(5) }]).map(a => a.id))
+      .toEqual(['y', 'x']);
+  });
+  it('закрытие и новая задача', () => {
+    const list = applyPending([t(), t({ id: 'V-2' })], [
+      { id: 'c', type: 'close', taskId: 'V-2', status: 'new', createdAt: at(1) },
+      { id: 'n', ...addAction({ title: 'Brand new', due: '2026-12-20', project: 'nuri.life', status: 'progress' }), status: 'new', createdAt: at(2) },
+    ]);
+    expect(list[1]).toMatchObject({ id: 'V-2', done: true, editable: false, pending: true });
+    expect(list[2]).toMatchObject({ id: 'new-n', code: 'N', title: 'Brand new', status: 'progress', section: 'nuri.life', pending: true, editable: false });
+    expect(filterTasks(list, { show: 'open' }).map(x => x.id)).toEqual(['V-1', 'new-n']);
+  });
+  it('без просьб - тот же массив; просьба к неизвестной задаче не ломает список', () => {
+    const tasks = [t()];
+    expect(applyPending(tasks, [])).toBe(tasks);
+    expect(applyPending(tasks, [{ id: 'z', type: 'edit', taskId: 'V-9', status: 'new', values: { Задача: 'x' } }])).toEqual(tasks);
   });
 });

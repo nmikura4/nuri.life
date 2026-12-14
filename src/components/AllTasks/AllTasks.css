@@ -13,6 +13,7 @@
 /* длинный «Срок» - не больше 3 строк, целиком - в подсказке и в раскрытой строке */
 .at .at-due { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .at-q { margin-left: 6px; vertical-align: -2px; color: var(--accent-2); }
+.at-pending { margin-left: 6px; vertical-align: -2px; color: var(--accent-2); opacity: .75; }
 .at-synced { font-size: 12px; }
 .at-more { margin: 8px auto 0; display: flex; }
 

@@ -146,7 +146,8 @@ export function addAction({ title, description = '', project = 'Veyvo', section 
   if (crit && !/^(100|[1-9]?\d)$/.test(crit)) throw new Error('Criticality is a whole number 0-100');
   const short = (v) => String(v ?? '').trim().slice(0, LIMITS.description);
   return { type: 'add', title: t, description: short(description), project, section, who, due,
-    critical: crit, status, need: short(need), comment: short(comment) };
+    // статус задачи - отдельным полем: поле status у просьбы служебное (new/done/error), сайт ставит его сам
+    critical: crit, taskStatus: status, need: short(need), comment: short(comment) };
 }
 
 /** Текст состояния просьбы для пользователя */
@@ -161,3 +162,88 @@ export const describeAction = (a) => {
   if (a.type === 'notes') return what;
   return a.type === 'add' ? `${what}: ${a.title || ''}` : `${what} ${a.taskId || ''}`;
 };
+
+/* N62: правка видна сразу, без компьютера шефа. Просьбы со status «new» (ещё не применены службой) накладываются
+ * на снимок: правка меняет столбцы, закрытие отмечает задачу закрытой, новая задача появляется в списке.
+ * ЗАДАЧИ.md остаётся источником правды: служба применит просьбы, когда компьютер включится, и при конфликте
+ * поставит status «error» - тогда наложение пропадает, а ошибка видна в «Recent changes». */
+
+const statusKindOf = (value, doneSection) => {
+  if (doneSection || value.includes('✅')) return 'done';
+  if (value.includes('🔄')) return 'progress';
+  if (value.includes('⏸')) return 'paused';
+  return 'todo';
+};
+const whoKindOf = (value) => (value.includes('🤖') ? 'claude' : value.includes('👤') ? 'you' : value.includes('🤝') ? 'both' : '');
+const prioOf = (text) => (text.includes('🔴') ? 'high' : text.includes('🟡') ? 'mid' : text.includes('🟢') ? 'low' : '');
+const createdMs = (a) => {
+  const c = a?.createdAt;
+  if (c && typeof c.toMillis === 'function') return c.toMillis();
+  const t = Date.parse(c);
+  return Number.isNaN(t) ? Number.MAX_SAFE_INTEGER : t; // ещё без времени сервера (только что отправлена) - в конец
+};
+
+/** Столбцы задачи после правки: как сделает служба (значение столбца по названию). */
+export function overlayCells(task, values) {
+  const cells = [...(task.cells || [])];
+  for (const [col, value] of Object.entries(values || {})) {
+    const i = Array.isArray(task.head) ? task.head.indexOf(col) : -1;
+    if (i >= 0) cells[i] = String(value);
+  }
+  return cells;
+}
+
+const withCells = (task, cells, section = task.section) => {
+  const row = Object.fromEntries((task.head || []).map((c, i) => [c, cells[i] ?? '']));
+  const doneSection = section.startsWith('✅');
+  const status = statusKindOf(row['Статус'] ?? '', doneSection);
+  return {
+    ...task, cells, section,
+    title: row['Задача'] ?? task.title,
+    due: row['Срок'] ?? task.due,
+    who: 'Кто' in row ? whoKindOf(row['Кто']) : task.who,
+    prio: prioOf(row['Приоритет'] || section) || task.prio,
+    status, done: status === 'done',
+  };
+};
+
+/** Просьбы, которые служба ещё не применила, по порядку отправки. */
+export const pendingActions = (actions) => (actions || [])
+  .filter(a => a && (a.status === 'new' || a.status === undefined))
+  .sort((a, b) => createdMs(a) - createdMs(b));
+
+/**
+ * Снимок + неприменённые просьбы → задачи, как они будут после применения. У изменённых задач pending: true
+ * и pendingNote - что ждёт компьютер. Новые задачи - с id «new-<id просьбы>», только для просмотра.
+ */
+export function applyPending(tasks, actions) {
+  const pending = pendingActions(actions);
+  if (!pending.length) return tasks;
+  const byId = new Map(tasks.map(t => [t.id, t]));
+  const added = [];
+  for (const a of pending) {
+    if (a.type === 'add') {
+      const project = a.project === 'nuri.life' ? 'Veyvo' : a.project || 'Veyvo';
+      const code = a.project === 'nuri.life' ? 'N' : a.project === 'Yuvam' ? 'Y' : 'V';
+      added.push({
+        id: `new-${a.id}`, code, label: `${code}-?`, project, num: '?',
+        section: code === 'N' ? 'nuri.life' : PRIORITY_SECTIONS[a.section] || '',
+        head: [], cells: [], title: a.title || '', status: a.taskStatus || 'todo', prio: a.section || '', who: a.who || '',
+        due: a.due || '', done: false, editable: false, waitsShef: false, order: Number.MAX_SAFE_INTEGER,
+        pending: true, pendingNote: 'New task - waiting for the computer to add it to ЗАДАЧИ.md',
+      });
+      continue;
+    }
+    const task = byId.get(a.taskId);
+    if (!task || task.done) continue;
+    if (a.type === 'edit') {
+      const section = a.move && PRIORITY_SECTIONS[a.move] ? PRIORITY_SECTIONS[a.move] : task.section;
+      byId.set(task.id, { ...withCells(task, overlayCells(task, a.values), section), pending: true,
+        pendingNote: 'Edited - waiting for the computer to write it to ЗАДАЧИ.md' });
+    } else if (a.type === 'close') {
+      byId.set(task.id, { ...task, status: 'done', done: true, editable: false, pending: true,
+        pendingNote: 'Closed - waiting for the computer to move it to «Готово»' });
+    }
+  }
+  return [...tasks.map(t => byId.get(t.id)), ...added];
+}

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useSubmit } from './useSubmit';
-import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle } from 'lucide-react';
+import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle, Clock } from 'lucide-react';
 import {
   ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
   priorityKey, taskLabel, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, ADD_STATUSES, actionState, describeAction,
@@ -209,6 +209,7 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
           <span className="tb-caret"><ChevronRight size={13} /></span>
           {task.title ? <IconText value={task.title} /> : 'Untitled'}
           {openThread && <MessageCircle size={13} className="at-q" aria-label="Open question" />}
+          {task.pending && <Clock size={13} className="at-pending" aria-label={task.pendingNote} title={task.pendingNote} />}
         </td>
         <td className="tb-st"><StatusIcon kind={task.status} /></td>
         <td className="at-who">{WHO_LABELS[task.who] ? <WhoCell who={task.who} label={WHO_LABELS[task.who]} /> : <span className="tb-muted">—</span>}</td>
@@ -222,6 +223,7 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
               {mode === 'close' && <CloseForm task={task} onSend={onSend} onDone={() => setMode('')} />}
               {mode !== 'close' && (
                 <>
+                  {task.pending && <p className="tb-note at-pending-note">{task.pendingNote}</p>}
                   {details.length ? details.map(([label, value]) => (shouldFold(label, value)
                     ? <FoldRow key={label} label={label} value={value} />
                     : <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
