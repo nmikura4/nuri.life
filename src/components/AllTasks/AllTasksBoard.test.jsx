@@ -133,7 +133,7 @@ describe('AllTasksBoard', () => {
     fireEvent.change(screen.getByLabelText('Комментарий'), { target: { value: ' before Friday ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Добавить' }));
     await waitFor(() => expect(onSend).toHaveBeenCalledWith({ type: 'add', title: 'Call bank', description: 'Ask about limits',
-      project: 'Veyvo', section: 'low', who: 'claude', due: '2030-01-01', critical: '40', status: 'progress',
+      project: 'Veyvo', section: 'low', who: 'claude', due: '2030-01-01', critical: '40', taskStatus: 'progress',
       need: 'Bank login', comment: 'before Friday' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
