@@ -88,6 +88,36 @@ describe('CalendarView: неделя по умолчанию (N56)', () => {
     expect(screen.getByRole('heading').textContent).toMatch(/18 декабря 2026/);
   });
 
+  it('День по-русски и при открытии прокручивает карточку шкалы к текущему часу (N57)', () => {
+    const spy = vi.spyOn(Element.prototype, 'scrollTo');
+    const realRect = Element.prototype.getBoundingClientRect;
+    // jsdom не раскладывает страницу: строка часа N стоит на (N - 7) * 112 px ниже верха карточки
+    Element.prototype.getBoundingClientRect = function rect() {
+      const hour = this.dataset?.hour;
+      const top = hour !== undefined ? 50 + (Number(hour) - 7) * 112 : 50;
+      return { top, left: 0, right: 100, bottom: top + 112, width: 100, height: 112 };
+    };
+    try {
+      setup();
+      fireEvent.click(screen.getByRole('button', { name: /День/ }));
+      const card = document.querySelector('.hourly-timeline-card');
+      const call = spy.mock.calls.find((_, i) => spy.mock.contexts[i] === card);
+      expect(call, 'scrollTo вызван у прокручиваемой карточки').toBeTruthy();
+      expect(call[0].top).toBeGreaterThan(0); // 09:21 → строка 08:00: 112 - 10 = 102
+      expect(call[0].top).toBe(102);
+      expect(document.querySelector('.day-hourly-view').textContent).toContain('Сегодня');
+      expect(screen.getByText('Задач: 1 • Готово: 0')).toBeTruthy();
+      expect(screen.getByText('готово 0%')).toBeTruthy();
+      expect(screen.getByText('1 ч')).toBeTruthy();
+      fireEvent.click(screen.getByLabelText('Следующий день'));
+      expect(screen.getByText('четверг, 17 декабря')).toBeTruthy();
+      expect(screen.getByText('Нет задач')).toBeTruthy();
+    } finally {
+      Element.prototype.getBoundingClientRect = realRect;
+      spy.mockRestore();
+    }
+  });
+
   it('Месяц открывает месяц выбранной недели', () => {
     setup();
     fireEvent.click(screen.getByLabelText('Следующая неделя'));

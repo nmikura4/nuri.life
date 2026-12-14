@@ -9,7 +9,7 @@ const SLOT_HEIGHT = 28; // Height in px for each 15-minute slot
 
 const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTask, onAddTask, startHour = 0, endHour = 23 }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const timelineRef = useRef(null);
+  const scrollRef = useRef(null); // прокручивается карточка .hourly-timeline-card (overflowY auto), N57
   const hourRowRefs = useRef({});
 
   const validStartHour = typeof startHour === 'number' ? Math.max(0, Math.min(23, startHour)) : 0;
@@ -72,11 +72,12 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
       : (timedTasks.length > 0 ? Math.max(validStartHour, Math.min(validEndHour, Math.floor(timedTasks[0].startM / 60))) : Math.max(validStartHour, Math.min(validEndHour, 8)));
 
     const targetEl = hourRowRefs.current[targetHour];
-    if (targetEl && timelineRef.current) {
-      const containerTop = timelineRef.current.getBoundingClientRect().top;
+    const box = scrollRef.current;
+    if (targetEl && box) {
+      const containerTop = box.getBoundingClientRect().top;
       const elTop = targetEl.getBoundingClientRect().top;
-      const scrollOffset = elTop - containerTop + timelineRef.current.scrollTop - 10;
-      timelineRef.current.scrollTo({ top: Math.max(0, scrollOffset), behavior: 'smooth' });
+      const scrollOffset = elTop - containerTop + box.scrollTop - 10;
+      box.scrollTo({ top: Math.max(0, scrollOffset), behavior: 'smooth' });
     }
   });
 
@@ -103,9 +104,9 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
   const formatDurationText = (durationM) => {
     const h = Math.floor(durationM / 60);
     const m = durationM % 60;
-    if (h > 0 && m > 0) return `${h} h ${m} min`;
-    if (h > 0) return `${h} h`;
-    return `${m} min`;
+    if (h > 0 && m > 0) return `${h} ч ${m} мин`;
+    if (h > 0) return `${h} ч`;
+    return `${m} мин`;
   };
 
   const getPriorityColor = (priority) => {
@@ -151,10 +152,10 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           </div>
           <div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)' }}>
-              {isToday ? 'Today' : dateStr}
+              {isToday ? 'Сегодня' : dateObj.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              {totalCount === 0 ? 'No tasks' : `Tasks: ${totalCount} • Completed: ${completedCount}`}
+              {totalCount === 0 ? 'Нет задач' : `Задач: ${totalCount} • Готово: ${completedCount}`}
             </div>
           </div>
         </div>
@@ -169,7 +170,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             color: completedCount === totalCount ? '#2e7d32' : 'var(--text-main)',
             boxShadow: 'var(--shadow-inner)'
           }}>
-            {Math.round((completedCount / totalCount) * 100)}% completed
+            готово {Math.round((completedCount / totalCount) * 100)}%
           </div>
         )}
       </GlassCard>
@@ -183,7 +184,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <Clock size={15} style={{ color: 'var(--accent-blue)' }} />
             <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-main)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-              All Day ({allDayTasks.length})
+              Весь день ({allDayTasks.length})
             </span>
           </div>
 
@@ -244,6 +245,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
 
       {/* 15-Minute Timeline Grid (GlassCard Matching Other Pages) */}
       <GlassCard 
+        ref={scrollRef}
         className="hourly-timeline-card custom-scroll" 
         style={{ 
           padding: '16px 20px', 
@@ -256,7 +258,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           borderRadius: '24px'
         }}
       >
-        <div ref={timelineRef} style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}>
           
           {/* Main Grid Rows (Hours & 15-min slots) */}
           {hours.map(hour => {
@@ -266,6 +268,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
               <div
                 key={hour}
                 ref={el => (hourRowRefs.current[hour] = el)}
+                data-hour={hour}
                 className="hour-slot-row"
                 style={{
                   display: 'grid',
@@ -585,7 +588,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     <div style={{ marginTop: 'auto', paddingTop: '4px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '3px' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <CheckSquare size={11} /> Subtasks
+                          <CheckSquare size={11} /> Подзадачи
                         </span>
                         <span>{completedSubtasks}/{subtasks.length}</span>
                       </div>
