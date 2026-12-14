@@ -131,7 +131,7 @@ export const closeThreadAction = (task, closed) => ({ type: 'closeThread', taskI
 export const ADD_PROJECTS = ['Veyvo', 'nuri.life', 'Yuvam'];
 
 /** Статус новой задачи (как в окне правки ЗАДАЧИ.html) */
-export const ADD_STATUSES = { todo: '⬜ Not started', progress: '🔄 In progress', paused: '⏸ Paused' };
+export const ADD_STATUSES = { todo: '⬜ Не начата', progress: '🔄 В работе', paused: '⏸ Пауза' };
 
 export function addAction({ title, description = '', project = 'Veyvo', section = 'mid', who = 'claude', due,
   critical = '', status = 'todo', need = '', comment = '' }) {

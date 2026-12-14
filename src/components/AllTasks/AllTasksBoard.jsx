@@ -88,7 +88,7 @@ const DialogActions = ({ error, busy, label, onCancel }) => (
   <>
     {error && <p className="at-error" role="alert">{error}</p>}
     <div className="at-dlg-actions">
-      <button type="button" className="tb-btn" onClick={onCancel}>Cancel</button>
+      <button type="button" className="tb-btn" onClick={onCancel}>Отмена</button>
       <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>{label}</button>
     </div>
   </>
@@ -104,16 +104,16 @@ const EditForm = ({ task, onSend, onDone }) => {
   const { error, busy, submit } = useSubmit(onSend);
   const set = (c) => (e) => setValues(v => ({ ...v, [c]: e.target.value }));
   return (
-    <TaskDialog title={`Edit ${taskLabel(task)}`} onClose={onDone}>
+    <TaskDialog title={`Правка ${taskLabel(task)}`} onClose={onDone}>
       <form className="at-dlg-form" onSubmit={(e) => { e.preventDefault(); submit(() => editAction(task, values, move), onDone); }}>
         {hasTitle && (
           <label className="at-field at-dlg-title"><span>Задача</span>
-            <textarea rows={1} value={values['Задача']} onChange={set('Задача')} placeholder="What needs to be done?" /></label>
+            <textarea rows={1} value={values['Задача']} onChange={set('Задача')} placeholder="Что нужно сделать?" /></label>
         )}
         <div className="at-dlg-grid">
           {here && (
             <label className="at-field at-dlg-m-wide">
-              <span>Priority section</span>
+              <span>Раздел приоритета</span>
               <select value={move} onChange={(e) => setMove(e.target.value)}>
                 {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
               </select>
@@ -126,7 +126,7 @@ const EditForm = ({ task, onSend, onDone }) => {
             </label>
           ))}
         </div>
-        <DialogActions error={error} busy={busy} label="Save" onCancel={onDone} />
+        <DialogActions error={error} busy={busy} label="Сохранить" onCancel={onDone} />
       </form>
     </TaskDialog>
   );
@@ -243,6 +243,9 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
   );
 };
 
+/** «Кто» в окне - как в столбце ЗАДАЧИ.md (Veyvo №942: подписи окон по-русски) */
+const ADD_WHO = { claude: '🤖 Claude', both: '🤝 Вместе', you: '👤 Вы' };
+
 /** Новая задача (№942 вариант «а»): поля addAction; служба кладёт их в столбцы ЗАДАЧИ.md по названиям, пустое - «—» */
 const AddForm = ({ onSend, onDone }) => {
   const [form, setForm] = useState({ title: '', description: '', project: 'Veyvo', section: 'mid', who: 'claude', due: '',
@@ -251,42 +254,42 @@ const AddForm = ({ onSend, onDone }) => {
   const { error, busy, submit } = useSubmit(onSend);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
   return (
-    <TaskDialog title="New task" onClose={onDone}>
+    <TaskDialog title="Новая задача" onClose={onDone}>
       <form className="at-dlg-form" onSubmit={(e) => { e.preventDefault(); submit(() => addAction(form), onDone); }}>
-        <label className="at-field at-dlg-title"><span>Task title</span>
-          <input value={form.title} onChange={set('title')} maxLength={200} placeholder="What needs to be done?" /></label>
+        <label className="at-field at-dlg-title"><span>Задача</span>
+          <input value={form.title} onChange={set('title')} maxLength={200} placeholder="Что нужно сделать?" /></label>
         <div className="at-dlg-grid">
-          <label className="at-field"><span>Project</span>
+          <label className="at-field"><span>Проект</span>
             <select value={form.project} onChange={set('project')}>{ADD_PROJECTS.map(p => <option key={p}>{p}</option>)}</select></label>
-          <label className="at-field"><span>Deadline</span><input type="date" value={form.due} onChange={set('due')} /></label>
-          <label className="at-field at-dlg-m-wide"><span>Priority</span>
+          <label className="at-field"><span>Срок</span><input type="date" value={form.due} onChange={set('due')} /></label>
+          <label className="at-field at-dlg-m-wide"><span>Раздел приоритета</span>
             <select value={form.section} onChange={set('section')}>
               {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
             </select></label>
           {veyvoFile && (
-            <label className="at-field at-dlg-m-wide"><span>Who</span>
+            <label className="at-field at-dlg-m-wide"><span>Кто</span>
               <select value={form.who} onChange={set('who')}>
-                {Object.entries(WHO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {Object.entries(ADD_WHO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select></label>
           )}
-          <label className="at-field"><span>Status</span>
+          <label className="at-field"><span>Статус</span>
             <select value={form.status} onChange={set('status')}>
               {Object.entries(ADD_STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select></label>
           {veyvoFile && (
-            <label className="at-field"><span>Criticality (0-100)</span>
+            <label className="at-field"><span>Критичность (0-100)</span>
               <input type="number" inputMode="numeric" min={0} max={100} step={1} value={form.critical} onChange={set('critical')} placeholder="—" /></label>
           )}
-          <label className="at-field at-wide"><span>Description</span>
-            <textarea rows={3} value={form.description} onChange={set('description')} maxLength={2000} placeholder="What it includes" /></label>
+          <label className="at-field at-wide"><span>Что входит</span>
+            <textarea rows={3} value={form.description} onChange={set('description')} maxLength={2000} placeholder="Что входит в задачу" /></label>
           {veyvoFile && (
-            <label className="at-field at-wide"><span>What is needed from you</span>
-              <textarea rows={2} value={form.need} onChange={set('need')} maxLength={2000} placeholder="Decision, access, check…" /></label>
+            <label className="at-field at-wide"><span>Что нужно от вас</span>
+              <textarea rows={2} value={form.need} onChange={set('need')} maxLength={2000} placeholder="Решение, доступ, проверка…" /></label>
           )}
-          <label className="at-field at-wide"><span>Comment</span>
+          <label className="at-field at-wide"><span>Комментарий</span>
             <textarea rows={2} value={form.comment} onChange={set('comment')} maxLength={2000} /></label>
         </div>
-        <DialogActions error={error} busy={busy} label="Add task" onCancel={onDone} />
+        <DialogActions error={error} busy={busy} label="Добавить" onCancel={onDone} />
       </form>
     </TaskDialog>
   );
