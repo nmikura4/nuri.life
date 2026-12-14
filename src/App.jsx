@@ -11,6 +11,7 @@ import AuthView from './components/Auth/AuthView';
 import BackgroundBlobs from './components/Layout/BackgroundBlobs';
 import Sidebar from './components/Sidebar';
 import DashboardPage from './components/Dashboard/DashboardPage';
+import LifeDashboard from './components/Dashboard/LifeDashboard';
 import ClassicTasksPage from './components/Dashboard/ClassicTasksPage';
 import TaskModal from './components/Dashboard/TaskModal';
 import CalendarView from './components/Dashboard/CalendarView';
@@ -30,7 +31,7 @@ function App() {
   const {
     user, authLoading, tasks, setTasks, notes, projects, priorities, statuses, theme, avatarUrl,
     geminiApiKey, setGeminiApiKey, calendarStartHour, setCalendarStartHour, calendarEndHour, setCalendarEndHour,
-    syncSettings,
+    dashboard, syncSettings,
   } = data;
   const actions = useDataActions(data);
 
@@ -87,7 +88,7 @@ function App() {
 
   // Filtering & Sorting
   const filteredTasks = useMemo(() => filterAndSortTasks(tasks, {
-    hideDone: !showDone && !(location.pathname === '/' && viewMode === 'kanban'),
+    hideDone: !showDone && !(location.pathname === '/home/classic' && viewMode === 'kanban'),
     statuses, selectedDate, sortBy, searchQuery,
   }), [tasks, searchQuery, selectedDate, showDone, sortBy, location.pathname, viewMode, statuses]);
 
@@ -144,7 +145,25 @@ function App() {
         <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', width: '100%' }}>
 
           <Routes>
+            {/* Главная-дашборд (N59). Чтобы вернуть прежнюю, поменяйте местами path="/" и path="/home/classic". */}
             <Route path="/" element={
+              <LifeDashboard
+                user={user}
+                tasks={tasks}
+                notes={notes}
+                projects={projects}
+                statuses={statuses}
+                dashboard={dashboard}
+                onToggleTask={actions.handleToggleTaskStatus}
+                onEditTask={openTaskForEdit}
+                onAddTask={handleOpenNewTask}
+                onAddNote={() => openNoteForEdit({ type: 'text' })}
+                onEditNote={openNoteForEdit}
+              />
+            } />
+
+            {/* Прежняя главная */}
+            <Route path="/home/classic" element={
               <DashboardPage
                 welcomeProps={welcomeProps}
                 taskListProps={taskListProps}
@@ -196,6 +215,7 @@ function App() {
                 geminiApiKey={geminiApiKey} setGeminiApiKey={(k) => { setGeminiApiKey(k); syncSettings({ geminiApiKey: k }); }}
                 calendarStartHour={calendarStartHour} setCalendarStartHour={(sh) => { setCalendarStartHour(sh); safeStorage.setItem('nuri_cal_start_hour', sh); syncSettings({ calendarStartHour: sh }); }}
                 calendarEndHour={calendarEndHour} setCalendarEndHour={(eh) => { setCalendarEndHour(eh); safeStorage.setItem('nuri_cal_end_hour', eh); syncSettings({ calendarEndHour: eh }); }}
+                dashboard={dashboard} onSaveDashboard={syncSettings}
               />
             } />
 

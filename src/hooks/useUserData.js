@@ -22,6 +22,8 @@ export function useUserData() {
   const [geminiApiKey, setGeminiApiKey] = useState('');
   const [calendarStartHour, setCalendarStartHour] = useState(() => Number(safeStorage.getItem('nuri_cal_start_hour', 0)));
   const [calendarEndHour, setCalendarEndHour] = useState(() => Number(safeStorage.getItem('nuri_cal_end_hour', 23)));
+  // Главная-дашборд (N59): фото и цитата шапки, цвета сфер; валюта - для сводки финансов
+  const [dashboard, setDashboard] = useState({ photoUrl: '', quote: '', sphereColors: {}, currency: 'USD' });
 
   // Класс dark-theme на body ставит эффект ниже (classList): className здесь не перезаписывать —
   // иначе стираются классы страниц, например tb-body с палитрой доски задач
@@ -44,6 +46,7 @@ export function useUserData() {
     if (tasks.length > 0) setTasks([]);
     if (notes.length > 0) setNotes([]);
     if (geminiApiKey) setGeminiApiKey('');
+    if (dashboard.photoUrl || dashboard.quote || Object.keys(dashboard.sphereColors).length) setDashboard({ photoUrl: '', quote: '', sphereColors: {}, currency: 'USD' });
   }
 
   useEffect(() => {
@@ -70,6 +73,12 @@ export function useUserData() {
           setCalendarStartHour(sh);
           safeStorage.setItem('nuri_cal_start_hour', sh);
         }
+        setDashboard({
+          photoUrl: typeof data.dashboardPhotoUrl === 'string' ? data.dashboardPhotoUrl : '',
+          quote: typeof data.dashboardQuote === 'string' ? data.dashboardQuote : '',
+          sphereColors: data.sphereColors && typeof data.sphereColors === 'object' ? data.sphereColors : {},
+          currency: data.currency || 'USD',
+        });
         if (data.calendarEndHour !== undefined) {
           const eh = Number(data.calendarEndHour);
           setCalendarEndHour(eh);
@@ -133,6 +142,7 @@ export function useUserData() {
     geminiApiKey, setGeminiApiKey,
     calendarStartHour, setCalendarStartHour,
     calendarEndHour, setCalendarEndHour,
+    dashboard,
     syncSettings,
   };
 }

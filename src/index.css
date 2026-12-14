@@ -415,3 +415,6 @@ body.dark-theme .ql-toolbar.ql-snow .ql-fill { fill: var(--text-main) !important
 @media (max-width:480px){.ink-toolbar{gap:1px;padding:4px 6px}.ink-btn{width:32px;height:32px}.ink-swatch{width:21px;height:21px;margin:0 1px}.ink-sep{margin:0 2px}}
 @media (max-width:380px){.ink-btn{width:30px;height:30px}.ink-swatch{width:18px;height:18px}}
 .drawing-canvas-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-size:14px}
+/* Цвета сфер главной (N59): номер 1..8 выбирается в настройках, по умолчанию - по порядку проекта */
+:root{--sphere-1:#5f9a7c;--sphere-2:#c99a45;--sphere-3:#6f8cc9;--sphere-4:#9a7cc4;--sphere-5:#d27565;--sphere-6:#4f9c9c;--sphere-7:#c26f93;--sphere-8:#7d8696}
+body.dark-theme{--sphere-1:#79c39d;--sphere-2:#e2b65e;--sphere-3:#8eaaeb;--sphere-4:#b79be3;--sphere-5:#ec8f7f;--sphere-6:#6cc0c0;--sphere-7:#e08db1;--sphere-8:#a3adbd}

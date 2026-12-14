@@ -4,6 +4,7 @@ import { Plus, Trash2, Edit2, Check, X, ChevronDown, ChevronUp, ArrowUp, ArrowDo
 import CustomSelect from '../UI/CustomSelect';
 import '../UI/UI.css';
 import FinanceCategoriesManager from './FinanceCategoriesManager';
+import DashboardSettings from './DashboardSettings';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useAlert } from '../../hooks/useAlert';
 import { collection, getDocs, getDoc, doc, writeBatch } from 'firebase/firestore';
@@ -174,7 +175,8 @@ const SettingsView = ({
   avatarUrl, setAvatarUrl,
   geminiApiKey, setGeminiApiKey,
   calendarStartHour = 0, setCalendarStartHour,
-  calendarEndHour = 23, setCalendarEndHour
+  calendarEndHour = 23, setCalendarEndHour,
+  dashboard, onSaveDashboard
 }) => {
   const confirm = useConfirm();
   const showAlert = useAlert();
@@ -243,7 +245,8 @@ const SettingsView = ({
         
         {activeSettingsTab === 'general' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            
+            {onSaveDashboard && <DashboardSettings projects={projects} dashboard={dashboard} onSave={onSaveDashboard} />}
+
             <div style={{ background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Profile Avatar</h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
