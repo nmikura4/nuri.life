@@ -1,0 +1,256 @@
+/* N56: вид «Неделя» в календаре. Цвета - только переменные из src/index.css */
+
+.week-schedule-card {
+  --wk-time-col: 58px;
+  --wk-day-min: 0px;
+  --wk-hour: 60px;
+  --wk-gap: 6px;
+  padding: 10px;
+  border-radius: 24px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wk-scroll {
+  overflow: auto;
+  max-height: calc(100dvh - 150px);
+  min-height: 360px;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+
+.wk-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--wk-time-col) repeat(7, minmax(var(--wk-day-min), 1fr));
+  grid-template-rows: auto auto var(--wk-body-h);
+  column-gap: var(--wk-gap);
+  min-width: calc(var(--wk-time-col) + 7 * var(--wk-day-min) + 7 * var(--wk-gap));
+}
+
+/* Шапка: sticky сверху; угол - и сверху, и слева */
+.wk-corner {
+  grid-column: 1;
+  position: sticky;
+  left: 0;
+  z-index: 6;
+  background: var(--solid-card-bg);
+}
+.wk-head-row { grid-row: 1; top: 0; z-index: 8; }
+
+.wk-day-head {
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 14px;
+  background: var(--solid-card-bg);
+  box-shadow: var(--card-edge, none);
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+/* подложка под липкой шапкой во всю ширину, чтобы карточки не просвечивали между плашками */
+.wk-head-bg {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--solid-card-bg);
+}
+.wk-day-head:hover { background: var(--item-bg-hover); }
+.wk-day-name { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); }
+.wk-day-date { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.wk-day-head.is-today { background: var(--btn-solid-bg); color: var(--btn-solid-fg); }
+.wk-day-head.is-today .wk-day-name { color: var(--btn-solid-fg); opacity: 0.8; }
+
+/* Задачи без времени */
+.wk-allday-label {
+  grid-row: 2;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 6px 4px 0 0;
+  text-align: right;
+  line-height: 1.2;
+}
+.wk-allday-cell {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0 8px;
+  min-width: 0;
+  max-height: 96px;
+  overflow-y: auto;
+}
+.wk-chip {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 7px;
+  border: none;
+  border-left: 3px solid var(--tone);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 18%, var(--solid-card-bg));
+  color: var(--text-main);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.wk-chip.is-done { opacity: 0.55; text-decoration: line-through; }
+
+/* Шкала часов: sticky слева */
+.wk-hours {
+  grid-column: 1;
+  grid-row: 3;
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--solid-card-bg);
+}
+.wk-hour-label {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wk-hour-label:first-child { transform: none; }
+
+/* Колонки дней: линии часов и получасов фоном */
+.wk-day-col {
+  grid-row: 3;
+  position: relative;
+  min-width: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  background:
+    repeating-linear-gradient(to bottom, var(--table-row-border) 0 1px, transparent 1px var(--wk-hour)),
+    var(--item-bg);
+}
+.wk-day-col.is-today { background-color: color-mix(in srgb, var(--accent-blue) 9%, transparent); }
+.wk-day-col:hover { background-color: var(--item-bg-hover); }
+
+.wk-event {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  border: none;
+  border-left: 3px solid var(--tone);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 24%, var(--solid-card-bg));
+  box-shadow: var(--shadow-soft);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.wk-event:hover { transform: translateY(-1px); z-index: 3; }
+.wk-event.is-done { opacity: 0.55; }
+.wk-event.is-done .wk-event-title { text-decoration: line-through; }
+.wk-event-title {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: break-word;
+}
+/* Пересекаются - колонки узкие: название одной строкой с многоточием, а не по буквам */
+.wk-event.is-narrow .wk-event-title { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.wk-event.is-narrow .wk-event-project { display: none; }
+.wk-event-time { font-size: 10.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wk-event-project {
+  max-width: 100%;
+  margin-top: auto;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: var(--item-bg);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wk-event.is-short { flex-direction: row; align-items: center; gap: 6px; padding: 2px 8px; }
+.wk-event.is-short .wk-event-title { -webkit-line-clamp: 1; order: 2; min-width: 0; }
+.wk-event.is-short .wk-event-time { order: 1; }
+
+/* Линия «сейчас»: пунктир через всю неделю, метка времени на шкале часов */
+.wk-now-layer {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  position: relative;
+  pointer-events: none;
+  z-index: 5;
+}
+.wk-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px dashed var(--text-main);
+  opacity: 0.85;
+}
+.wk-now-label {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  transform: translateY(-50%);
+  margin-top: -1px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--accent-coral);
+  color: var(--btn-solid-fg);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wk-now-dot {
+  position: absolute;
+  top: 0;
+  left: calc(var(--wk-time-col) + var(--wk-gap) + var(--today-index) * ((100% - var(--wk-time-col) - 7 * var(--wk-gap)) / 7 + var(--wk-gap)));
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-coral);
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 768px) {
+  .week-schedule-card { --wk-time-col: 44px; --wk-day-min: 108px; --wk-gap: 4px; padding: 6px; border-radius: 18px; }
+  .wk-scroll { max-height: calc(100dvh - 200px); }
+  .wk-day-date { font-size: 13px; }
+  .wk-hour-label { font-size: 10px; right: 4px; }
+  .wk-now-label { font-size: 10px; padding: 2px 4px; }
+}

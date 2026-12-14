@@ -1,25 +1,32 @@
 import { useState, useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
-import { ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon, Clock, Columns3 } from 'lucide-react';
 import DayHourlyView from './DayHourlyView';
+import WeekScheduleView from './WeekScheduleView';
 import { isTaskOnDate } from '../../utils/recurrence';
-import safeStorage from '../../utils/safeStorage';
+import { localDateStr } from '../../utils/localDate';
+import { addDays, formatWeekRange } from './calendarLayout';
 
 const WEEKDAYS = [
-  { full: 'Mon', short: 'M' },
-  { full: 'Tue', short: 'T' },
-  { full: 'Wed', short: 'W' },
-  { full: 'Thu', short: 'T' },
-  { full: 'Fri', short: 'F' },
-  { full: 'Sat', short: 'S' },
-  { full: 'Sun', short: 'S' }
+  { full: 'Пн', short: 'П' },
+  { full: 'Вт', short: 'В' },
+  { full: 'Ср', short: 'С' },
+  { full: 'Чт', short: 'Ч' },
+  { full: 'Пт', short: 'П' },
+  { full: 'Сб', short: 'С' },
+  { full: 'Вс', short: 'В' }
+];
+
+// N56: календарь всегда открывается на неделе (шеф 14.12: «по дефолту неделя»)
+const VIEW_MODES = [
+  { id: 'week', label: 'Неделя', Icon: Columns3 },
+  { id: 'day', label: 'День', Icon: Clock },
+  { id: 'month', label: 'Месяц', Icon: CalendarIcon },
 ];
 
 const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startHour = 0, endHour = 23 }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [viewMode, setViewMode] = useState(() => {
-    return safeStorage.getItem('calendar_view_mode', 'day');
-  });
+  const [viewMode, setViewMode] = useState('week');
   const [selectedDate, setSelectedDate] = useState(new Date());
 
   const getDaysInMonth = (date) => {
@@ -51,9 +58,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
     if (viewMode === 'month') {
       setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
     } else {
-      const prev = new Date(selectedDate);
-      prev.setDate(prev.getDate() - 1);
-      setSelectedDate(prev);
+      setSelectedDate(addDays(selectedDate, viewMode === 'week' ? -7 : -1));
     }
   };
 
@@ -61,9 +66,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
     if (viewMode === 'month') {
       setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
     } else {
-      const next = new Date(selectedDate);
-      next.setDate(next.getDate() + 1);
-      setSelectedDate(next);
+      setSelectedDate(addDays(selectedDate, viewMode === 'week' ? 7 : 1));
     }
   };
 
@@ -76,15 +79,20 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
   const handleSelectDay = (day) => {
     setSelectedDate(day);
     setViewMode('day');
-    safeStorage.setItem('calendar_view_mode', 'day');
   };
 
   const handleViewModeChange = (mode) => {
+    if (mode === 'month') setCurrentDate(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
     setViewMode(mode);
-    safeStorage.setItem('calendar_view_mode', mode);
-    if (mode === 'day' && !selectedDate) {
-      setSelectedDate(new Date());
-    }
+  };
+
+  // Переход к дате из поля выбора: неделя/день с этой датой, месяц с этим месяцем
+  const handlePickDate = (value) => {
+    const [y, m, d] = String(value).split('-').map(Number);
+    if (!y || !m || !d) return;
+    const picked = new Date(y, m - 1, d);
+    setSelectedDate(picked);
+    setCurrentDate(new Date(y, m - 1, 1));
   };
 
   const today = new Date();
@@ -100,6 +108,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
     if (viewMode === 'month') {
       return currentDate.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
     }
+    if (viewMode === 'week') return formatWeekRange(selectedDate);
     return selectedDate.toLocaleString('ru-RU', { 
       weekday: 'long', 
       day: 'numeric', 
@@ -113,12 +122,12 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
       {/* Calendar Header */}
       <GlassCard className="calendar-header-card" style={{ padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <h2 className="calendar-title" style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-main)', textTransform: 'capitalize' }}>
+          <h2 className="calendar-title" style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-main)', textTransform: viewMode === 'week' ? 'none' : 'capitalize' }}>
             {formatHeaderTitle()}
           </h2>
 
           {/* View Mode Toggle */}
-          <div style={{ 
+          <div role="group" aria-label="Вид календаря" style={{ 
             display: 'flex', 
             background: 'var(--item-bg)', 
             padding: '4px', 
@@ -126,67 +135,72 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
             boxShadow: 'var(--shadow-inner)',
             gap: '4px'
           }}>
-            <button 
-              onClick={() => handleViewModeChange('month')} 
-              className={viewMode === 'month' ? 'pill-btn primary' : 'pill-btn'}
-              style={{
-                padding: '6px 14px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: 'none',
-                borderRadius: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                background: viewMode === 'month' ? 'var(--accent-blue)' : 'transparent',
-                color: viewMode === 'month' ? '#fff' : 'var(--text-muted)'
-              }}
-            >
-              <CalendarIcon size={14} />
-              <span>Month</span>
-            </button>
-            <button 
-              onClick={() => handleViewModeChange('day')} 
-              className={viewMode === 'day' ? 'pill-btn primary' : 'pill-btn'}
-              style={{
-                padding: '6px 14px',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: 'none',
-                borderRadius: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                background: viewMode === 'day' ? 'var(--accent-blue)' : 'transparent',
-                color: viewMode === 'day' ? '#fff' : 'var(--text-muted)'
-              }}
-            >
-              <Clock size={14} />
-              <span>Day</span>
-            </button>
+            {VIEW_MODES.map(({ id, label, Icon }) => (
+              <button 
+                key={id}
+                type="button"
+                onClick={() => handleViewModeChange(id)} 
+                aria-pressed={viewMode === id}
+                className={viewMode === id ? 'pill-btn primary' : 'pill-btn'}
+                style={{
+                  padding: '6px 14px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  border: 'none',
+                  borderRadius: '20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                  background: viewMode === id ? 'var(--btn-solid-bg)' : 'transparent',
+                  color: viewMode === id ? 'var(--btn-solid-fg)' : 'var(--text-muted)'
+                }}
+              >
+                <Icon size={14} />
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
         </div>
         
         {/* Navigation Controls */}
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button onClick={handlePrev} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label="Previous">
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <input
+            type="date"
+            className="calendar-date-picker"
+            aria-label="Перейти к дате"
+            value={localDateStr(viewMode === 'month' ? currentDate : selectedDate)}
+            onChange={(e) => handlePickDate(e.target.value)}
+            style={{ height: '38px', padding: '0 10px', borderRadius: '19px', border: '1px solid var(--card-border)', background: 'var(--item-bg)', color: 'var(--text-main)', boxShadow: 'var(--shadow-inner)', font: 'inherit', fontSize: '13px' }}
+          />
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <button onClick={handlePrev} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label={viewMode === 'week' ? 'Предыдущая неделя' : viewMode === 'day' ? 'Предыдущий день' : 'Предыдущий месяц'}>
             <ChevronLeft size={18} />
           </button>
           <button onClick={handleToday} className="pill-btn secondary" style={{ padding: '8px 16px', fontSize: '13px' }}>
-            Today
+            Сегодня
           </button>
-          <button onClick={handleNext} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label="Next">
+          <button onClick={handleNext} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label={viewMode === 'week' ? 'Следующая неделя' : viewMode === 'day' ? 'Следующий день' : 'Следующий месяц'}>
             <ChevronRight size={18} />
           </button>
+          </div>
         </div>
       </GlassCard>
 
       {/* Main Content: Month Grid or Day Hourly View */}
-      {viewMode === 'day' ? (
+      {viewMode === 'week' ? (
+        <WeekScheduleView
+          date={selectedDate}
+          tasks={activeTasks}
+          statuses={statuses}
+          onEditTask={onEditTask}
+          onAddTask={onAddTask}
+          onSelectDay={handleSelectDay}
+          startHour={startHour}
+          endHour={endHour}
+        />
+      ) : viewMode === 'day' ? (
         <DayHourlyView 
           date={selectedDate}
           tasks={activeTasks}

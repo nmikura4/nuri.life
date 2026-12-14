@@ -2,6 +2,7 @@ import { useState, useEffect, useEffectEvent, useRef, useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
 import { Clock, CheckCircle2, Circle, Calendar as CalendarIcon, Tag, CheckSquare } from 'lucide-react';
 import { isTaskOnDate } from '../../utils/recurrence';
+import { layoutDayTasks, formatMinutes } from './calendarLayout';
 
 const QUARTERS = ['00', '15', '30', '45'];
 const SLOT_HEIGHT = 28; // Height in px for each 15-minute slot
@@ -56,89 +57,10 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
     return tasks.filter(t => isTaskOnDate(t, dateStr));
   }, [tasks, dateStr]);
 
-  // Separate all-day tasks and timed tasks with exact minute layout
+  // Раскладка по минутам и колонкам - общая с видом недели (calendarLayout.js, N56)
   const { allDayTasks, timedTasks, completedCount, totalCount } = useMemo(() => {
-    const allDay = [];
-    const timed = [];
-    let completed = 0;
-
-    dayTasks.forEach(task => {
-      if (task.status === doneStatus) completed++;
-
-      const hasStart = task.startTime && /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(task.startTime.trim());
-      const hasEnd = task.deadlineTime && /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(task.deadlineTime.trim());
-
-      if (hasStart || hasEnd) {
-        let startM;
-        let endM;
-
-        if (hasStart) {
-          const [sh, sm] = task.startTime.trim().split(':').map(Number);
-          startM = sh * 60 + sm;
-          if (hasEnd) {
-            const [eh, em] = task.deadlineTime.trim().split(':').map(Number);
-            endM = eh * 60 + em;
-            if (endM <= startM) endM = startM + 30;
-          } else {
-            endM = startM + 45;
-          }
-        } else {
-          // only deadlineTime is present
-          const [eh, em] = task.deadlineTime.trim().split(':').map(Number);
-          startM = eh * 60 + em;
-          endM = startM + 30;
-        }
-
-        if (endM <= startHourMinutes || startM >= endHourMinutes) {
-          allDay.push(task);
-        } else {
-          timed.push({
-            task,
-            startM,
-            endM,
-            durationM: Math.max(15, endM - startM),
-            isDone: task.status === doneStatus
-          });
-        }
-      } else {
-        allDay.push(task);
-      }
-    });
-
-    // Sort timed tasks by start time, then longer duration first
-    timed.sort((a, b) => a.startM - b.startM || b.durationM - a.durationM);
-
-    // Compute overlapping columns (side-by-side positioning)
-    const columns = [];
-    timed.forEach(item => {
-      let placed = false;
-      for (let col = 0; col < columns.length; col++) {
-        if (columns[col] <= item.startM) {
-          columns[col] = item.endM;
-          item.column = col;
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) {
-        item.column = columns.length;
-        columns.push(item.endM);
-      }
-    });
-
-    // Compute total columns for each overlapping group
-    timed.forEach(item => {
-      const overlapping = timed.filter(o => o.startM < item.endM && o.endM > item.startM);
-      const maxCol = Math.max(...overlapping.map(o => o.column)) + 1;
-      item.totalColumns = maxCol;
-    });
-
-    return { 
-      allDayTasks: allDay, 
-      timedTasks: timed, 
-      completedCount: completed, 
-      totalCount: dayTasks.length 
-    };
+    const { allDay, timed, completedCount: completed } = layoutDayTasks(dayTasks, { startMin: startHourMinutes, endMin: endHourMinutes, doneStatus });
+    return { allDayTasks: allDay, timedTasks: timed, completedCount: completed, totalCount: dayTasks.length };
   }, [dayTasks, doneStatus, startHourMinutes, endHourMinutes]);
 
   // Scroll to current hour or first task on mount/date change
@@ -176,11 +98,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
     return `${String(hour).padStart(2, '0')}:${QUARTERS[quarterIndex]}`;
   };
 
-  const formatMinutesToTime = (minutes) => {
-    const h = Math.floor(minutes / 60) % 24;
-    const m = minutes % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-  };
+  const formatMinutesToTime = formatMinutes;
 
   const formatDurationText = (durationM) => {
     const h = Math.floor(durationM / 60);
