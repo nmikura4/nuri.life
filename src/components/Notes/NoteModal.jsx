@@ -12,6 +12,7 @@ import safeStorage from '../../utils/safeStorage';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { PEN_SIZE_KEY, PEN_SIZE_MIN, PEN_SIZE_MAX, initialPenSize, planDrawingSave } from './drawingScene';
+import { readNoteDraft, prepareNoteDraft, removeNoteDraft } from './noteDraft';
 
 // Холст рисунка - отдельным куском, грузится только при открытии рисунка
 const DrawingCanvas = lazy(() => import('./DrawingCanvas'));
@@ -51,6 +52,9 @@ const MOOD_OPTIONS = [
 ];
 
 
+// Пустой текст редактора: Quill оставляет «<p><br></p>» и подобное
+const isEmptyHtml = (html) => !String(html || '').replace(/<(?!img|iframe|video)[^>]*>/gi, '').replace(/&nbsp;/g, ' ').trim() && !/<(img|iframe|video)/i.test(html || '');
+
 const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [], onOpenTask, zIndex }) => {
   const confirm = useConfirm();
   const [formData, setFormData] = useState({
@@ -69,6 +73,12 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   const [drawingHandle, setDrawingHandle] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const savingRef = useRef(false);
+  // N54: есть ли правки с открытия окна; закрытие мимо кнопок (Escape, клик мимо, крестик) их сохраняет
+  const [isDirty, setIsDirty] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const draftRef = useRef(null); // последний черновик, ещё не записанный в localStorage
+  const confirmOpenRef = useRef(false);
+  const closeRef = useRef(null); // мягкое закрытие текущего рендера - для Escape
   const uploads = useUploadSession(isOpen); // файл формы, закрытой без сохранения, удаляется (N52)
   const showAlert = useAlert();
   const onDrawingReady = useCallback((h) => setDrawingHandle(() => h), []);
@@ -102,7 +112,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       initialContent = initialContent.split('\n').map(line => `<p>${line || '<br/>'}</p>`).join('');
     }
     
-    setFormData({
+    const initial = {
       title: note ? note.title || '' : '',
       content: initialContent,
       color: note ? note.color || 'default' : 'default',
@@ -113,7 +123,13 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       strokeColor: note ? note.strokeColor || '#000000' : '#000000',
       canvasBg: note ? note.canvasBg || '#ffffff' : '#ffffff',
       bgPattern: note ? note.bgPattern || 'none' : 'none'
-    });
+    };
+    // черновик с прошлого раза (вкладку закрыли, страница перезагрузилась) - возвращаем текст (N54)
+    const draft = isOpen && initial.type !== 'drawing' ? readNoteDraft(note) : null;
+    setFormData(draft ? { ...initial, ...draft.formData, type: initial.type } : initial);
+    setTagInput(draft?.tagInput || '');
+    setIsDirty(Boolean(draft));
+    setDraftRestored(Boolean(draft));
     setPrevNote(note);
     setPrevIsOpen(isOpen);
     setFile(note ? note.file || null : null);
@@ -124,23 +140,70 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   }
 
 
+  // Черновик в localStorage через паузу после правки; при закрытии/скрытии вкладки - сразу (N54)
+  useEffect(() => {
+    if (!isOpen || !isDirty || formData.type === 'drawing') { draftRef.current = null; return; }
+    const draft = prepareNoteDraft(note, formData, tagInput);
+    draftRef.current = draft;
+    if (!draft) return;
+    const timer = setTimeout(() => { if (draftRef.current === draft) draft.write(); }, 300);
+    return () => clearTimeout(timer);
+  }, [isOpen, isDirty, formData, tagInput, note]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const flush = () => draftRef.current?.write();
+    const onBeforeUnload = (e) => {
+      if (!draftRef.current) return;
+      flush();
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     // В рисунке Escape нужен холсту (закончить текст, снять выделение) и не должен закрывать его без сохранения (Veyvo №945):
     // выход - только кнопками Cancel / Save & Exit
     if (formData.type === 'drawing') return;
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      // Escape в открытом вопросе (удалить? выбросить?) относится к вопросу, а не к заметке
+      if (e.key === 'Escape' && !confirmOpenRef.current) closeRef.current?.();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, formData.type]);
+  }, [isOpen, formData.type]);
 
-  if (!isOpen) return null;
+  const dropDraft = () => {
+    draftRef.current = null;
+    removeNoteDraft(note);
+    setIsDirty(false);
+    setDraftRestored(false);
+  };
+
+  const askConfirm = async (message) => {
+    confirmOpenRef.current = true;
+    try { return await confirm(message); } finally { confirmOpenRef.current = false; }
+  };
+
+  // правка любого поля заметки
+  const edit = (updater) => {
+    setFormData(updater);
+    setIsDirty(true);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    edit(prev => ({ ...prev, [name]: value }));
   };
 
   const handleAddTag = (e) => {
@@ -148,19 +211,21 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       e.preventDefault();
       const newTag = tagInput.trim();
       if (newTag && !formData.tags.includes(newTag)) {
-        setFormData(prev => ({ ...prev, tags: [...prev.tags, newTag] }));
+        edit(prev => ({ ...prev, tags: [...prev.tags, newTag] }));
       }
       setTagInput('');
     }
   };
 
   const removeTag = (tagToRemove) => {
-    setFormData(prev => ({ ...prev, tags: prev.tags.filter(t => t !== tagToRemove) }));
+    edit(prev => ({ ...prev, tags: prev.tags.filter(t => t !== tagToRemove) }));
   };
 
   const handleSave = async () => {
     if (savingRef.current) return;
-    if (!formData.title.trim() && !formData.content.trim() && formData.type !== 'drawing') {
+    // пустую заметку не записываем - ни кнопкой Save, ни закрытием окна (N54: без мусорных заметок)
+    if (!formData.title.trim() && isEmptyHtml(formData.content) && !tagInput.trim() && formData.type !== 'drawing') {
+      dropDraft();
       onClose();
       return;
     }
@@ -211,7 +276,26 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       setIsSaving(false);
       uploads.saveFinished(saved, file);
     }
-    if (saved) onClose();
+    if (saved) {
+      dropDraft();
+      onClose();
+    }
+  };
+
+  // Escape, клик мимо окна, крестик: правки сохраняются, без правок окно просто закрывается (N54).
+  // Если запись не прошла - окно остаётся открытым с текстом (как у Save).
+  const handleSoftClose = () => {
+    if (savingRef.current) return;
+    if (isDirty) handleSave();
+    else onClose();
+  };
+  useEffect(() => { closeRef.current = handleSoftClose; });
+
+  // Cancel - выбросить правки, но только после вопроса
+  const handleCancel = async () => {
+    if (isDirty && !(await askConfirm('Discard your changes to this note?'))) return;
+    dropDraft();
+    onClose();
   };
 
   const handlePointerDown = (e) => {
@@ -238,6 +322,8 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
   };
+
+  if (!isOpen) return null;
 
   const currentColorValue = COLORS.find(c => c.id === formData.color)?.value || 'transparent';
 
@@ -326,7 +412,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose} style={{ zIndex }}>
+    <div className="modal-overlay" onClick={handleSoftClose} style={{ zIndex }}>
       <GlassCard 
         style={{ 
           margin: 'auto',
@@ -354,7 +440,8 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             {note ? 'Edit Note' : 'New Note'}
           </h2>
           <button 
-            onClick={onClose} 
+            onClick={handleSoftClose} 
+            aria-label="Close"
             style={{ 
               background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)',
               padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -363,6 +450,12 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             <X size={24} />
           </button>
         </div>
+
+        {draftRestored && (
+          <div role="status" style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '-8px' }}>
+            Unsaved text from last time is restored. Save it or press Cancel to discard.
+          </div>
+        )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
           <div>
@@ -382,7 +475,11 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             <ReactQuill 
               theme="snow"
               value={formData.content}
-              onChange={(value) => setFormData(prev => ({ ...prev, content: value }))}
+              onChange={(value, _delta, source) => {
+                // Quill сам приводит HTML при открытии (source 'api') - это не правка
+                if (source === 'user') edit(prev => ({ ...prev, content: value }));
+                else setFormData(prev => ({ ...prev, content: value }));
+              }}
               modules={quillModules}
               placeholder="Type your thoughts here..."
               className="neu-quill-editor"
@@ -394,7 +491,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Color</label>
               <CustomSelect 
                 value={formData.color} 
-                onChange={(val) => setFormData(prev => ({...prev, color: val}))}
+                onChange={(val) => edit(prev => ({...prev, color: val}))}
                 options={COLOR_OPTIONS}
               />
             </div>
@@ -402,7 +499,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Mood</label>
               <CustomSelect 
                 value={formData.mood} 
-                onChange={(val) => setFormData(prev => ({ ...prev, mood: val }))}
+                onChange={(val) => edit(prev => ({ ...prev, mood: val }))}
                 options={MOOD_OPTIONS}
               />
             </div>
@@ -413,7 +510,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Attachment</label>
               <FileUploader 
                 fileData={file} 
-                onChange={(val) => setFile(uploads.track(val))} 
+                onChange={(val) => { setFile(uploads.track(val)); setIsDirty(true); }} 
                 folder="notes" 
               />
             </div>
@@ -430,7 +527,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 <input 
                   type="text" 
                   value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
+                  onChange={(e) => { setTagInput(e.target.value); setIsDirty(true); }}
                   onKeyDown={handleAddTag}
                   placeholder={formData.tags.length === 0 ? "Add tags..." : ""}
                   style={{ border: 'none', background: 'transparent', outline: 'none', flex: 1, minWidth: '80px', color: 'var(--text-main)', fontSize: '14px' }}
@@ -455,7 +552,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                         >
                           {linkedTask.title || 'Untitled Task'}
                         </span>
-                        <button type="button" onClick={() => setFormData(prev => ({ ...prev, linkedTasks: prev.linkedTasks.filter(id => id !== taskId) }))} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                        <button type="button" onClick={() => edit(prev => ({ ...prev, linkedTasks: prev.linkedTasks.filter(id => id !== taskId) }))} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
                       </span>
                     );
                   })}
@@ -466,7 +563,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 placeholder="Attach a task..."
                 onChange={(val) => {
                   if (val && !formData.linkedTasks.includes(val)) {
-                    setFormData(prev => ({ ...prev, linkedTasks: [...prev.linkedTasks, val] }));
+                    edit(prev => ({ ...prev, linkedTasks: [...prev.linkedTasks, val] }));
                   }
                 }}
                 style={{ width: '100%' }}
@@ -484,7 +581,8 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             <button 
               type="button" 
               onClick={async () => {
-                if(await confirm('Delete this note?')) {
+                if(await askConfirm('Delete this note?')) {
+                  dropDraft();
                   onDelete(note.id);
                   onClose();
                 }
@@ -496,7 +594,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             </button>
           )}
           <div style={{ display: 'flex', gap: '10px' }}>
-            <button type="button" onClick={onClose} className="pill-btn">Cancel</button>
+            <button type="button" onClick={handleCancel} className="pill-btn">Cancel</button>
             <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save'}</button>
           </div>
         </div>
