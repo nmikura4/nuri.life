@@ -1,11 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import GlassCard from '../UI/GlassCard';
 import { ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon, Clock, Columns3 } from 'lucide-react';
 import DayHourlyView from './DayHourlyView';
 import WeekScheduleView from './WeekScheduleView';
 import { isTaskOnDate } from '../../utils/recurrence';
 import { localDateStr } from '../../utils/localDate';
-import { addDays, formatWeekRange } from './calendarLayout';
+import { addDays, formatWeekRange, rescheduleFields } from './calendarLayout';
 
 const WEEKDAYS = [
   { full: 'Пн', short: 'П' },
@@ -24,7 +24,7 @@ const VIEW_MODES = [
   { id: 'month', label: 'Месяц', Icon: CalendarIcon },
 ];
 
-const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startHour = 0, endHour = 23 }) => {
+const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onRescheduleTask, startHour = 0, endHour = 23 }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState('week');
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -103,6 +103,32 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
     const isTaskCompleted = (t) => t.status === doneStatus || t.status === 'done' || t.completed === true;
     return tasks.filter(t => !isTaskCompleted(t));
   }, [tasks, doneStatus]);
+
+  // N60: новое место видно сразу; ошибка сохранения - карточка возвращается (ошибку показывает onRescheduleTask)
+  const [pending, setPending] = useState({});
+  const seqRef = useRef(0);
+  const shownTasks = useMemo(() => {
+    if (Object.keys(pending).length === 0) return activeTasks;
+    return activeTasks.map(t => (pending[t.id] ? { ...t, ...pending[t.id].fields } : t));
+  }, [activeTasks, pending]);
+
+  const handleMoveTask = onRescheduleTask ? (item, place) => {
+    const task = tasks.find(t => t.id === item.id);
+    if (!task) return;
+    const fields = rescheduleFields(task, place);
+    const seq = ++seqRef.current;
+    setPending(p => ({ ...p, [task.id]: { fields, seq } }));
+    const drop = () => setPending(p => {
+      if (p[task.id]?.seq !== seq) return p;
+      const next = { ...p };
+      delete next[task.id];
+      return next;
+    });
+    Promise.resolve()
+      .then(() => onRescheduleTask(task.id, fields))
+      .catch(() => false)
+      .then(drop);
+  } : undefined;
 
   const formatHeaderTitle = () => {
     if (viewMode === 'month') {
@@ -192,10 +218,11 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
       {viewMode === 'week' ? (
         <WeekScheduleView
           date={selectedDate}
-          tasks={activeTasks}
+          tasks={shownTasks}
           statuses={statuses}
           onEditTask={onEditTask}
           onAddTask={onAddTask}
+          onMoveTask={handleMoveTask}
           onSelectDay={handleSelectDay}
           startHour={startHour}
           endHour={endHour}
@@ -203,10 +230,11 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, startH
       ) : viewMode === 'day' ? (
         <DayHourlyView 
           date={selectedDate}
-          tasks={activeTasks}
+          tasks={shownTasks}
           statuses={statuses}
           onEditTask={onEditTask}
           onAddTask={onAddTask}
+          onMoveTask={handleMoveTask}
           startHour={startHour}
           endHour={endHour}
         />

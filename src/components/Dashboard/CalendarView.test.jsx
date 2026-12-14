@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
 import CalendarView from './CalendarView';
 
 // N56: календарь открывается на неделе; День/Неделя/Месяц, листание, линия «сейчас»
@@ -125,5 +125,142 @@ describe('CalendarView: неделя по умолчанию (N56)', () => {
     fireEvent.click(screen.getByLabelText('Следующая неделя'));
     fireEvent.click(screen.getByRole('button', { name: /Месяц/ }));
     expect(screen.getByRole('heading').textContent).toMatch(/январь 2027/i);
+  });
+});
+
+// N60: перетаскивание и растяжение карточек
+describe('CalendarView: перетаскивание карточек (N60)', () => {
+  const realRect = Element.prototype.getBoundingClientRect;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 11, 16, 9, 21));
+    Element.prototype.scrollTo ??= function scrollTo() {};
+    // jsdom не раскладывает: колонка дня i - полоса x ∈ [i*100, i*100+100]
+    Element.prototype.getBoundingClientRect = function rect() {
+      const cols = [...document.querySelectorAll('[data-date]')];
+      const i = cols.indexOf(this);
+      const left = i >= 0 ? i * 100 : 0;
+      return { top: 0, left, right: left + 100, bottom: 2000, width: 100, height: 2000 };
+    };
+  });
+  afterEach(() => { vi.runOnlyPendingTimers(); cleanup(); vi.useRealTimers(); Element.prototype.getBoundingClientRect = realRect; });
+
+  const mouse = { pointerId: 1, pointerType: 'mouse', button: 0 };
+  const drag = (el, from, to, opts = mouse) => {
+    fireEvent.pointerDown(el, { ...opts, clientX: from[0], clientY: from[1] });
+    fireEvent.pointerMove(window, { ...opts, clientX: (from[0] + to[0]) / 2, clientY: (from[1] + to[1]) / 2 });
+    fireEvent.pointerMove(window, { ...opts, clientX: to[0], clientY: to[1] });
+    fireEvent.pointerUp(window, { ...opts, clientX: to[0], clientY: to[1] });
+  };
+  const later = () => act(() => { vi.advanceTimersByTime(400); }); // гаситель клика живёт 300 мс
+  const card = (title) => screen.getByText(title).closest('.cal-draggable');
+  const col = (date) => document.querySelector(`[data-date="${date}"]`);
+  const flush = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+  it('неделя: перетащить на другой день и время - сохраняются только время и срок, карточка сразу на новом месте', async () => {
+    let resolve;
+    const onRescheduleTask = vi.fn(() => new Promise(r => { resolve = r; }));
+    const { onEditTask, onAddTask } = setup({ onRescheduleTask });
+    // ср (колонка 2) → чт (колонка 3), +45 px = +45 мин
+    drag(card('Пробная встреча'), [250, 300], [350, 345]);
+    fireEvent.click(card('Пробная встреча')); // click после перетаскивания гасится
+    await flush();
+    expect(onRescheduleTask).toHaveBeenCalledTimes(1);
+    expect(onRescheduleTask).toHaveBeenCalledWith('t1', { startTime: '10:45', deadlineTime: '11:45', deadline: '2026-12-17' });
+    expect(onEditTask).not.toHaveBeenCalled();
+    expect(onAddTask).not.toHaveBeenCalled();
+    expect(within(col('2026-12-17')).getByText('10:45 – 11:45')).toBeTruthy();
+    expect(within(col('2026-12-16')).queryByText('Пробная встреча')).toBeNull();
+    resolve(true);
+    await flush();
+    // родитель ещё не прислал новые tasks - после сохранения карточка показывает старые данные (их заменит снимок Firestore)
+    fireEvent.click(card('Пробная встреча'));
+    expect(onEditTask).toHaveBeenCalledTimes(1);
+  });
+
+  it('неделя: потянуть нижний край - меняется только конец, минимум 15 мин', async () => {
+    const onRescheduleTask = vi.fn(async () => true);
+    setup({ onRescheduleTask });
+    const handle = within(card('Пробная встреча')).getByTestId('resize-handle');
+    drag(handle, [250, 360], [250, 390]);
+    await flush();
+    expect(onRescheduleTask).toHaveBeenLastCalledWith('t1', { startTime: '10:00', deadlineTime: '11:30' });
+    drag(within(card('Пробная встреча')).getByTestId('resize-handle'), [250, 360], [250, -500]);
+    await flush();
+    expect(onRescheduleTask).toHaveBeenLastCalledWith('t1', { startTime: '10:00', deadlineTime: '10:15' });
+  });
+
+  it('ошибка сохранения - карточка возвращается на место', async () => {
+    const onRescheduleTask = vi.fn(async () => false);
+    setup({ onRescheduleTask });
+    drag(card('Пробная встреча'), [250, 300], [350, 420]);
+    await flush();
+    expect(onRescheduleTask).toHaveBeenCalled();
+    expect(within(col('2026-12-16')).getByText('10:00 – 11:00')).toBeTruthy();
+    expect(within(col('2026-12-17')).queryByText('Пробная встреча')).toBeNull();
+  });
+
+  it('клик без движения открывает задачу; Esc отменяет перетаскивание', async () => {
+    const onRescheduleTask = vi.fn(async () => true);
+    const { onEditTask } = setup({ onRescheduleTask });
+    const c = card('Пробная встреча');
+    fireEvent.pointerDown(c, { ...mouse, clientX: 250, clientY: 300 });
+    fireEvent.pointerUp(window, { ...mouse, clientX: 251, clientY: 301 });
+    fireEvent.click(c);
+    expect(onEditTask).toHaveBeenCalledTimes(1);
+
+    fireEvent.pointerDown(c, { ...mouse, clientX: 250, clientY: 300 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 250, clientY: 400 });
+    expect(within(col('2026-12-16')).getByText('11:45 – 12:45')).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.pointerUp(window, { ...mouse, clientX: 250, clientY: 400 });
+    await flush();
+    expect(onRescheduleTask).not.toHaveBeenCalled();
+    expect(within(col('2026-12-16')).getByText('10:00 – 11:00')).toBeTruthy();
+  });
+
+  it('палец: сразу повёл - листание, не перетаскивание; после удержания - перетаскивание', async () => {
+    const onRescheduleTask = vi.fn(async () => true);
+    setup({ onRescheduleTask });
+    const touch = { pointerId: 7, pointerType: 'touch', button: 0 };
+    drag(card('Пробная встреча'), [250, 300], [250, 360], touch);
+    await flush();
+    expect(onRescheduleTask).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(card('Пробная встреча'), { ...touch, clientX: 250, clientY: 300 });
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(card('Пробная встреча').classList.contains('is-dragging')).toBe(true);
+    fireEvent.pointerMove(window, { ...touch, clientX: 250, clientY: 360 });
+    fireEvent.pointerUp(window, { ...touch, clientX: 250, clientY: 360 });
+    await flush();
+    expect(onRescheduleTask).toHaveBeenCalledWith('t1', { startTime: '11:00', deadlineTime: '12:00' });
+  });
+
+  it('повтор двигается только по времени, день серии тот же', async () => {
+    const onRescheduleTask = vi.fn(async () => true);
+    const tasks = [{ id: 'r1', title: 'Зарядка', deadline: '2026-12-01', startTime: '08:00', deadlineTime: '08:30', recurrence: 'daily', status: 'todo' }];
+    setup({ tasks, onRescheduleTask });
+    const wed = within(col('2026-12-16')).getByText('Зарядка').closest('.cal-draggable');
+    drag(wed, [250, 70], [450, 100]);
+    await flush();
+    expect(onRescheduleTask).toHaveBeenCalledWith('r1', { startTime: '08:30', deadlineTime: '09:00' });
+  });
+
+  it('День: перетаскивание меняет только время (28 px = 15 мин)', async () => {
+    const onRescheduleTask = vi.fn(async () => true);
+    const { onEditTask } = setup({ onRescheduleTask });
+    fireEvent.click(screen.getByRole('button', { name: /День/ }));
+    drag(card('Пробная встреча'), [50, 300], [400, 356]);
+    await flush();
+    later();
+    fireEvent.click(card('Пробная встреча'));
+    expect(onEditTask).toHaveBeenCalledTimes(1); // через 300 мс клик снова открывает задачу
+    expect(onRescheduleTask).toHaveBeenCalledWith('t1', { startTime: '10:30', deadlineTime: '11:30' });
+  });
+
+  it('без onRescheduleTask карточки не перетаскиваются', () => {
+    setup();
+    expect(document.querySelector('.cal-draggable')).toBeNull();
+    expect(screen.queryByTestId('resize-handle')).toBeNull();
   });
 });

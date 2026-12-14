@@ -2,12 +2,13 @@ import { useState, useEffect, useEffectEvent, useRef, useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
 import { Clock, CheckCircle2, Circle, Calendar as CalendarIcon, Tag, CheckSquare } from 'lucide-react';
 import { isTaskOnDate } from '../../utils/recurrence';
-import { layoutDayTasks, formatMinutes } from './calendarLayout';
+import { layoutDayTasks, formatMinutes, rescheduleFields } from './calendarLayout';
+import { useCalendarDrag, withPreview } from './useCalendarDrag';
 
 const QUARTERS = ['00', '15', '30', '45'];
 const SLOT_HEIGHT = 28; // Height in px for each 15-minute slot
 
-const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTask, onAddTask, startHour = 0, endHour = 23 }) => {
+const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTask, onAddTask, onMoveTask, startHour = 0, endHour = 23 }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const scrollRef = useRef(null); // прокручивается карточка .hourly-timeline-card (overflowY auto), N57
   const hourRowRefs = useRef({});
@@ -52,10 +53,15 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
 
   const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
 
+  // N60: карточку можно перетащить по времени и потянуть за нижний край (время конца); день здесь не меняется
+  const { preview, startDrag, enabled: canDrag } = useCalendarDrag({
+    scrollRef, pxPerMin: SLOT_HEIGHT / 15, minM: startHourMinutes, maxM: endHourMinutes, onCommit: onMoveTask,
+  });
+
   // Filter tasks for this day (including recurring tasks)
   const dayTasks = useMemo(() => {
-    return tasks.filter(t => isTaskOnDate(t, dateStr));
-  }, [tasks, dateStr]);
+    return withPreview(tasks, preview, rescheduleFields).filter(t => isTaskOnDate(t, dateStr));
+  }, [tasks, dateStr, preview]);
 
   // Раскладка по минутам и колонкам - общая с видом недели (calendarLayout.js, N56)
   const { allDayTasks, timedTasks, completedCount, totalCount } = useMemo(() => {
@@ -425,6 +431,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
               const durationText = formatDurationText(durationM);
 
               const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+              const dragItem = { id: task.id, startM, endM, dateStr, canChangeDay: false };
+              const isDragging = preview?.id === task.id;
               const completedSubtasks = subtasks.filter(s => s.isCompleted).length;
 
               return (
@@ -434,7 +442,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     e.stopPropagation();
                     onEditTask(task);
                   }}
-                  className="timeline-event-span-card"
+                  onPointerDown={canDrag ? (e) => startDrag(e, dragItem, 'move') : undefined}
+                  className={`timeline-event-span-card${canDrag ? ' cal-draggable' : ''}${isDragging ? ' is-dragging' : ''}`}
                   style={{
                     position: 'absolute',
                     top: `${topPx + 1}px`,
@@ -602,6 +611,16 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                         }} />
                       </div>
                     </div>
+                  )}
+
+                  {canDrag && (
+                    <span
+                      className="cal-resize-handle"
+                      aria-hidden="true"
+                      data-testid="resize-handle"
+                      onPointerDown={(e) => startDrag(e, dragItem, 'resize')}
+                      onClick={(e) => e.stopPropagation()}
+                    />
                   )}
                 </div>
               );

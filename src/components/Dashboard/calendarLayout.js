@@ -98,3 +98,41 @@ export const formatWeekRange = (date) => {
   if (a.getMonth() !== b.getMonth()) return `${dayMonth(a)} – ${dayMonth(b)} ${b.getFullYear()}`;
   return `${a.getDate()} – ${dayMonth(b)} ${b.getFullYear()}`;
 };
+
+// ---- N60: перетаскивание и растяжение карточек ----
+
+export const DRAG_STEP = 15; // шаг, минут
+export const DAY_END = 24 * 60;
+
+/** Конец задачи в 'HH:MM': полночь (24:00) не выразить - пишется 23:59 */
+export const formatEndMinutes = (minutes) => (minutes >= DAY_END ? '23:59' : formatMinutes(minutes));
+
+const snap = (m) => Math.round(m / DRAG_STEP) * DRAG_STEP;
+
+/**
+ * Новое время после перетаскивания на deltaMin минут.
+ * move - сдвиг целиком (длительность та же), resize - меняется только конец.
+ * Шаг 15 мин, всё в пределах [minM, maxM] (часы календаря, не дальше 24:00), конец минимум на 15 мин позже начала.
+ */
+export const applyDrag = ({ mode, startM, endM, deltaMin, minM = 0, maxM = DAY_END }) => {
+  const lo = Math.max(0, minM);
+  const hi = Math.min(DAY_END, maxM);
+  if (mode === 'resize') {
+    const end = Math.min(hi, Math.max(startM + DRAG_STEP, snap(endM + deltaMin)));
+    return { startM, endM: Math.max(end, startM + 1) };
+  }
+  const duration = Math.max(DRAG_STEP, endM - startM);
+  const latest = Math.max(lo, hi - duration);
+  const start = Math.min(latest, Math.max(lo, snap(startM + deltaMin)));
+  return { startM: start, endM: Math.min(hi, start + duration) };
+};
+
+/** Повторяющаяся задача: двигается только время, день серии не меняется */
+export const isRecurringTask = (task) => !!task?.recurrence && task.recurrence !== 'none';
+
+/** Поля задачи для нового места: startTime, deadlineTime и (не для повторов) deadline */
+export const rescheduleFields = (task, { startM, endM, dateStr }) => {
+  const fields = { startTime: formatMinutes(startM), deadlineTime: formatEndMinutes(endM) };
+  if (dateStr && !isRecurringTask(task) && dateStr !== task.deadline) fields.deadline = dateStr;
+  return fields;
+};

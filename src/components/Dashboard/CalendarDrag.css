@@ -1,0 +1,45 @@
+/* N60: перетаскивание и растяжение карточек календаря («Неделя» и «День») */
+.cal-draggable {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cal-draggable.is-dragging {
+  z-index: 40 !important;
+  box-shadow: var(--shadow-card) !important;
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -1px;
+  opacity: 0.92;
+  transition: none !important;
+}
+/* Нижний край: тянуть - меняется время конца */
+.cal-resize-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.cal-resize-handle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 2px;
+  background: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.cal-draggable:hover .cal-resize-handle::after,
+.cal-draggable.is-dragging .cal-resize-handle::after { opacity: 0.45; }
+@media (hover: none) {
+  .cal-resize-handle { height: 14px; }
+  .cal-resize-handle::after { opacity: 0.35; }
+}
+body.cal-dragging, body.cal-dragging * { cursor: grabbing !important; }
+body.cal-dragging.cal-resizing, body.cal-dragging.cal-resizing * { cursor: ns-resize !important; }

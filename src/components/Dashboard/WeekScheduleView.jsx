@@ -3,7 +3,8 @@ import GlassCard from '../UI/GlassCard';
 import { isTaskOnDate } from '../../utils/recurrence';
 import { localDateStr } from '../../utils/localDate';
 import { priorityTone } from '../../utils/tasksBoard';
-import { layoutDayTasks, weekDates, formatMinutes } from './calendarLayout';
+import { layoutDayTasks, weekDates, formatMinutes, rescheduleFields, isRecurringTask } from './calendarLayout';
+import { useCalendarDrag, withPreview } from './useCalendarDrag';
 import './WeekScheduleView.css';
 
 // N56: расписание на неделю - колонки по дням, шкала часов слева, линия «сейчас».
@@ -11,7 +12,7 @@ const HOUR_PX = 60; // 1 px = 1 минута
 const WEEKDAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 const TONE_VAR = { high: 'var(--accent-coral)', mid: 'var(--accent-peach)', low: 'var(--accent-blue)', none: 'var(--accent-blue)' };
 
-const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEditTask, onAddTask, onSelectDay, startHour = 0, endHour = 23 }) => {
+const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEditTask, onAddTask, onSelectDay, onMoveTask, startHour = 0, endHour = 23 }) => {
   const [now, setNow] = useState(() => new Date());
   const scrollRef = useRef(null);
 
@@ -27,16 +28,20 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
   const bodyHeight = ((endMin - startMin) / 60) * HOUR_PX;
   const hours = useMemo(() => Array.from({ length: lastHour - firstHour + 1 }, (_, i) => firstHour + i), [firstHour, lastHour]);
 
+  // N60: карточку можно перетащить (время и день) и потянуть за нижний край (время конца)
+  const { preview, startDrag, enabled: canDrag } = useCalendarDrag({ scrollRef, pxPerMin: HOUR_PX / 60, minM: startMin, maxM: endMin, onCommit: onMoveTask });
+  const shownTasks = useMemo(() => withPreview(tasks, preview, rescheduleFields), [tasks, preview]);
+
   const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
   const days = useMemo(() => {
     const todayStr = localDateStr(now);
     return weekDates(date).map(d => {
       const dateStr = localDateStr(d);
-      const dayTasks = tasks.filter(t => isTaskOnDate(t, dateStr));
+      const dayTasks = shownTasks.filter(t => isTaskOnDate(t, dateStr));
       return { date: d, dateStr, isToday: dateStr === todayStr, ...layoutDayTasks(dayTasks, { startMin, endMin, doneStatus }) };
     });
     // now меняется раз в 30 с - пересчёт ради смены «сегодня» в полночь
-  }, [date, tasks, startMin, endMin, doneStatus, now]);
+  }, [date, shownTasks, startMin, endMin, doneStatus, now]);
 
   const weekKey = days[0].dateStr;
   const todayIndex = days.findIndex(d => d.isToday);
@@ -139,11 +144,13 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
                 const height = Math.max(22, ((Math.min(endM, endMin) - Math.max(startM, startMin)) / 60) * HOUR_PX - 3);
                 const width = 100 / totalColumns;
                 const timeText = `${task.startTime?.trim() || formatMinutes(startM)} – ${task.deadlineTime?.trim() || formatMinutes(endM)}`;
+                const dragItem = { id: task.id, startM, endM, dateStr: d.dateStr, canChangeDay: !isRecurringTask(task) };
+                const isDragging = preview?.id === task.id;
                 return (
                   <button
                     key={task.id}
                     type="button"
-                    className={`wk-event${isDone ? ' is-done' : ''}${height < 44 ? ' is-short' : ''}${totalColumns > 1 ? ' is-narrow' : ''}`}
+                    className={`wk-event${isDone ? ' is-done' : ''}${height < 44 ? ' is-short' : ''}${totalColumns > 1 ? ' is-narrow' : ''}${canDrag ? ' cal-draggable' : ''}${isDragging ? ' is-dragging' : ''}`}
                     style={{
                       top: top + 1,
                       height,
@@ -152,11 +159,21 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
                       '--tone': TONE_VAR[priorityTone(task.priority)],
                     }}
                     onClick={(e) => { e.stopPropagation(); onEditTask?.(task); }}
+                    onPointerDown={canDrag ? (e) => startDrag(e, dragItem, 'move') : undefined}
                     title={`${task.title} (${timeText})`}
                   >
                     <span className="wk-event-title">{task.title}</span>
                     <span className="wk-event-time">{timeText}</span>
                     {task.project && height >= 76 && <span className="wk-event-project">{task.project}</span>}
+                    {canDrag && (
+                      <span
+                        className="cal-resize-handle"
+                        aria-hidden="true"
+                        data-testid="resize-handle"
+                        onPointerDown={(e) => startDrag(e, dragItem, 'resize')}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    )}
                   </button>
                 );
               })}

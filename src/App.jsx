@@ -226,6 +226,7 @@ function App() {
                 statuses={statuses}
                 onEditTask={openTaskForEdit}
                 onAddTask={handleOpenNewTaskWithDeadline}
+                onRescheduleTask={actions.handleRescheduleTask}
                 startHour={calendarStartHour}
                 endHour={calendarEndHour}
               />

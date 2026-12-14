@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseTimeToMinutes, layoutDayTasks, startOfWeek, weekDates, formatWeekRange } from './calendarLayout';
+import { parseTimeToMinutes, layoutDayTasks, startOfWeek, weekDates, formatWeekRange, applyDrag, formatEndMinutes, rescheduleFields, isRecurringTask } from './calendarLayout';
 import { localDateStr } from '../../utils/localDate';
 
 // N56: раскладка календаря - общая для «Дня» и «Недели»
@@ -58,5 +58,63 @@ describe('неделя', () => {
     expect(formatWeekRange(new Date(2026, 11, 14))).toBe('14 – 20 декабря 2026');
     expect(formatWeekRange(new Date(2026, 11, 2))).toBe('30 ноября – 6 декабря 2026');
     expect(formatWeekRange(new Date(2026, 11, 30))).toBe('28 декабря 2026 – 3 января 2027');
+  });
+});
+
+// N60: перетаскивание и растяжение карточек
+describe('applyDrag', () => {
+  const base = { startM: 600, endM: 660, minM: 420, maxM: 22 * 60 }; // 10:00–11:00, часы 07–22
+
+  it('move: сдвиг целиком с шагом 15 мин, длительность та же', () => {
+    expect(applyDrag({ ...base, mode: 'move', deltaMin: 37 })).toEqual({ startM: 630, endM: 690 });
+    expect(applyDrag({ ...base, mode: 'move', deltaMin: -52 })).toEqual({ startM: 555, endM: 615 });
+    expect(applyDrag({ ...base, mode: 'move', deltaMin: 5 })).toEqual({ startM: 600, endM: 660 });
+  });
+
+  it('move: не выше начала и не ниже конца часов календаря', () => {
+    expect(applyDrag({ ...base, mode: 'move', deltaMin: -1000 })).toEqual({ startM: 420, endM: 480 });
+    expect(applyDrag({ ...base, mode: 'move', deltaMin: 1000 })).toEqual({ startM: 1260, endM: 1320 });
+    expect(applyDrag({ ...base, mode: 'move', deltaMin: 1000, maxM: 2000 })).toEqual({ startM: 1380, endM: 1440 });
+  });
+
+  it('resize: меняется только конец, минимум 15 мин, максимум конец часов / 24:00', () => {
+    expect(applyDrag({ ...base, mode: 'resize', deltaMin: 23 })).toEqual({ startM: 600, endM: 690 });
+    expect(applyDrag({ ...base, mode: 'resize', deltaMin: -500 })).toEqual({ startM: 600, endM: 615 });
+    expect(applyDrag({ ...base, mode: 'resize', deltaMin: 5000 })).toEqual({ startM: 600, endM: 1320 });
+    expect(applyDrag({ ...base, mode: 'resize', deltaMin: 5000, maxM: 24 * 60 })).toEqual({ startM: 600, endM: 1440 });
+  });
+
+  it('20 сдвигов подряд туда-обратно возвращают на место', () => {
+    let cur = { startM: 600, endM: 660 };
+    for (let i = 0; i < 20; i++) cur = applyDrag({ ...base, ...cur, mode: 'move', deltaMin: i % 2 ? -45 : 45 });
+    expect(cur).toEqual({ startM: 600, endM: 660 });
+  });
+});
+
+describe('rescheduleFields', () => {
+  it('время и новый день; конец 24:00 пишется 23:59', () => {
+    expect(formatEndMinutes(1440)).toBe('23:59');
+    expect(formatEndMinutes(615)).toBe('10:15');
+    const task = { id: 'a', deadline: '2026-12-16', startTime: '10:00', deadlineTime: '11:00' };
+    expect(rescheduleFields(task, { startM: 1380, endM: 1440, dateStr: '2026-12-17' }))
+      .toEqual({ startTime: '23:00', deadlineTime: '23:59', deadline: '2026-12-17' });
+    expect(rescheduleFields(task, { startM: 630, endM: 690, dateStr: '2026-12-16' }))
+      .toEqual({ startTime: '10:30', deadlineTime: '11:30' });
+  });
+
+  it('повтор: день серии не меняется, только время', () => {
+    const task = { id: 'r', deadline: '2026-12-01', startTime: '08:00', recurrence: 'daily' };
+    expect(isRecurringTask(task)).toBe(true);
+    expect(isRecurringTask({ recurrence: 'none' })).toBe(false);
+    expect(isRecurringTask({})).toBe(false);
+    expect(rescheduleFields(task, { startM: 540, endM: 585, dateStr: '2026-12-17' }))
+      .toEqual({ startTime: '09:00', deadlineTime: '09:45' });
+  });
+
+  it('после перетаскивания раскладка ставит карточку на новое место', () => {
+    const task = { id: 'b', deadline: '2026-12-16', deadlineTime: '10:00', status: 'todo' };
+    const moved = { ...task, ...rescheduleFields(task, { startM: 1425, endM: 1440, dateStr: '2026-12-16' }) };
+    const { timed } = layoutDayTasks([moved]);
+    expect(timed[0]).toMatchObject({ startM: 1425, endM: 1439 });
   });
 });

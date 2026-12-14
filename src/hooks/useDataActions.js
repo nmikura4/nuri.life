@@ -71,6 +71,19 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     await syncBackLinks(id, [], notes, 'notes', 'linkedTasks').catch(e => console.error('Error unlinking notes: ', e));
   };
 
+  // N60: календарь - только время и день (updateDoc: не затирает правку из другой вкладки, не воскрешает удалённую)
+  const handleRescheduleTask = async (id, fields) => {
+    if (!user) return false;
+    try {
+      await updateDoc(doc(db, "users", user.uid, "tasks", id.toString()), fields);
+      return true;
+    } catch (e) {
+      console.error("Error moving task:", e);
+      showAlert("The new task time was not saved: " + e.message);
+      return false;
+    }
+  };
+
   const handleReorderTasks = async (reorderedTasks) => {
     if (!user) return;
     try {
@@ -220,7 +233,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   };
 
   return {
-    handleSaveTask, handleDeleteTask, handleReorderTasks,
+    handleSaveTask, handleDeleteTask, handleReorderTasks, handleRescheduleTask,
     handleSaveNote, handleDeleteNote,
     updateTaskStatus, handleToggleTaskStatus,
     handleRenameProject, handleDeleteProject,
