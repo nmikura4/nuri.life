@@ -3,6 +3,7 @@ import { collection, doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '../firebase';
 import safeStorage from '../utils/safeStorage';
+import { readAccount, writeAccount, clearAccountStorage } from '../utils/accountStorage';
 import { useChangedDuringRender } from './useChangedDuringRender';
 
 /**
@@ -18,7 +19,8 @@ export function useUserData() {
   const [priorities, setPriorities] = useState(['low', 'medium', 'high']);
   const [statuses, setStatuses] = useState(['todo', 'progress', 'done']);
   const [theme, setTheme] = useState(() => safeStorage.getItem('nuri_theme', 'light'));
-  const [avatarUrl, setAvatarUrl] = useState(() => safeStorage.getItem('nuri_avatar', null));
+  // Аватар до входа неизвестен; копия в браузере привязана к uid и читается, когда аккаунт известен (N63)
+  const [avatarUrl, setAvatarUrl] = useState(null);
   const [geminiApiKey, setGeminiApiKey] = useState('');
   const [calendarStartHour, setCalendarStartHour] = useState(() => Number(safeStorage.getItem('nuri_cal_start_hour', 0)));
   const [calendarEndHour, setCalendarEndHour] = useState(() => Number(safeStorage.getItem('nuri_cal_end_hour', 23)));
@@ -33,6 +35,8 @@ export function useUserData() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      // Любая смена или пропажа аккаунта (не только кнопка выхода) стирает из браузера чужие данные (N63)
+      clearAccountStorage(currentUser?.uid || null);
       setUser(currentUser);
       setAuthLoading(false);
     });
@@ -46,6 +50,8 @@ export function useUserData() {
     if (tasks.length > 0) setTasks([]);
     if (notes.length > 0) setNotes([]);
     if (geminiApiKey) setGeminiApiKey('');
+    const cachedAvatar = readAccount(user?.uid, 'avatar', null);
+    if (avatarUrl !== cachedAvatar) setAvatarUrl(cachedAvatar);
     if (dashboard.photoUrl || dashboard.quote || Object.keys(dashboard.sphereColors).length) setDashboard({ photoUrl: '', quote: '', sphereColors: {}, currency: 'USD' });
   }
 
@@ -62,11 +68,10 @@ export function useUserData() {
           setTheme(data.theme);
           safeStorage.setItem('nuri_theme', data.theme);
         }
-        if (data.avatarUrl !== undefined) {
-          setAvatarUrl(data.avatarUrl);
-          if (data.avatarUrl) safeStorage.setItem('nuri_avatar', data.avatarUrl);
-          else safeStorage.removeItem('nuri_avatar');
-        }
+        // поля может не быть вовсе - тогда аватара нет (а не «остался от прошлого аккаунта», N63)
+        const avatar = typeof data.avatarUrl === 'string' && data.avatarUrl ? data.avatarUrl : null;
+        setAvatarUrl(avatar);
+        writeAccount(user.uid, 'avatar', avatar);
         if (data.geminiApiKey !== undefined) setGeminiApiKey(data.geminiApiKey);
         if (data.calendarStartHour !== undefined) {
           const sh = Number(data.calendarStartHour);

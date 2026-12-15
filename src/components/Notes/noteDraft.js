@@ -1,10 +1,11 @@
 import { auth } from '../../firebase';
-import safeStorage, { NOTE_DRAFT_PREFIX } from '../../utils/safeStorage';
+import { NOTE_DRAFT_PREFIX, readAccountKey, writeAccountKey, removeAccountKey } from '../../utils/accountStorage';
 
 /**
- * Черновик открытой заметки в localStorage (N54): текст не теряется, если вкладку закрыли,
+ * Черновик открытой заметки в браузере (N54): текст не теряется, если вкладку закрыли,
  * страница перезагрузилась или телефон выгрузил её. Ключ привязан к аккаунту: без входа черновиков нет,
- * при выходе они стираются (clearAccountStorage).
+ * при выходе и смене аккаунта они стираются (clearAccountStorage). При входе без «Remember me» черновик
+ * лежит в sessionStorage и на диске не остаётся (N63).
  */
 const keyFor = (noteId) => {
   const uid = auth.currentUser?.uid;
@@ -16,15 +17,15 @@ export function readNoteDraft(note) {
   const key = keyFor(note?.id);
   if (!key) return null;
   try {
-    const draft = JSON.parse(safeStorage.getItem(key, 'null'));
+    const draft = JSON.parse(readAccountKey(key, 'null'));
     if (!draft || typeof draft.formData !== 'object' || !draft.formData) return null;
     if ((draft.baseUpdatedAt || null) !== (note?.updatedAt || null)) {
-      safeStorage.removeItem(key);
+      removeAccountKey(key);
       return null;
     }
     return draft;
   } catch {
-    safeStorage.removeItem(key);
+    removeAccountKey(key);
     return null;
   }
 }
@@ -35,10 +36,10 @@ export function prepareNoteDraft(note, formData, tagInput) {
   if (!key) return null;
   const value = JSON.stringify({ formData, tagInput, baseUpdatedAt: note?.updatedAt || null, savedAt: Date.now() });
   // после выхода из аккаунта не пишем: черновик пережил бы выход
-  return { write: () => { if (keyFor(note?.id) === key) safeStorage.setItem(key, value); } };
+  return { write: () => { if (keyFor(note?.id) === key) writeAccountKey(key, value); } };
 }
 
 export function removeNoteDraft(note) {
   const key = keyFor(note?.id);
-  if (key) safeStorage.removeItem(key);
+  if (key) removeAccountKey(key);
 }

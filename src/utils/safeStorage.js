@@ -46,17 +46,6 @@ export const safeStorage = {
   }
 };
 
-// Подсказки формы операции из прошлых записей (контрагент, категория...) - данные аккаунта, при выходе стираются (N48)
-export const ACCOUNT_STORAGE_KEYS = ['lastTxDate', 'lastTxType', 'lastTxCatId', 'lastTxCounterparty', 'lastTxPaymentMethod', 'nuri_avatar'];
-
-// Черновики заметок (N54) - текст заметок аккаунта, при выходе стираются
-export const NOTE_DRAFT_PREFIX = 'nuri_note_draft:';
-
-export const clearAccountStorage = () => {
-  ACCOUNT_STORAGE_KEYS.forEach(key => safeStorage.removeItem(key));
-  try {
-    Object.keys(window.localStorage).filter(k => k.startsWith(NOTE_DRAFT_PREFIX)).forEach(k => safeStorage.removeItem(k));
-  } catch { /* хранилище недоступно - черновиков в нём и нет */ }
-};
+// Данные аккаунта (подсказки операций, аватар, черновики заметок) здесь не хранить - для них accountStorage.js (N63)
 
 export default safeStorage;

@@ -3,7 +3,8 @@ import { filterAndSortTasks } from './utils/taskFilters';
 import { auth } from './firebase';
 import { signOut } from 'firebase/auth';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import safeStorage, { clearAccountStorage } from './utils/safeStorage';
+import safeStorage from './utils/safeStorage';
+import { clearAccountStorage } from './utils/accountStorage';
 import { useUserData } from './hooks/useUserData';
 import { useDataActions } from './hooks/useDataActions';
 

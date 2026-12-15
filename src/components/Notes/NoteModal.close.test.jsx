@@ -11,7 +11,7 @@ const confirmFn = vi.fn(async () => confirmAnswer);
 vi.mock('../../hooks/useConfirm', () => ({ useConfirm: () => confirmFn }));
 import { AlertContext } from '../../hooks/useAlert';
 import { auth } from '../../firebase';
-import { clearAccountStorage } from '../../utils/safeStorage';
+import { clearAccountStorage } from '../../utils/accountStorage';
 import NoteModal from './NoteModal';
 
 // N54: заметка не теряет текст при закрытии по Escape, клику мимо, крестику и при закрытии вкладки

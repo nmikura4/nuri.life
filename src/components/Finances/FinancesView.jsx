@@ -190,6 +190,7 @@ const FinancesView = ({ user }) => {
             transaction={editingTransaction} 
             onSave={handleSaveTransaction} 
             categories={categories}
+            uid={user?.uid}
             counterparties={counterparties}
             persons={persons}
           />

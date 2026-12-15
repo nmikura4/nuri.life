@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { safeStorage, clearAccountStorage } from './safeStorage';
+import { safeStorage } from './safeStorage';
+import { clearAccountStorage } from './accountStorage';
 
 // N48: строки из localStorage читаются как значения; подсказки операций стираются при выходе
 describe('safeStorage (N48)', () => {
@@ -25,7 +26,7 @@ describe('safeStorage (N48)', () => {
   });
 
   it('выход стирает подсказки операций и аватар, а тему и настройки вида оставляет', () => {
-    ['lastTxDate', 'lastTxType', 'lastTxCatId', 'lastTxCounterparty', 'lastTxPaymentMethod', 'nuri_avatar', 'nuri_theme']
+    ['lastTxDate', 'lastTxType', 'lastTxCatId', 'lastTxCounterparty', 'lastTxPaymentMethod', 'nuri_avatar', 'nuri_acct:u1:lastTx', 'nuri_acct:u1:avatar', 'nuri_theme']
       .forEach(k => localStorage.setItem(k, 'x'));
     clearAccountStorage();
     expect(Object.keys(localStorage)).toEqual(['nuri_theme']);

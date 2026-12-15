@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
 import { auth, googleProvider } from '../../firebase';
+import { markSessionOnly } from '../../utils/accountStorage';
 
 const AuthView = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -17,6 +18,7 @@ const AuthView = () => {
     setLoading(true);
 
     try {
+      markSessionOnly(!rememberMe); // без «Remember me» данные аккаунта в браузере живут только во вкладке (N63)
       await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -43,6 +45,7 @@ const AuthView = () => {
     setError('');
     setLoading(true);
     try {
+      markSessionOnly(!rememberMe);
       await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
       await signInWithPopup(auth, googleProvider);
     } catch (err) {

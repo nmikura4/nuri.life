@@ -58,7 +58,7 @@ describe('FinancesView: сохранение операции (N51)', () => {
     await waitFor(() => expect(showAlert).toHaveBeenCalledWith(expect.stringContaining('transaction was not saved')));
     expect(screen.getByDisplayValue('42')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add Transaction' }).disabled).toBe(false);
-    expect(localStorage.getItem('lastTxCatId')).toBeNull();
+    expect(Object.keys(localStorage).filter(k => k.startsWith('nuri_acct:'))).toEqual([]);
   });
 
   it('запись прошла - окно закрыто', async () => {

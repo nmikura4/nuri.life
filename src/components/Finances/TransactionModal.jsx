@@ -9,7 +9,7 @@ import FileUploader from '../UI/FileUploader';
 import CategoryPickerModal from './CategoryPickerModal';
 import { ICON_OPTIONS } from '../Settings/icons';
 import { calculateNextDeadline } from '../../utils/recurrence';
-import safeStorage from '../../utils/safeStorage';
+import { readAccountJson, writeAccount } from '../../utils/accountStorage';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { localDateStr } from '../../utils/localDate';
@@ -27,7 +27,7 @@ const WALLET_OPTIONS = [
   }
 ];
 
-const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, counterparties = [], persons = [] }) => {
+const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, counterparties = [], persons = [], uid }) => {
   const [formData, setFormData] = useState({
     type: 'expense',
     paymentMethod: 'card',
@@ -70,10 +70,12 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
       });
       setIsCommentOpen(!!transaction.comment);
     } else {
-      const lastDate = safeStorage.getItem('lastTxDate', localDateStr());
-      const lastType = safeStorage.getItem('lastTxType', 'expense');
-      const lastCatId = safeStorage.getItem('lastTxCatId', null);
-      const lastCounterparty = safeStorage.getItem('lastTxCounterparty', '');
+      // Подсказки из прошлой операции этого аккаунта (N63: ключ с uid, чужому аккаунту не достаются)
+      const last = readAccountJson(uid, 'lastTx', {});
+      const lastDate = typeof last.date === 'string' && last.date ? last.date : localDateStr();
+      const lastType = last.type === 'income' ? 'income' : 'expense';
+      const lastCatId = typeof last.catId === 'string' ? last.catId : null;
+      const lastCounterparty = typeof last.counterparty === 'string' ? last.counterparty : '';
 
       const fallbackCat = categories.find(c => c.type === lastType) || categories.find(c => c.type === 'expense');
       const validCat = lastCatId ? categories.find(c => c.id === lastCatId && c.type === lastType) : null;
@@ -204,11 +206,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     }
     if (!saved) return;
     if (!transaction) {
-      safeStorage.setItem('lastTxDate', formData.date);
-      safeStorage.setItem('lastTxType', formData.type);
-      safeStorage.setItem('lastTxCatId', formData.categoryId);
-      safeStorage.setItem('lastTxCounterparty', formData.counterparty);
-      safeStorage.setItem('lastTxPaymentMethod', formData.paymentMethod || 'card');
+      writeAccount(uid, 'lastTx', { date: formData.date, type: formData.type, catId: formData.categoryId, counterparty: formData.counterparty });
     }
     onClose();
   };
