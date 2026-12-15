@@ -290,13 +290,12 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                   borderRight: '1px solid var(--card-border)'
                 }}>
                   {/* :00 */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: `${SLOT_HEIGHT}px`, padding: '0 6px' }}>
-                    <span style={{
+                  <div className="hour-label-cell" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: `${SLOT_HEIGHT}px` }}>
+                    <span className="hour-label" style={{
                       fontSize: '11px',
                       fontWeight: isCurrentHour ? 800 : 700,
                       color: isCurrentHour ? '#ffffff' : 'var(--text-main)',
                       background: isCurrentHour ? 'var(--accent-blue)' : 'var(--item-bg)',
-                      padding: '2px 6px',
                       borderRadius: '8px',
                       boxShadow: isCurrentHour ? '0 2px 6px rgba(110, 129, 154, 0.45)' : 'var(--shadow-inner)',
                       transition: 'all 0.2s ease',
