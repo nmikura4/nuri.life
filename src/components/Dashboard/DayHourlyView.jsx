@@ -1,4 +1,5 @@
 import { useState, useEffect, useEffectEvent, useRef, useMemo } from 'react';
+import MiaMark from '../UI/MiaMark';
 import GlassCard from '../UI/GlassCard';
 import { Clock, CheckCircle2, Circle, Calendar as CalendarIcon, Tag, CheckSquare } from 'lucide-react';
 import { isTaskOnDate } from '../../utils/recurrence';
@@ -237,7 +238,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     <Circle size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                   )}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {task.title}
+                    <MiaMark item={task} before />{task.title}
                   </span>
                 </div>
               );
@@ -535,7 +536,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                       whiteSpace: heightPx < 65 ? 'nowrap' : 'normal',
                       lineHeight: '1.3'
                     }}>
-                      {task.title}
+                      <MiaMark item={task} before />{task.title}
                     </span>
                   </div>
 

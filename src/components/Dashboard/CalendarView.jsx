@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
+import MiaMark from '../UI/MiaMark';
 import GlassCard from '../UI/GlassCard';
 import { ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon, Clock, Columns3 } from 'lucide-react';
 import DayHourlyView from './DayHourlyView';
@@ -343,7 +344,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                         ) : (task.startTime || task.deadlineTime) ? (
                           <span style={{ fontSize: '10px', opacity: 0.8, fontWeight: 700, flexShrink: 0 }}>{task.startTime || task.deadlineTime}</span>
                         ) : null}
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{task.title}</span>
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><MiaMark item={task} before />{task.title}</span>
                       </div>
                     ))}
                   </div>

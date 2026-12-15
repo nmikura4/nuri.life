@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import MiaMark from '../UI/MiaMark';
 import GlassCard from '../UI/GlassCard';
 import CustomDatePicker from '../UI/CustomDatePicker';
 import { Plus, Search, FileText, Tag, X, Smile, Meh, Frown, Zap, Coffee, CloudRain, CheckSquare, PenTool, Pin } from 'lucide-react';
@@ -186,7 +187,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                     {note.title && (
                       <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)', paddingRight: '10px' }}>
-                        {note.title}
+                        {note.title}<MiaMark item={note} />
                       </h3>
                     )}
                     <button 

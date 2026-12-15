@@ -134,7 +134,7 @@ describe('Notes/Rules и «Waiting for you» (шеф 13.12)', () => {
 
 describe('N62: firestore.rules пропускают все поля просьб сайта', () => {
   const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
-  const allowed = new Set([...rules.match(/hasOnly\(\[([^\]]+)\]\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
+  const allowed = new Set([...rules.match(/ d\.keys\(\)\.hasOnly\(\[([^\]]+)\]\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
   const ok = { title: 'New', due: '2026-12-20', critical: '40', need: 'n', comment: 'c' };
   const sent = (action) => Object.keys({ ...action, status: 'new', createdAt: 1 });
   it('новая задача, правка, закрытие, ответ', () => {

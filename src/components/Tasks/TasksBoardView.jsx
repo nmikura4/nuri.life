@@ -1,4 +1,5 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
+import MiaMark from '../UI/MiaMark';
 import { Link } from 'react-router-dom';
 import { ChevronRight, ChevronDown, ListFilter, CircleCheck, CircleDashed, RefreshCw, Plus, Repeat, Pencil, RotateCcw, History, Sun, Moon } from 'lucide-react';
 import CustomSelect from '../UI/CustomSelect';
@@ -250,7 +251,7 @@ const TaskRow = ({ task, statuses, expanded, onToggleExpand, onToggleStatus, onE
         onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>
         <td className="tb-t">
           <span className="tb-caret"><ChevronRight size={13} /></span>
-          {task.title || 'Untitled'}
+          {task.title || 'Untitled'}<MiaMark item={task} />
           {task.recurrence && task.recurrence !== 'none' && <Repeat size={12} className="tb-repeat" aria-label="Repeats" />}
         </td>
         <td className="tb-proj">{task.project ? <span className={`tb-badge ${projectTone(task.project)}`}>{task.project}</span> : <span className="tb-muted">—</span>}</td>

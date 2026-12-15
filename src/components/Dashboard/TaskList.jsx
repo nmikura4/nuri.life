@@ -1,5 +1,6 @@
 
 import GlassCard from '../UI/GlassCard';
+import MiaMark from '../UI/MiaMark';
 import Badge from '../UI/Badge';
 import { FileText } from 'lucide-react';
 import { formatDisplayDate } from '../../utils/recurrence';
@@ -71,7 +72,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                 
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <h3 style={{ fontSize: '16px', fontWeight: 600, color: isDone(task) ? 'var(--text-muted)' : 'var(--text-main)', textDecoration: isDone(task) ? 'line-through' : 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0, lineHeight: '24px' }}>
-                    {task.title}
+                    <MiaMark item={task} before />{task.title}
                   </h3>
                   
                   {(task.project || task.desc) && (

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import MiaMark from '../UI/MiaMark';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import GlassCard from '../UI/GlassCard';
 import { useFinance } from './financeContext';
@@ -243,7 +244,7 @@ const TransactionsTable = () => {
                     <td style={{ maxWidth: '300px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                         <div style={{ fontWeight: 600, fontSize: '13.5px' }}>
-                          {t.counterparty} {t.person && `• ${t.person}`}
+                          {t.counterparty} {t.person && `• ${t.person}`}<MiaMark item={t} />
                         </div>
                         {t.comment && <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>{t.comment}</div>}
                         {t.tags && t.tags.length > 0 && (
@@ -391,7 +392,7 @@ const TransactionsTable = () => {
                   {/* Middle: Details */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
-                      <span>{formattedDate}</span>
+                      <span>{formattedDate}<MiaMark item={t} /></span>
                       {(t.counterparty || t.person) && (
                         <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                           {t.counterparty} {t.person && `• ${t.person}`}

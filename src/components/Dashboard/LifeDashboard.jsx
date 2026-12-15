@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import MiaMark from '../UI/MiaMark';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   CalendarDays, Check, CheckSquare, Flag, LayoutGrid, Activity, Wallet, StickyNote, Plus, X, Target, Zap,
@@ -155,7 +156,7 @@ const LifeDashboard = ({
                     <li key={t.id} className={`ld-plan-row${done ? ' is-done' : ''}`}>
                       <Checkbox checked={done} onClick={(e) => onToggleTask(t.id, e)} label={done ? 'Вернуть в работу' : 'Отметить выполненной'} />
                       <span className="ld-time">{time || '—'}</span>
-                      <button type="button" className="ld-plan-title" onClick={() => onEditTask(t)}>{t.title || 'Без названия'}</button>
+                      <button type="button" className="ld-plan-title" onClick={() => onEditTask(t)}><MiaMark item={t} before />{t.title || 'Без названия'}</button>
                       <SphereTag project={t.project} color={colorOf(t.project)} />
                     </li>
                   );
@@ -215,7 +216,7 @@ const LifeDashboard = ({
                   {money.recent.map(t => (
                     <li key={t.id}>
                       <span className="ld-tx-date">{String(t.date).slice(8, 10)}.{String(t.date).slice(5, 7)}</span>
-                      <span className="ld-tx-name">{t.comment || t.counterparty || (t.type === 'income' ? 'Доход' : 'Расход')}</span>
+                      <span className="ld-tx-name"><MiaMark item={t} before />{t.comment || t.counterparty || (t.type === 'income' ? 'Доход' : 'Расход')}</span>
                       <strong className={t.type === 'income' ? 'is-income' : 'is-expense'}>
                         {t.type === 'income' ? '+' : '−'}{formatMoney(Number(t.amount) || 0)}
                       </strong>
@@ -234,7 +235,7 @@ const LifeDashboard = ({
                   {recentNotes.map(n => (
                     <li key={n.id}>
                       <button type="button" className="ld-note" onClick={() => onEditNote(n)}>
-                        <span>{n.title || 'Без названия'}</span>
+                        <span><MiaMark item={n} before />{n.title || 'Без названия'}</span>
                         {n.updatedAt && <small>{new Date(n.updatedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</small>}
                       </button>
                     </li>

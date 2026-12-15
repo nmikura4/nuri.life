@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import MiaMark from '../UI/MiaMark';
 import GlassCard from '../UI/GlassCard';
 import { isTaskOnDate } from '../../utils/recurrence';
 import { localDateStr } from '../../utils/localDate';
@@ -112,7 +113,7 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
                       onClick={() => onEditTask?.(task)}
                       title={task.title}
                     >
-                      {task.title}
+                      <MiaMark item={task} before />{task.title}
                     </button>
                   ))}
                 </div>
@@ -162,7 +163,7 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
                     onPointerDown={canDrag ? (e) => startDrag(e, dragItem, 'move') : undefined}
                     title={`${task.title} (${timeText})`}
                   >
-                    <span className="wk-event-title">{task.title}</span>
+                    <span className="wk-event-title"><MiaMark item={task} before />{task.title}</span>
                     <span className="wk-event-time">{timeText}</span>
                     {task.project && height >= 76 && <span className="wk-event-project">{task.project}</span>}
                     {canDrag && (

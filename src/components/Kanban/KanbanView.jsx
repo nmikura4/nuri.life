@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import MiaMark from '../UI/MiaMark';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { 
   DndContext, 
@@ -65,7 +66,7 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
       </div>
 
       <h4 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-main)', marginBottom: '8px', paddingRight: '20px', wordBreak: 'break-word', textDecoration: (statuses.length > 0 && task.status === statuses[statuses.length - 1]) ? 'line-through' : 'none' }}>
-        {task.title}
+        {task.title}<MiaMark item={task} />
       </h4>
       
       {task.project && (
