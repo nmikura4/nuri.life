@@ -1,0 +1,70 @@
+/* Вид «День» (N58): фон карточек по теме и раскладка узких и коротких карточек */
+.day-card {
+  --day-card-bg: linear-gradient(135deg, rgba(238, 229, 213, 0.92), rgba(225, 213, 193, 0.78));
+  --day-card-border: rgba(196, 178, 150, 0.6);
+  background: var(--day-card-bg);
+  border: 1px solid var(--day-card-border);
+  border-left: 4px solid var(--tone);
+}
+body.dark-theme .day-card {
+  --day-card-bg: color-mix(in srgb, var(--tone) 24%, var(--solid-card-bg));
+  --day-card-border: var(--card-border);
+}
+.day-card.is-done { background: var(--item-bg); }
+
+.day-event {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+}
+.day-event-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.day-event-when { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.day-event-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--item-bg);
+  box-shadow: var(--shadow-inner);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.day-event-time svg { color: var(--tone); flex-shrink: 0; }
+.day-event-duration { padding: 2px 4px; color: var(--text-muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+/* Полчаса: всё помещается в две плотные строки */
+.day-event.is-compact { padding: 5px 12px; gap: 2px; justify-content: center; }
+.day-event.is-compact .day-event-title-row { margin-top: 0 !important; }
+
+/* 15 минут: одна строка - название, справа время */
+.day-event.is-short { flex-direction: row; align-items: center; gap: 8px; padding: 0 10px; }
+.day-event.is-short .day-event-title-row { order: 1; flex: 1 1 auto; }
+.day-event.is-short .day-event-top { order: 2; flex: 0 0 auto; }
+.day-event.is-short .day-event-project,
+.day-event.is-short .day-event-duration { display: none !important; }
+.day-event.is-short .day-event-time { padding: 0; background: none; box-shadow: none; color: var(--text-muted); }
+
+/* Узкая карточка (телефон, пересечения): время без плашки, лишнее убирается */
+@container (max-width: 260px) {
+  .day-event-project { display: none !important; }
+}
+@container (max-width: 190px) {
+  .day-event-duration, .day-event-time svg, .day-event-sub-label { display: none !important; }
+  .day-event-time { padding: 0; background: none; box-shadow: none; color: var(--text-muted); font-size: 10.5px; }
+  .day-event.is-short .day-event-top { display: none; }
+}
+@container (max-width: 110px) {
+  .day-event-title-row svg { display: none; }
+}
+@media (max-width: 600px) {
+  .day-event { padding: 8px 8px; }
+  .day-event.is-compact { padding: 4px 8px; }
+  .day-event.is-short { padding: 0 8px; }
+}

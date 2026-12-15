@@ -4,6 +4,7 @@ import { Clock, CheckCircle2, Circle, Calendar as CalendarIcon, Tag, CheckSquare
 import { isTaskOnDate } from '../../utils/recurrence';
 import { layoutDayTasks, rescheduleFields, eventTimeText } from './calendarLayout';
 import { useCalendarDrag, withPreview } from './useCalendarDrag';
+import './DayHourlyView.css';
 
 const QUARTERS = ['00', '15', '30', '45'];
 const SLOT_HEIGHT = 28; // Height in px for each 15-minute slot
@@ -200,19 +201,17 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                 <div
                   key={task.id}
                   onClick={() => onEditTask(task)}
-                  className="all-day-task-chip"
+                  className={`all-day-task-chip day-card${isDone ? ' is-done' : ''}`}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '10px',
                     padding: '8px 14px',
-                    background: isDone ? 'var(--item-bg)' : 'linear-gradient(135deg, rgba(238, 229, 213, 0.92), rgba(225, 213, 193, 0.78))',
                     WebkitBackdropFilter: 'blur(20px)',
                     backdropFilter: 'blur(20px)',
                     borderRadius: '16px',
                     boxShadow: 'var(--shadow-soft)',
-                    border: '1px solid rgba(196, 178, 150, 0.6)',
-                    borderLeft: `4px solid ${priorityColor}`,
+                    '--tone': priorityColor,
                     cursor: 'pointer',
                     fontSize: '13px',
                     fontWeight: 600,
@@ -407,7 +406,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             style={{ 
               position: 'absolute', 
               top: 0, 
-              left: '65px', 
+              left: 'var(--hourly-time-col-width, 65px)', 
               right: '8px', 
               bottom: 0, 
               pointerEvents: 'none' 
@@ -421,6 +420,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
 
               const topPx = (relativeStartM / 15) * SLOT_HEIGHT;
               const heightPx = Math.max(SLOT_HEIGHT - 2, (visibleDurationM / 15) * SLOT_HEIGHT - 2);
+              const sizeClass = heightPx < 50 ? ' is-short' : heightPx < 65 ? ' is-compact' : '';
               const colWidthPercent = 100 / totalColumns;
               const leftPercent = column * colWidthPercent;
               const priorityColor = getPriorityColor(task.priority);
@@ -441,25 +441,18 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     onEditTask(task);
                   }}
                   onPointerDown={canDrag ? (e) => startDrag(e, dragItem, 'move') : undefined}
-                  className={`timeline-event-span-card${canDrag ? ' cal-draggable' : ''}${isDragging ? ' is-dragging' : ''}`}
+                  className={`timeline-event-span-card day-card day-event${isDone ? ' is-done' : ''}${sizeClass}${canDrag ? ' cal-draggable' : ''}${isDragging ? ' is-dragging' : ''}`}
                   style={{
                     position: 'absolute',
                     top: `${topPx + 1}px`,
                     height: `${heightPx}px`,
                     left: `calc(${leftPercent}% + 4px)`,
                     width: `calc(${colWidthPercent}% - 8px)`,
-                    background: isDone ? 'var(--item-bg)' : 'linear-gradient(135deg, rgba(238, 229, 213, 0.92), rgba(225, 213, 193, 0.78))',
                     WebkitBackdropFilter: 'blur(20px)',
                     backdropFilter: 'blur(20px)',
                     borderRadius: '16px',
                     boxShadow: 'var(--shadow-card)',
-                    border: '1px solid rgba(196, 178, 150, 0.6)',
-                    borderLeft: `4px solid ${priorityColor}`,
-                    padding: heightPx < 50 ? '4px 12px' : '10px 14px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: heightPx < 50 ? 'center' : 'flex-start',
-                    gap: '4px',
+                    '--tone': priorityColor,
                     cursor: 'pointer',
                     pointerEvents: 'auto',
                     zIndex: 10 + column,
@@ -480,42 +473,20 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                   }}
                 >
                   {/* Top Bar: Time Pill + Duration + Tags */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                  <div className="day-event-top">
+                    <div className="day-event-when">
                       {/* Time Range Pill */}
-                      <span style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: 'var(--text-main)',
-                        background: 'var(--item-bg)',
-                        padding: '2px 8px',
-                        borderRadius: '12px',
-                        boxShadow: 'var(--shadow-inner)',
-                        whiteSpace: 'nowrap',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                      }}>
-                        <Clock size={11} style={{ color: priorityColor }} />
+                      <span className="day-event-time">
+                        <Clock size={11} />
                         <span>{timeRangeDisplay}</span>
                       </span>
 
                       {/* Duration Tag */}
-                      {durationM > 15 && (
-                        <span style={{
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          color: 'var(--text-muted)',
-                          padding: '2px 4px',
-                          whiteSpace: 'nowrap'
-                        }}>
-                          {durationText}
-                        </span>
-                      )}
+                      {durationM > 15 && <span className="day-event-duration">{durationText}</span>}
                     </div>
 
                     {/* Right side: Project Tag */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                    <div className="day-event-project" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                       {task.project && (
                         <span style={{
                           fontSize: '10px',
@@ -541,7 +512,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                   </div>
 
                   {/* Task Title & Checkbox */}
-                  <div style={{ 
+                  <div className="day-event-title-row" style={{ 
                     display: 'flex', 
                     alignItems: heightPx < 50 ? 'center' : 'flex-start', 
                     gap: '8px', 
@@ -595,7 +566,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     <div style={{ marginTop: 'auto', paddingTop: '4px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '3px' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <CheckSquare size={11} /> Подзадачи
+                          <CheckSquare size={11} /> <span className="day-event-sub-label">Подзадачи</span>
                         </span>
                         <span>{completedSubtasks}/{subtasks.length}</span>
                       </div>
