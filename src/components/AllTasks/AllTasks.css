@@ -49,7 +49,11 @@
 
 @media (max-width: 700px) {
   .at table { min-width: 0; }
-  .at th:nth-child(4), .at td.at-who, .at th:nth-child(3), .at td.tb-st { display: none; }
+  /* Статус и «Кто» прячем нулевой шириной, а не display: none - иначе раскрытая задача (colSpan 5) добавляет
+     пустые столбцы, и строки таблицы сжимаются (№944) */
+  .at .tb-sec thead th:nth-child(3), .at .tb-sec thead th:nth-child(4), .at .tb-sec td.tb-st, .at .tb-sec td.at-who {
+    width: 0; padding: 0; overflow: hidden; visibility: hidden;
+  }
   .at .at-code { width: 56px; }
   .at .tb-sec thead th:nth-child(1) { width: 56px; }
   .at .tb-sec thead th:nth-child(5) { width: 104px; }
