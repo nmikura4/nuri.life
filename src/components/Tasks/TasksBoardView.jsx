@@ -403,9 +403,6 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
         </div>
       </div>
 
-      <TasksChart tasks={tasks} />
-      <HoursChart tasks={tasks} />
-
       <nav className="tb-toc" aria-label="Sections">
         {allSections.map(s => (
           <button type="button" key={s.key} onClick={() => jumpTo(s.key)}>
@@ -467,6 +464,10 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
           </div>
         </section>
       ))}
+
+      {/* Графики - под списком: первая задача видна без прокрутки (N66) */}
+      <TasksChart tasks={tasks} />
+      <HoursChart tasks={tasks} />
     </div>
   );
 };

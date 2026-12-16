@@ -80,6 +80,14 @@
 .ld-plan-title:hover { color: var(--accent-blue); }
 .is-done .ld-plan-title, .is-done .ld-goal-title { text-decoration: line-through; color: var(--text-muted); }
 
+/* Просрочено и без срока */
+.ld-backlog-group + .ld-backlog-group { margin-top: 16px; }
+.ld-backlog-group h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text-main); }
+.ld-backlog-group h3 small { font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+.ld-backlog .ld-time { flex-basis: 58px; }
+.ld-time.is-late { color: var(--accent-coral); font-weight: 600; }
+.ld-backlog-more { margin-top: 8px; font-size: 13px; }
+
 /* Таблицы недели и привычек */
 .ld-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
 .ld-table th, .ld-table td { padding: 5px 2px; text-align: center; }
@@ -153,8 +161,8 @@
   .life-dashboard { gap: 14px; }
   .ld-grid { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
   .ld-col, .ld-pair { display: contents; }
-  .ld-plan { order: 1; } .ld-week { order: 2; } .ld-habits { order: 3; } .ld-goals { order: 4; }
-  .ld-money { order: 5; } .ld-notes { order: 6; } .ld-quick { order: 7; }
+  .ld-plan { order: 1; } .ld-backlog { order: 2; } .ld-week { order: 3; } .ld-habits { order: 4; } .ld-goals { order: 5; }
+  .ld-money { order: 6; } .ld-notes { order: 7; } .ld-quick { order: 8; }
   .ld-hero { min-height: 150px; padding: 20px; border-radius: 24px; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 14px; }
   .ld-quote { position: relative; top: auto; right: auto; max-width: none; text-align: left; font-size: 14px; }
   .ld-hero-setup { top: 14px; right: 14px; }

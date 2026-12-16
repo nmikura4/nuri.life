@@ -1,7 +1,7 @@
 // Главная-дашборд (N59): расчёты без React и Firestore, чтобы их можно было проверить тестами.
 import { isTaskOnDate } from './recurrence';
 import { localDateStr } from './localDate';
-import { isTaskDone } from './tasksBoard';
+import { isTaskDone, sortBoardTasks } from './tasksBoard';
 
 /** Сколько цветов сфер в палитре (--sphere-1 … --sphere-8 в index.css) */
 export const SPHERE_COLORS = 8;
@@ -42,6 +42,18 @@ export const dayPlan = (tasks = [], dateStr) => tasks
     if (ta !== tb) return !ta ? 1 : !tb ? -1 : ta.localeCompare(tb);
     return String(a.title || '').localeCompare(String(b.title || ''));
   });
+
+/**
+ * Невыполненное, чего нет в плане дня (N66): просроченное (сначала самое давнее) и без срока (сначала новое).
+ * Повтор, который стоит сегодня, уже есть в плане - сюда не попадает.
+ */
+export const backlog = (tasks = [], statuses = [], dateStr) => {
+  const open = tasks.filter(t => !isTaskDone(t, statuses));
+  return {
+    overdue: sortBoardTasks(open.filter(t => t.deadline && t.deadline < dateStr && !isTaskOnDate(t, dateStr)), 'asc'),
+    undated: sortBoardTasks(open.filter(t => !t.deadline), ''),
+  };
+};
 
 /** Сферы за неделю: сколько задач сферы стоит на эту неделю и сколько из них выполнено */
 export const sphereWeekStats = (tasks = [], projects = [], statuses = [], week = []) => projects.map(project => {

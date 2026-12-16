@@ -125,7 +125,8 @@ const CustomDatePicker = ({
 
   const displayValue = value 
     ? new Date(value + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + formatTimeRangeText()
-    : placeholder;
+    : (formatTimeRangeText() ? `No date${formatTimeRangeText()}` : placeholder);
+  const canClear = clearable && !!(value || formatTimeRangeText());
 
   const justFocusedRef = useRef(false);
 
@@ -241,12 +242,12 @@ const CustomDatePicker = ({
           fontWeight: value ? 600 : 500,
           textAlign: isCentered ? 'center' : (innerStyle.textAlign || 'inherit'),
           width: isCentered ? '100%' : 'auto',
-          paddingLeft: isCentered && (clearable && value) ? '10px' : '0',
-          paddingRight: isCentered && (clearable && value) ? '10px' : '0'
+          paddingLeft: isCentered && canClear ? '10px' : '0',
+          paddingRight: isCentered && canClear ? '10px' : '0'
         }}>
           {displayValue}
         </span>
-        {(showCalendarIcon || (clearable && value)) && (
+        {(showCalendarIcon || canClear) && (
           <div style={{ 
             display: 'flex', 
             alignItems: 'center', 
@@ -259,11 +260,13 @@ const CustomDatePicker = ({
               transform: 'translateY(-50%)'
             } : {})
           }}>
-            {clearable && value && (
+            {canClear && (
               <span
                 onClick={(e) => {
                   e.stopPropagation();
                   onChange('');
+                  // время без даты не имеет смысла - снимается вместе с ней (N66)
+                  if (enableTime) { onStartTimeChange?.(''); onTimeChange?.(''); }
                 }}
                 style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px' }}
                 title="Reset date"

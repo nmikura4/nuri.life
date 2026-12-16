@@ -19,28 +19,29 @@ const setup = (url = '/tasks') => render(
 describe('TasksHub', () => {
   afterEach(() => { cleanup(); localStorage.clear(); });
 
-  it('по умолчанию «Today» (№942); «Mine» пишет ?view=mine, «Today» убирает вид из адреса', () => {
+  it('по умолчанию «Mine» (N66); остальные виды пишутся в адрес, «Mine» убирает вид из адреса', () => {
     setup();
-    expect(screen.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText('projects-board')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Mine' }));
+    expect(screen.getByRole('tab', { name: 'Mine' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.queryByText('projects-board')).toBeNull();
-    expect(screen.getByTestId('where').textContent).toBe('?view=mine');
     fireEvent.click(screen.getByRole('tab', { name: 'Projects' }));
     expect(screen.getByTestId('where').textContent).toBe('?view=projects');
     fireEvent.click(screen.getByRole('tab', { name: 'Notes' }));
     expect(screen.getByTestId('where').textContent).toBe('?view=notes');
     expect(screen.getByText('mode:notes')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Today' }));
+    expect(screen.getByTestId('where').textContent).toBe('?view=today');
+    expect(screen.getByText('mode:today')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Mine' }));
     expect(screen.getByTestId('where').textContent).toBe('');
+    expect(screen.queryByText('projects-board')).toBeNull();
   });
 
-  it('старая ссылка ?view=today и неизвестный вид открывают «Today»; ?view=mine - свои задачи', () => {
+  it('?view=today открывает «Today»; старая ссылка ?view=mine и неизвестный вид - свои задачи', () => {
     setup('/tasks?view=today');
     expect(screen.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')).toBe('true');
     cleanup();
     setup('/tasks?view=xxx');
-    expect(screen.getByRole('tab', { name: 'Today' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Mine' }).getAttribute('aria-selected')).toBe('true');
     cleanup();
     setup('/tasks?view=mine');
     expect(screen.getByRole('tab', { name: 'Mine' }).getAttribute('aria-selected')).toBe('true');

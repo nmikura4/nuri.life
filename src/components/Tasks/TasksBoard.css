@@ -285,7 +285,7 @@ body.tb-body.dark-theme {
 .tb-fold:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 .tb-chart.is-collapsed { padding-bottom: 14px; }
 .tb-chart + .tb-chart { margin-top: 10px; }
-.tb-chart + .tb-toc, .tb-chart.is-collapsed + .tb-toc { margin-top: 10px; }
+.tb-top + .tb-toc { margin-top: 10px; }
 
 /* «Done by hour» */
 .tb-hours { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 16px; margin-top: 8px; align-items: start; }

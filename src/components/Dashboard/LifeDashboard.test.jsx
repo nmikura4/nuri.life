@@ -76,6 +76,26 @@ describe('LifeDashboard', () => {
     expect(props.onToggleTask).toHaveBeenCalledWith('t1', expect.anything());
   });
 
+  it('«Просрочено и без срока» (N66): пять строк и «Показать все», без таких задач карточки нет', () => {
+    show({ tasks: [{ id: 't1', title: 'Сегодняшнее', deadline: '2026-12-16', status: 'todo' }] });
+    expect(screen.queryByText('Просрочено и без срока')).toBeNull();
+    cleanup();
+    show({ tasks: [
+      { id: 'o1', title: 'Опоздавшее', deadline: '2026-12-14', status: 'todo' },
+      ...Array.from({ length: 7 }, (_, i) => ({ id: `u${i}`, title: `Идея ${i}`, status: 'todo' })),
+    ] });
+    const late = within(screen.getByRole('region', { name: 'Просрочено' }));
+    expect(late.getByText('14.12.26')).toBeTruthy();
+    fireEvent.click(late.getByText('Опоздавшее'));
+    expect(props.onEditTask).toHaveBeenCalledWith(expect.objectContaining({ id: 'o1' }));
+    const undated = within(screen.getByRole('region', { name: 'Без срока' }));
+    expect(undated.getAllByRole('listitem')).toHaveLength(5);
+    fireEvent.click(undated.getByRole('button', { name: 'Показать все (7)' }));
+    expect(undated.getAllByRole('listitem')).toHaveLength(7);
+    fireEvent.click(undated.getAllByRole('button', { name: 'Отметить выполненной' })[0]);
+    expect(props.onToggleTask).toHaveBeenCalledWith('u0', expect.anything());
+  });
+
   it('цель добавляется в нужный горизонт и сферу', async () => {
     show();
     fireEvent.change(screen.getByLabelText('Новая цель'), { target: { value: '  Прочитать 12 книг ' } });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  weekDates, sphereColorIndex, dayPlan, sphereWeekStats, weekGrid, groupGoals, monthSummary, safePhotoUrl, greeting,
+  weekDates, sphereColorIndex, dayPlan, backlog, sphereWeekStats, weekGrid, groupGoals, monthSummary, safePhotoUrl, greeting,
 } from './lifeDashboard';
 
 const statuses = ['todo', 'progress', 'done'];
@@ -46,6 +46,26 @@ describe('dayPlan', () => {
       { id: 'e', title: 'Срок в 12', deadline: '2026-12-16', deadlineTime: '12:00' },
     ];
     expect(dayPlan(tasks, '2026-12-16').map(t => t.id)).toEqual(['c', 'e', 'b', 'a']);
+  });
+});
+
+describe('backlog (N66)', () => {
+  it('просроченное - с самого давнего, без срока - с нового; без выполненных, сегодняшних и стоящих сегодня повторов', () => {
+    const tasks = [
+      { id: 'вчера', deadline: '2026-12-15', status: 'todo' },
+      { id: 'давно', deadline: '2026-11-02', status: 'progress' },
+      { id: 'сделано', deadline: '2026-12-01', status: 'Done' },
+      { id: 'сегодня', deadline: '2026-12-16', status: 'todo' },
+      { id: 'завтра', deadline: '2026-12-17', status: 'todo' },
+      { id: 'ежедневно', deadline: '2026-12-01', recurrence: 'daily', status: 'todo' },
+      { id: 'по понедельникам', deadline: '2026-12-14', recurrence: 'weekly', status: 'todo' },
+      { id: 'без срока, старое', deadline: '', status: 'todo', createdAt: 1 },
+      { id: 'без срока, новое', status: 'todo', createdAt: 2 },
+      { id: 'без срока, сделано', deadline: '', status: 'done' },
+    ];
+    const { overdue, undated } = backlog(tasks, statuses, '2026-12-16');
+    expect(overdue.map(t => t.id)).toEqual(['давно', 'по понедельникам', 'вчера']);
+    expect(undated.map(t => t.id)).toEqual(['без срока, новое', 'без срока, старое']);
   });
 });
 

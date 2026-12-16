@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import MiaMark from '../UI/MiaMark';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  CalendarDays, Check, CheckSquare, Flag, LayoutGrid, Activity, Wallet, StickyNote, Plus, X, Target, Zap,
+  CalendarClock, CalendarDays, Check, CheckSquare, Flag, LayoutGrid, Activity, Wallet, StickyNote, Plus, X, Target, Zap,
 } from 'lucide-react';
 import GlassCard from '../UI/GlassCard';
 import { useConfirm } from '../../hooks/useConfirm';
@@ -11,12 +11,15 @@ import { localDateStr } from '../../utils/localDate';
 import { isTaskDone } from '../../utils/tasksBoard';
 import { makeFormatMoney } from '../Finances/dashboard/formatMoney';
 import {
-  weekDates, sphereColorIndex, sphereVar, dayPlan, sphereWeekStats, weekGrid,
+  weekDates, sphereColorIndex, sphereVar, dayPlan, backlog, sphereWeekStats, weekGrid,
   GOAL_HORIZONS, groupGoals, monthSummary, safePhotoUrl, greeting,
 } from '../../utils/lifeDashboard';
 import './LifeDashboard.css';
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+/** Срок строкой «14.12.26» */
+const shortDate = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(2, 4)}`;
 
 const CardTitle = ({ icon: Icon, children, to, toLabel }) => (
   <div className="ld-card-title">
@@ -44,6 +47,34 @@ const Checkbox = ({ checked, onClick, label, disabled }) => (
   </button>
 );
 
+const BACKLOG_SHOWN = 5;
+
+/** Часть карточки «Просрочено и без срока»: первые строки и кнопка, раскрывающая остальные */
+const BacklogGroup = ({ title, tasks, late, colorOf, onToggleTask, onEditTask }) => {
+  const [showAll, setShowAll] = useState(false);
+  if (tasks.length === 0) return null;
+  return (
+    <section className="ld-backlog-group" aria-label={title}>
+      <h3>{title} <small>{tasks.length}</small></h3>
+      <ul className="ld-list">
+        {(showAll ? tasks : tasks.slice(0, BACKLOG_SHOWN)).map(t => (
+          <li key={t.id} className="ld-plan-row">
+            <Checkbox checked={false} onClick={(e) => onToggleTask(t.id, e)} label="Отметить выполненной" />
+            {late && <span className="ld-time is-late">{shortDate(t.deadline)}</span>}
+            <button type="button" className="ld-plan-title" onClick={() => onEditTask(t)}><MiaMark item={t} before />{t.title || 'Без названия'}</button>
+            <SphereTag project={t.project} color={colorOf(t.project)} />
+          </li>
+        ))}
+      </ul>
+      {tasks.length > BACKLOG_SHOWN && (
+        <button type="button" className="ld-link-btn ld-backlog-more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+          {showAll ? 'Свернуть' : `Показать все (${tasks.length})`}
+        </button>
+      )}
+    </section>
+  );
+};
+
 /**
  * Главная («/», N59): шапка с фото и цитатой, сферы жизни (проекты задач), план дня, неделя по сферам,
  * привычки, финансы месяца, цели, последние заметки и быстрое добавление.
@@ -63,6 +94,7 @@ const LifeDashboard = ({
   const colorOf = (project) => sphereColorIndex(project, projects, dashboard.sphereColors);
   const spheres = useMemo(() => sphereWeekStats(tasks, projects, statuses, week), [tasks, projects, statuses, week]);
   const plan = useMemo(() => dayPlan(tasks, today), [tasks, today]);
+  const rest = useMemo(() => backlog(tasks, statuses, today), [tasks, statuses, today]);
   const grid = useMemo(() => weekGrid(tasks, projects, statuses, week), [tasks, projects, statuses, week]);
   const goalGroups = useMemo(() => groupGoals(goals), [goals]);
   const activeHabits = useMemo(() => habits.filter(h => !h.archived)
@@ -164,6 +196,14 @@ const LifeDashboard = ({
               </ul>
             )}
           </GlassCard>
+
+          {rest.overdue.length + rest.undated.length > 0 && (
+            <GlassCard className="ld-card ld-backlog">
+              <CardTitle icon={CalendarClock} to="/tasks" toLabel="Все задачи">Просрочено и без срока</CardTitle>
+              <BacklogGroup title="Просрочено" late tasks={rest.overdue} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
+              <BacklogGroup title="Без срока" tasks={rest.undated} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
+            </GlassCard>
+          )}
 
           <GlassCard className="ld-card ld-habits">
             <CardTitle icon={Activity} to="/habits" toLabel="Все привычки">Привычки</CardTitle>

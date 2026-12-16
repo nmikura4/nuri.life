@@ -12,12 +12,12 @@ export const TasksViewSwitch = ({ view, onChange }) => (
   </div>
 );
 
-/** Страница /tasks: вид хранится в адресе (?view=projects, ?view=mine, ?view=notes; без вида - Today, Veyvo №900/№942), чтобы ссылка и «назад» в браузере открывали тот же вид */
+/** Страница /tasks: вид хранится в адресе (?view=projects, ?view=today, ?view=notes; без вида - Mine, N66), чтобы ссылка и «назад» в браузере открывали тот же вид */
 const TasksHub = ({ user, ...boardProps }) => {
   const [params, setParams] = useSearchParams();
-  // по умолчанию «Today» (Veyvo №942, шеф 13.12): /tasks без вида = Today, свои задачи - ?view=mine
-  const view = ['projects', 'mine', 'notes'].includes(params.get('view')) ? params.get('view') : 'today';
-  const onChange = (v) => setParams(v === 'today' ? {} : { view: v }, { replace: true });
+  // по умолчанию свои задачи (N66, шеф 16.12; раньше был Today, Veyvo №942). Старая ссылка ?view=mine тоже работает
+  const view = ['projects', 'today', 'notes'].includes(params.get('view')) ? params.get('view') : 'mine';
+  const onChange = (v) => setParams(v === 'mine' ? {} : { view: v }, { replace: true });
   const viewSwitch = <TasksViewSwitch view={view} onChange={onChange} />;
   return view !== 'mine'
     ? <AllTasksView user={user} viewSwitch={viewSwitch} mode={view} />

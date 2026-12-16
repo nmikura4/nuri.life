@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useKeyboardInset } from '../../hooks/useKeyboardInset';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
 import CustomDatePicker from '../UI/CustomDatePicker';
@@ -11,11 +12,12 @@ import { formatDisplayDate } from '../../utils/recurrence';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 
-const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = [], parentDeadline, parentDeadlineTime }) => {
+const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = [] }) => {
   const [formData, setFormData] = useState({
     ...subtask,
-    deadline: subtask.deadline || parentDeadline || '',
-    deadlineTime: subtask.deadlineTime || parentDeadlineTime || ''
+    // срок - только выбранный у самой подзадачи, срок задачи не подставляется (N66)
+    deadline: subtask.deadline || '',
+    deadlineTime: subtask.deadlineTime || ''
   });
 
   const handleBackdropClick = (e) => {
@@ -203,6 +205,8 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
 
 const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = [], priorities = [], statuses = [], notes = [], onOpenNote, zIndex, initialStatus, initialDeadline, initialStartTime, initialDeadlineTime }) => {
   useEscapeKey(onClose);
+  const overlayRef = useRef(null);
+  useKeyboardInset(overlayRef, isOpen);
   const confirm = useConfirm();
   const defaultStatus = initialStatus || (statuses.length > 0 ? statuses[0] : 'todo');
 
@@ -243,12 +247,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
   const taskInitChanged = useChangedDuringRender([task, isOpen, statuses, defaultStatus, initialDeadline, initialStartTime, initialDeadlineTime]);
   if (taskInitChanged) {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const today = `${y}-${m}-${day}`;
-    
+    // Пустой срок остаётся пустым: сегодняшний день не подставляется (N66)
     if (task) {
       setFormData({
         title: task.title || '',
@@ -257,7 +256,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
         priority: task.priority || 'low',
         project: task.project || '',
         tags: Array.isArray(task.tags) ? [...task.tags] : (task.tags ? [task.tags] : []),
-        deadline: task.deadline || today,
+        deadline: task.deadline || '',
         startTime: task.startTime || '',
         deadlineTime: task.deadlineTime || '',
         recurrence: task.recurrence || 'none',
@@ -275,7 +274,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
         priority: 'low',
         project: '',
         tags: [],
-        deadline: initialDeadline || today,
+        deadline: initialDeadline || '',
         startTime: initialStartTime || '',
         deadlineTime: initialDeadlineTime || '',
         recurrence: 'none',
@@ -301,7 +300,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
     if (newSubtask.trim()) {
       setFormData(prev => ({
         ...prev,
-        subtasks: [...prev.subtasks, { id: crypto.randomUUID(), title: newSubtask.trim(), isCompleted: false, deadline: prev.deadline, deadlineTime: prev.deadlineTime }]
+        subtasks: [...prev.subtasks, { id: crypto.randomUUID(), title: newSubtask.trim(), isCompleted: false, deadline: '', deadlineTime: '' }]
       }));
       setNewSubtask('');
     }
@@ -361,6 +360,15 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
       alert("Task title is required");
       return;
     }
+    // Без даты повтор не сработает, а время негде показать - молча такое не сохранять (N66)
+    if (!formData.deadline && formData.recurrence !== 'none') {
+      alert("A repeating task needs a deadline date. Pick a date or set Recurrence to None.");
+      return;
+    }
+    if (!formData.deadline && (formData.startTime || formData.deadlineTime)) {
+      alert("The time is set without a date. Pick a deadline date or clear the time.");
+      return;
+    }
     
     let tagsArray;
     if (typeof formData.tags === 'string') {
@@ -398,9 +406,9 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
   return (
     <>
-      <div className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? 'Edit Task' : 'New Task'} style={{ zIndex }}>
+      <div ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? 'Edit Task' : 'New Task'} style={{ zIndex }}>
         <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
-          <GlassCard className="responsive-card" style={{ padding: '16px 24px 24px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(100dvh - 30px))', overflowY: 'auto', overscrollBehavior: 'contain' }}>
+          <GlassCard className="responsive-card task-form-card" style={{ padding: '16px 24px 24px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(var(--visible-h, 100dvh) - 30px))', overflowY: 'auto', overscrollBehavior: 'contain' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h2 style={{ fontSize: '22px', fontWeight: 700, margin: 0 }}>
                 {task ? 'Edit Task' : 'New Task'}
@@ -644,7 +652,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                 )}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px' }}>
+              <div className="task-form-actions">
                 {task && (
                   <button type="button" className="pill-btn danger" onClick={async () => { if (await confirm('Are you sure you want to delete this task? This action cannot be undone.')) { onDelete(task.id); onClose(); } }} style={{ marginRight: 'auto' }}>
                     Delete
@@ -664,8 +672,6 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
             onSave={handleSaveSubtask} 
             priorities={priorities} 
             statuses={statuses} 
-            parentDeadline={formData.deadline}
-            parentDeadlineTime={formData.deadlineTime}
           />
         )}
 
