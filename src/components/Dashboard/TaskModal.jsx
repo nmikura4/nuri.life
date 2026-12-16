@@ -505,8 +505,8 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                               onClick={() => handleToggleSubtask(sub.id)}
                               style={{
                                 width: '18px', height: '18px', minWidth: '18px', minHeight: '18px', borderRadius: '4px',
-                                border: '2px solid var(--accent-blue)',
-                                background: sub.isCompleted ? 'var(--accent-blue)' : 'transparent',
+                                border: `2px solid ${sub.isCompleted ? 'var(--btn-solid-bg)' : 'var(--accent-blue)'}`,
+                                background: sub.isCompleted ? 'var(--btn-solid-bg)' : 'transparent',
                                 boxShadow: 'var(--shadow-inner)',
                                 cursor: 'pointer',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',

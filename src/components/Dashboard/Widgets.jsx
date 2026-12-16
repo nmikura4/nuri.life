@@ -222,7 +222,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
             <div key={i} onClick={() => handleDateClick(dateObj)} style={{
               padding: '1px 0',
               borderRadius: '50%',
-              background: isSelected ? 'var(--accent-blue)' : (isToday ? 'var(--card-bg)' : 'transparent'),
+              background: isSelected ? 'var(--btn-solid-bg)' : (isToday ? 'var(--card-bg)' : 'transparent'),
               color: isSelected ? '#fff' : 'var(--text-main)',
               boxShadow: isSelected ? 'var(--shadow-soft)' : (isToday ? 'var(--shadow-inner)' : 'none'),
               cursor: 'pointer',

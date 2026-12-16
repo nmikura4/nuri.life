@@ -65,15 +65,15 @@ body.tb-body:not(.dark-theme) {
   border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .tb-theme button { border: 0; background: transparent; color: var(--text); border-radius: 999px; padding: 3px 11px;
   font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; }
-.tb-theme button.on { background: var(--accent-2); color: #fff; }
+.tb-theme button.on { background: var(--btn-solid-bg); color: #fff; }
 
 .tb-btn {
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid var(--line); background: var(--soft); color: var(--text);
   border-radius: 999px; padding: 4px 14px; font-size: 13px; cursor: pointer; text-decoration: none;
 }
-.tb-btn:hover { background: var(--accent-2); color: #fff; }
-.tb-btn-primary { background: var(--accent-2); color: #fff; border-color: transparent; }
+.tb-btn:hover { background: var(--btn-solid-bg); color: #fff; }
+.tb-btn-primary { background: var(--btn-solid-bg); color: #fff; border-color: transparent; }
 .tb-btn:focus-visible, .tb-theme button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 
 .tb-info { position: relative; display: inline-block; }
@@ -84,7 +84,7 @@ body.tb-body:not(.dark-theme) {
   font: italic 600 12px Georgia, serif; user-select: none;
 }
 .tb-info summary::-webkit-details-marker { display: none; }
-.tb-info[open] summary, .tb-info summary:hover { background: var(--accent-2); color: #fff; border-color: transparent; }
+.tb-info[open] summary, .tb-info summary:hover { background: var(--btn-solid-bg); color: #fff; border-color: transparent; }
 .tb-info ul {
   position: absolute; z-index: 40; top: 28px; left: 0; width: min(560px, 86vw);
   margin: 0; padding: 12px 16px 12px 30px; background: var(--panel-solid); border: 1px solid var(--line);
@@ -100,7 +100,7 @@ body.tb-body:not(.dark-theme) {
 }
 .tb-card b { display: block; font-size: 22px; line-height: 1.2; font-weight: 300; }
 .tb-card small { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; white-space: nowrap; }
-.tb-card-accent { background: var(--accent-2); border-color: transparent; }
+.tb-card-accent { background: var(--btn-solid-bg); border-color: transparent; }
 .tb-card-accent b, .tb-card-accent small { color: #fff; }
 .tb-card-split { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; padding: 10px 6px; }
 .tb-card-split > div + div { border-left: 1px solid var(--line); }
@@ -149,7 +149,7 @@ body.tb-body:not(.dark-theme) {
   color: var(--text); font-size: 12px; cursor: pointer;
 }
 .tb-toc button span { color: var(--muted); margin-left: 3px; }
-.tb-toc button:hover { background: var(--accent-2); color: #fff; }
+.tb-toc button:hover { background: var(--btn-solid-bg); color: #fff; }
 .tb-toc button:hover span { color: #f3efe7; }
 
 /* Панель фильтров */
@@ -176,13 +176,13 @@ body.tb-body:not(.dark-theme) {
   padding: 4px 10px !important; min-height: 0 !important; height: auto !important; font-size: 13px !important;
 }
 .tb .tb-sel .neu-input, .tb .tb-sel .neu-input * { font-weight: 400 !important; }
-.tb .tb-sel.is-set .neu-input { background: var(--accent-2) !important; color: #fff !important; border-color: transparent !important; }
+.tb .tb-sel.is-set .neu-input { background: var(--btn-solid-bg) !important; color: #fff !important; border-color: transparent !important; }
 .tb .tb-sel.is-set .neu-input * { color: #fff !important; }
 .tb .custom-select-dropdown {
   background: var(--panel-solid); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 14px;
 }
 .tb .custom-select-option { font-size: 13px; color: var(--text); }
-.tb .custom-select-option.selected { background: var(--accent-2) !important; color: #fff !important; }
+.tb .custom-select-option.selected { background: var(--btn-solid-bg) !important; color: #fff !important; }
 .tb .custom-select-option:hover { background: var(--soft); }
 
 /* Разделы и таблица */
@@ -193,7 +193,7 @@ body.tb-body:not(.dark-theme) {
 .tb-wrap { border-radius: 16px; overflow: auto; }
 .tb table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 13px; }
 .tb th, .tb td { padding: 5px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-.tb thead th { background: var(--accent-2); font-size: 13px; color: #fff; font-weight: 500; white-space: nowrap; letter-spacing: .02em; }
+.tb thead th { background: var(--btn-solid-bg); font-size: 13px; color: #fff; font-weight: 500; white-space: nowrap; letter-spacing: .02em; }
 .tb tbody tr:last-child td { border-bottom: 0; }
 
 .tb-row { cursor: pointer; }
@@ -224,7 +224,7 @@ body.tb-body:not(.dark-theme) {
 .tb-pill { display: inline-block; font-size: 12px; border-radius: 999px; padding: 0 8px; background: var(--head); color: var(--muted); }
 .tb-pill.soon { background: var(--l2); color: var(--l2t); }
 .tb-pill.late { background: var(--l3); color: var(--l3t); }
-.tb-pill.today { background: var(--accent-2); color: #fff; }
+.tb-pill.today { background: var(--btn-solid-bg); color: #fff; }
 .tb-muted { color: var(--muted); }
 
 .tb-ic { vertical-align: middle; flex: none; }
@@ -269,7 +269,7 @@ body.tb-body:not(.dark-theme) {
   border: 1px solid var(--line); background: var(--soft); color: var(--text);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.tb-fold:hover { background: var(--accent-2); color: #fff; }
+.tb-fold:hover { background: var(--btn-solid-bg); color: #fff; }
 .tb-fold:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 .tb-chart.is-collapsed { padding-bottom: 14px; }
 .tb-chart + .tb-chart { margin-top: 10px; }
@@ -292,7 +292,7 @@ body.tb-body:not(.dark-theme) {
 .tb-fwrap { position: relative; }
 .tb-fcount {
   display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
-  margin-left: 2px; border-radius: 999px; background: #fff; color: var(--accent-2); font-size: 11px; font-weight: 600;
+  margin-left: 2px; border-radius: 999px; background: #fff; color: var(--btn-solid-bg); font-size: 11px; font-weight: 600;
 }
 .tb-fpanel {
   position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; width: min(560px, 90vw);

@@ -297,7 +297,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                       fontSize: '11px',
                       fontWeight: isCurrentHour ? 800 : 700,
                       color: isCurrentHour ? '#ffffff' : 'var(--text-main)',
-                      background: isCurrentHour ? 'var(--accent-blue)' : 'var(--item-bg)',
+                      background: isCurrentHour ? 'var(--btn-solid-bg)' : 'var(--item-bg)',
                       borderRadius: '8px',
                       boxShadow: isCurrentHour ? '0 2px 6px rgba(110, 129, 154, 0.45)' : 'var(--shadow-inner)',
                       transition: 'all 0.2s ease',

@@ -233,7 +233,7 @@ const HabitsView = () => {
                             height: '32px',
                             borderRadius: '50%',
                             border: 'none',
-                            background: isDone ? 'var(--accent-blue)' : 'var(--item-bg)',
+                            background: isDone ? 'var(--btn-solid-bg)' : 'var(--item-bg)',
                             color: isDone ? 'white' : 'transparent',
                             boxShadow: isDone ? 'var(--shadow-soft)' : 'var(--shadow-inner)',
                             display: 'flex',

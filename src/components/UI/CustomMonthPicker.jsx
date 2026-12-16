@@ -99,7 +99,7 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
                   style={{
                     padding: '8px 0',
                     borderRadius: '4px',
-                    background: isSelected ? 'var(--accent-blue)' : 'transparent',
+                    background: isSelected ? 'var(--btn-solid-bg)' : 'transparent',
                     color: isSelected ? '#fff' : 'var(--text-main)',
                     border: isSelected ? '2px solid var(--accent, #0056b3)' : '2px solid transparent',
                     cursor: 'pointer',

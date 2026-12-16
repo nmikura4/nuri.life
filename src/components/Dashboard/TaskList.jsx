@@ -58,8 +58,8 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   onClick={(e) => { e.stopPropagation(); onToggleStatus(task.id, e); }}
                   style={{
                     width: '24px', height: '24px', minWidth: '24px', minHeight: '24px', borderRadius: '8px',
-                    border: '2px solid var(--accent-blue)',
-                    background: isDone(task) ? 'var(--accent-blue)' : 'var(--check-bg, rgba(255, 255, 255, 0.6))',
+                    border: `2px solid ${isDone(task) ? 'var(--btn-solid-bg)' : 'var(--accent-blue)'}`,
+                    background: isDone(task) ? 'var(--btn-solid-bg)' : 'var(--check-bg, rgba(255, 255, 255, 0.6))',
                     boxShadow: 'var(--shadow-inner)',
                     cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',

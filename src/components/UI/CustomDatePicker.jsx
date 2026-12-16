@@ -327,7 +327,7 @@ const CustomDatePicker = ({
                   style={{
                     padding: '6px 0',
                     borderRadius: '8px',
-                    background: isSelected ? 'var(--accent-blue)' : (isToday ? 'var(--card-bg)' : 'transparent'),
+                    background: isSelected ? 'var(--btn-solid-bg)' : (isToday ? 'var(--card-bg)' : 'transparent'),
                     color: isSelected ? '#fff' : 'var(--text-main)',
                     boxShadow: isSelected ? 'var(--shadow-soft)' : (isToday ? 'var(--shadow-inner)' : 'none'),
                     cursor: 'pointer',
