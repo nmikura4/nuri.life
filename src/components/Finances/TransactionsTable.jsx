@@ -218,7 +218,7 @@ const TransactionsTable = () => {
                   if (!isNaN(dateObj.getTime())) {
                     formattedDate = trDate(dateObj, {
                       day: 'numeric', month: 'short', year: 'numeric'
-                    }, 'en-GB');
+                    });
                   }
                 }
 
@@ -325,7 +325,7 @@ const TransactionsTable = () => {
                 if (!isNaN(dateObj.getTime())) {
                   formattedDate = trDate(dateObj, {
                     day: 'numeric', month: 'short', year: 'numeric'
-                  }, 'en-GB');
+                  });
                 }
               }
 

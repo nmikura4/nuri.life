@@ -149,7 +149,7 @@ const TasksChart = ({ tasks }) => {
         </svg>
         {hover && (
           <div className="tb-tip" style={{ left: `${(x(hover.day) / W) * 100}%`, top: `${(yv(Math.max(hover.planned, hover.done || 0)) / H) * 100}%` }}>
-            <b>{trDate(new Date(`${hover.key}T12:00:00`), { day: 'numeric', month: 'long' }, 'en-GB')}</b><br />{tr('Planned')}: {hover.planned}<br />{tr('Done')}: {hover.done ?? '—'}
+            <b>{trDate(new Date(`${hover.key}T12:00:00`), { day: 'numeric', month: 'long' })}</b><br />{tr('Planned')}: {hover.planned}<br />{tr('Done')}: {hover.done ?? '—'}
           </div>
         )}
       </div>

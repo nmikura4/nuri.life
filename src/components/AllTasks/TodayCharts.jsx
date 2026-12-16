@@ -93,7 +93,7 @@ export const DoneDaysChart = ({ chart, now }) => {
             const last = i === list.length - 1;
             return (
               <g key={p.key} className={last ? 'td-day-today' : undefined}>
-                <title>{`${trDate(new Date(`${p.key}T12:00:00`), { day: 'numeric', month: 'short' }, 'en-GB')} — ${tr('done {done}, helper {helper}, designer {designer}, planned {planned}', p)}`}</title>
+                <title>{`${trDate(new Date(`${p.key}T12:00:00`), { day: 'numeric', month: 'short' })} — ${tr('done {done}, helper {helper}, designer {designer}, planned {planned}', p)}`}</title>
                 <rect x={L + slot * i} y={T} width={slot} height={H - T - B} className="td-hit" />
                 {SERIES.map(([k, cls], j) => p[k] > 0 && (
                   <rect key={k} x={x0 + bw * j} y={yv(p[k])} width={bw - 1} height={yv(0) - yv(p[k])} rx={1.5} className={cls} />

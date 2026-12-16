@@ -2,14 +2,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from '@babel/parser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ru from './ru';
 import en from './en';
-import { getLanguage, numberLocale, pluralIndex, setLanguage, subscribeLanguage, tr, trDate, trMonth, trRecurrence, trValue } from './index';
+import { getLanguage, pluralIndex, setLanguage, subscribeLanguage, tr, trDate, trMonth, trRecurrence, trValue } from './index';
 import { leftLabel, buildSections } from '../utils/tasksBoard';
 import { fileWord, editAction, addAction } from '../utils/allTasks';
 
-afterEach(() => setLanguage(''));
+afterEach(() => setLanguage('ru'));
 
 /** Все файлы кода, кроме тестов и самих словарей */
 const sources = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(e => {
@@ -99,17 +99,31 @@ describe('словари', () => {
 });
 
 describe('язык', () => {
-  it('не выбран - текст как в коде, без служебного хвоста', () => {
-    expect(getLanguage()).toBe('');
-    expect(tr('Save Task')).toBe('Save Task');
-    expect(tr('Отмена')).toBe('Отмена');
-    expect(tr('None##pattern')).toBe('None');
-    expect(tr('{n} tasks remaining.', { n: 1 })).toBe('1 tasks remaining.');
-    expect(trValue('todo')).toBe('todo');
-    expect(numberLocale()).toBe('en-US');
+  it('не выбран - русский, в браузере ничего не записано', async () => {
+    localStorage.clear();
+    vi.resetModules();
+    const fresh = await import('./index');
+    expect(fresh.getLanguage()).toBe('ru');
+    expect(document.documentElement.lang).toBe('ru');
+    expect([fresh.tr('Save Task'), fresh.tr('Отмена'), fresh.trValue('todo'), fresh.numberLocale()]).toEqual(['Сохранить', 'Отмена', 'не начата', 'ru-RU']);
+    expect(localStorage.getItem('nuri_language')).toBe(null);
   });
 
-  it('выбор запоминается и сообщается подписчикам, чужое значение не принимается', () => {
+  it('прежний выбор английского сохраняется', async () => {
+    localStorage.setItem('nuri_language', 'en');
+    vi.resetModules();
+    const fresh = await import('./index');
+    expect([fresh.getLanguage(), fresh.tr('Отмена')]).toEqual(['en', 'Cancel']);
+  });
+
+  it('служебный хвост на экран не попадает', () => {
+    setLanguage('en');
+    expect(tr('Save Task')).toBe('Save Task');
+    expect(tr('None##pattern')).toBe('None');
+  });
+
+  it('выбор запоминается и сообщается подписчикам, вместо чужого значения - русский', () => {
+    setLanguage('en');
     let calls = 0;
     const off = subscribeLanguage(() => { calls++; });
     setLanguage('ru');
@@ -118,9 +132,8 @@ describe('язык', () => {
     expect(tr('Save Task')).toBe('Сохранить');
     setLanguage('en');
     expect(tr('Отмена')).toBe('Cancel');
-    expect(tr('Save Task')).toBe('Save Task');
     setLanguage('de');
-    expect(getLanguage()).toBe('');
+    expect(getLanguage()).toBe('ru');
     off();
     expect(calls).toBe(3);
   });
@@ -140,11 +153,11 @@ describe('язык', () => {
     const date = new Date(2026, 11, 16);
     const full = { day: 'numeric', month: 'long', year: 'numeric' };
     setLanguage('ru');
-    expect(trDate(date, full, 'en-GB')).toBe('16 декабря 2026');
-    expect(trMonth(date, 'long', 'en-US')).toBe('Декабрь');
+    expect(trDate(date, full)).toBe('16 декабря 2026');
+    expect(trMonth(date, 'long')).toBe('Декабрь');
     setLanguage('en');
-    expect(trDate(date, full, 'ru-RU')).toBe('16 December 2026');
-    expect(trMonth(date, 'long', 'ru-RU')).toBe('December');
+    expect(trDate(date, full)).toBe('16 December 2026');
+    expect(trMonth(date, 'long')).toBe('December');
   });
 });
 

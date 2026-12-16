@@ -150,7 +150,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
   const [displayYear, setDisplayYear] = useState(today.getFullYear());
   const [displayMonth, setDisplayMonth] = useState(today.getMonth());
   
-  const monthName = trMonth(new Date(displayYear, displayMonth), 'long', 'default');
+  const monthName = trMonth(new Date(displayYear, displayMonth), 'long');
   
   const goToPrevMonth = () => {
     if (displayMonth === 0) {
@@ -202,7 +202,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {selectedDate && (
-            <button onClick={() => onSelectDate(null)} style={{ display: 'flex', alignItems: 'center', background: 'var(--accent-coral)', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}>
+            <button onClick={() => onSelectDate(null)} style={{ display: 'flex', alignItems: 'center', background: 'var(--btn-danger-bg)', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}>
               <X size={12} style={{ marginRight: '2px' }} /> {tr('Clear')}
             </button>
           )}
@@ -257,7 +257,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
 export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, onSelectDate, onToggleCalendar }) => {
   const [viewMode, setViewMode] = useState('weekly');
   const referenceDate = selectedDate || new Date();
-  const currentMonthName = trMonth(referenceDate, 'long', 'en-US');
+  const currentMonthName = trMonth(referenceDate, 'long');
   const currentDateNum = referenceDate.getDate();
 
   const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
@@ -276,7 +276,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
       const isSelected = selectedDate ? d.toDateString() === selectedDate.toDateString() : d.toDateString() === new Date().toDateString();
       return {
         dateObj: d,
-        day: trDate(d, { weekday: 'short' }, 'en-US'),
+        day: trDate(d, { weekday: 'short' }),
         date: d.getDate(),
         active: isSelected,
         offset: i === 3 ? '-2px' : (i === 2 || i === 4 ? '0px' : (i === 1 || i === 5 ? '5px' : '15px'))
@@ -290,7 +290,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
     const d = new Date(referenceDate.getFullYear(), i, 1);
     return {
       index: i,
-      month: trMonth(d, 'short', 'en-US'),
+      month: trMonth(d, 'short'),
       active: referenceDate.getMonth() === i
     };
   });
@@ -412,7 +412,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                       borderRadius: '50%',
                       fontSize: '14px',
                       fontWeight: 700,
-                      background: item.active ? 'var(--primary-gradient)' : 'transparent',
+                      background: item.active ? 'var(--btn-solid-bg)' : 'transparent',
                       color: item.active ? '#fff' : 'var(--text-main)',
                       boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                       marginTop: item.active ? '-2px' : '0'
@@ -453,7 +453,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  background: item.active ? 'var(--primary-gradient)' : 'transparent',
+                  background: item.active ? 'var(--btn-solid-bg)' : 'transparent',
                   color: item.active ? '#fff' : 'var(--text-main)',
                   boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                   transition: 'all 0.2s'

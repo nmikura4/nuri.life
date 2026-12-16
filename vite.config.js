@@ -27,6 +27,7 @@ export default defineConfig({
   plugins: [react(), spaFallbackPlugin()],
   test: {
     include: ['src/**/*.test.{js,jsx}'],
+    setupFiles: ['src/testSetup.js'],
   },
   server: {
     // Only this computer by default. For a phone on the same Wi-Fi run `npm run dev -- --host` temporarily.

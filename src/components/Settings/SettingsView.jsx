@@ -17,7 +17,7 @@ import { getLanguage, tr, trMark, trValue } from '../../i18n';
 
 const LANGUAGE_NAMES = { ru: 'Русский', en: 'English' };
 
-/** Язык интерфейса (N69). Пока не выбран, страницы остаются на том языке, на каком сделаны */
+/** Язык интерфейса (N69). Пока не выбран - русский */
 const LanguageSettings = ({ onChange }) => (
   <div style={{ background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
     <h2 id="settings-language" style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>Язык / Language</h2>

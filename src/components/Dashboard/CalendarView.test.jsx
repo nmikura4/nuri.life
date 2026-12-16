@@ -2,6 +2,9 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
 import CalendarView from './CalendarView';
+import { setLanguage } from '../../i18n';
+
+setLanguage('ru'); // подписи в этих проверках русские
 
 // N56: календарь открывается на неделе; День/Неделя/Месяц, листание, линия «сейчас»
 const TASKS = [

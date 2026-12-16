@@ -159,7 +159,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           </div>
           <div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)' }}>
-              {isToday ? tr('Сегодня') : trDate(dateObj, { weekday: 'long', day: 'numeric', month: 'long' }, 'ru-RU')}
+              {isToday ? tr('Сегодня') : trDate(dateObj, { weekday: 'long', day: 'numeric', month: 'long' })}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
               {totalCount === 0 ? tr('Нет задач') : tr('Задач: {total} • Готово: {done}', { total: totalCount, done: completedCount })}
@@ -613,7 +613,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             >
               {/* Current time pill badge */}
               <div style={{
-                background: 'var(--l3, var(--accent-coral))',
+                background: 'var(--l3, var(--btn-danger-bg))',
                 color: 'var(--l3t, #fff)',
                 fontSize: '9px',
                 fontWeight: 800,

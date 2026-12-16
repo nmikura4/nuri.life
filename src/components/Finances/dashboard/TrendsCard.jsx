@@ -49,7 +49,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
     for (let i = count - 1; i >= 0; i--) {
       const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = trMonth(d, 'short', 'en-US');
+      const label = trMonth(d, 'short');
       monthsMap[key] = { name: label, Income: 0, Expenses: 0, sortKey: key };
     }
 

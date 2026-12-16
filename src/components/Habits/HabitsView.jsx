@@ -196,7 +196,7 @@ const HabitsView = () => {
                       <div style={{ flex: 1, height: '6px', background: 'var(--item-bg)', borderRadius: '3px', overflow: 'hidden' }}>
                         <div style={{ height: '100%', background: 'var(--accent-green)', width: `${successRate}%` }}></div>
                       </div>
-                      <span style={{ color: successRate >= 80 ? 'var(--accent-green)' : 'inherit' }}>{successRate}%</span>
+                      <span style={{ color: successRate >= 80 ? 'var(--text-green)' : 'inherit' }}>{successRate}%</span>
                     </div>
                   );
                 })()}
@@ -223,7 +223,7 @@ const HabitsView = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   {currentWeekDays.map(({ dateStr, dateObj }) => {
                     const isDone = habit.logs && habit.logs[dateStr];
-                    const dayName = trDate(dateObj, { weekday: 'short' }, 'en-US').charAt(0).toUpperCase();
+                    const dayName = trDate(dateObj, { weekday: 'short' }).charAt(0).toUpperCase();
                     return (
                       <div key={dateStr} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{dayName}</span>

@@ -1,7 +1,6 @@
 /**
  * Язык интерфейса (N69). Ключ словаря - сам текст в коде, на том языке, на каком он написан.
- * - язык не выбран ('') - текст показывается как написан (так сайт выглядел до переключателя);
- * - 'ru' - русский вариант из ru.js, 'en' - английский из en.js.
+ * 'ru' - русский вариант из ru.js, 'en' - английский из en.js; пока язык не выбран - русский (шеф 16.12).
  * Одинаковые слова с разным смыслом различает хвост «##что это»: tr('None##pattern'); на экран хвост не попадает.
  * Переводится только показ: в базу, в просьбы к компьютеру и в выгрузки идут исходные значения.
  */
@@ -14,16 +13,17 @@ const STORAGE_KEY = 'nuri_language';
 const DICT = { ru, en };
 const LOCALE = { ru: 'ru-RU', en: 'en-GB' };
 
-const valid = (lang) => (LANGUAGES.includes(lang) ? lang : '');
+const DEFAULT = 'ru';
+const valid = (lang) => (LANGUAGES.includes(lang) ? lang : DEFAULT);
 let current = valid(safeStorage.getItem(STORAGE_KEY, ''));
 const listeners = new Set();
 
 const applyToPage = () => {
-  if (typeof document !== 'undefined') document.documentElement.lang = current || 'en';
+  if (typeof document !== 'undefined') document.documentElement.lang = current;
 };
 applyToPage();
 
-/** Выбранный язык: 'ru', 'en' или '' - не выбирали */
+/** Язык интерфейса: 'ru' или 'en' */
 export const getLanguage = () => current;
 
 export const setLanguage = (lang) => {
@@ -57,7 +57,7 @@ const fill = (text, params) => (params ? text.replace(/\{(\w+)\}/g, (all, name) 
 /** Текст на выбранном языке. Формы множественного числа (массив в словаре) выбираются по params.n. */
 export const tr = (key, params) => {
   if (typeof key !== 'string' || !key) return key;
-  const found = current ? own(DICT[current], key) : undefined;
+  const found = own(DICT[current], key);
   const text = Array.isArray(found) ? found[pluralIndex(current, params?.n)] : found;
   return fill(text ?? key.replace(/##.*$/, ''), params);
 };
@@ -77,23 +77,22 @@ const VALUES = {
   low: trMark('low##value'), medium: trMark('medium##value'), high: trMark('high##value'),
 };
 export const trValue = (value) => {
-  if (!current || typeof value !== 'string') return value;
+  if (typeof value !== 'string') return value;
   const key = own(VALUES, value.toLowerCase().replace(/[\s_-]+/g, '')); // в старых записях бывает 'To-do', 'In progress', 'High'
   return key ? tr(key) : value;
 };
 
 /**
- * Дата на выбранном языке; пока язык не выбран - в прежней локали fallback.
- * По-русски без «г.» в конце: «16 декабря 2026».
+ * Дата на выбранном языке. По-русски без «г.» в конце: «16 декабря 2026».
  */
-export const trDate = (date, options, fallback) => {
-  const text = date.toLocaleDateString(current ? LOCALE[current] : fallback, options);
+export const trDate = (date, options) => {
+  const text = date.toLocaleDateString(LOCALE[current], options);
   return current === 'ru' ? text.replace(/\s?г\.$/, '') : text;
 };
 
 /** Название месяца отдельно от числа: «Декабрь», «December» (style: 'long' или 'short') */
-export const trMonth = (date, style, fallback) => {
-  const text = date.toLocaleDateString(current ? LOCALE[current] : fallback, { month: style });
+export const trMonth = (date, style) => {
+  const text = date.toLocaleDateString(LOCALE[current], { month: style });
   return current === 'ru' ? text.charAt(0).toUpperCase() + text.slice(1).replace('.', '') : text;
 };
 
