@@ -33,7 +33,7 @@ service cloud.firestore {
       // She may read, add and change tasks, notes, transactions, habits, goals and finance categories, and read and
       // extend two finance lists in settings/global. She can never delete, and a change can never drop an earlier list
       // item or habit mark (miaKeeps). She never reaches the AI key, delegates, taskActions (so nothing of hers gets
-      // into ЗАДАЧИ.md through the sync service) or any other collection.
+      // into ЗАДАЧИ.md through the sync service) or any other collection, except reading two of them (below).
       match /{coll}/{docId} {
         allow get, list: if isMia(userId) && coll in ['tasks', 'notes', 'transactions', 'categories', 'habits', 'goals'];
         allow create: if isMia(userId) && coll in ['tasks', 'notes', 'transactions', 'categories', 'habits', 'goals']
@@ -58,6 +58,15 @@ service cloud.firestore {
           && miaMark(request.resource.data) && request.resource.data.mia.added == false
           && namesKept(request.resource.data, resource.data, 'counterparties')
           && namesKept(request.resource.data, resource.data, 'persons');
+      }
+
+      // Read only: the coach's chat history and the Projects tab. The board's «notes» and «rules» parts stay closed,
+      // and the collection cannot be listed - she takes the documents named in taskBoard/meta one by one.
+      match /ai_chat/{docId} {
+        allow get: if isMia(userId) && docId == 'history';
+      }
+      match /taskBoard/{docId} {
+        allow get: if isMia(userId) && !(docId in ['notes', 'rules']) && !(resource.data.get('part', '') in ['notes', 'rules']);
       }
     }
 
@@ -115,6 +124,11 @@ service cloud.firestore {
     function miaKeeps(coll, n, o) {
       let changed = n.diff(o).affectedKeys();
       return (!(coll in ['tasks', 'transactions']) || !changed.hasAny(['recurrence', 'recurrenceEndDate']) || repeatOk(n))
+        && (!(coll in ['tasks', 'notes', 'transactions']) || !changed.hasAny(['tags']) || itemsKept(n, o, 'tags'))
+        && (coll != 'tasks' || ((!changed.hasAny(['linkedNotes']) || itemsKept(n, o, 'linkedNotes')) && rowsKept(n, o, 'subtasks', 'title')))
+        && (coll != 'notes' || (!changed.hasAny(['type', 'canvasImage', 'inkScene', 'excalidrawScene', 'tldrawSnapshot'])
+            && (!changed.hasAny(['linkedTasks']) || itemsKept(n, o, 'linkedTasks'))
+            && (!changed.hasAny(['content']) || !(n.content in ['', '<p><br></p>']))))
         && (coll != 'habits' || (changed.hasOnly(['name', 'desc', 'frequency', 'color', 'archived', 'logs', 'mia'])
             && marksKept(n.logs, o.get('logs', {}))))
         && (coll != 'goals' || changed.hasOnly(['title', 'horizon', 'sphere', 'done', 'updatedAt', 'mia']))
@@ -132,6 +146,11 @@ service cloud.firestore {
       return n == o || (n is map && n.keys().hasAll(o.keys()) && n.diff(o).affectedKeys().size() == 1
         && n.values().toSet().difference(o.values().toSet()).hasOnly([true, false])
         && (n.size() == o.size() || n.keys().removeAll(o.keys())[0].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    // Plain list (tags, links): everything that was there is still there. An old record may hold one tag as a string
+    function itemsKept(n, o, k) {
+      return n[k] is list && (o.get(k, null) in [null, ''] || (o[k] is list && n[k].hasAll(o[k])) || (o[k] is string && o[k] in n[k]));
     }
 
     // List of rows {id, <label>, ...}: one write adds one row or changes one row, which keeps its id and all its fields
