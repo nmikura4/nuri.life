@@ -98,6 +98,8 @@
 /* Форма задачи: кнопки прилипают к низу окна и видны без прокрутки (N66).
    Отрицательные отступы закрывают нижний отступ карточки (.responsive-card на телефоне - 16px 14px) */
 .task-form-card { scroll-padding: 16px 0 96px; }
+/* на узком экране index.css красит все тёмные панели в #121b2f; у страницы задач своя палитра - форма и низ одного цвета */
+body.dark-theme .task-form-card.glass-panel { background: var(--solid-card-bg) !important; }
 .task-form-actions {
   position: sticky;
   bottom: -24px;
