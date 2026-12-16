@@ -166,7 +166,7 @@ const WelcomeCard = ({
               left: theme === 'dark' ? 'calc(100% - 28px)' : '4px',
               transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
             }}>
-              {theme === 'dark' ? <Moon size={14} color="var(--accent-blue)" /> : <Sun size={14} color="#b89a6e" />}
+              {theme === 'dark' ? <Moon size={14} color="var(--text-blue)" /> : <Sun size={14} color="#b89a6e" />}
             </div>
           </button>
         </div>
@@ -219,7 +219,7 @@ const WelcomeCard = ({
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '6px 12px', border: 'none', borderRadius: '12px', cursor: 'pointer',
                 background: viewMode === 'list' ? 'var(--card-bg)' : 'transparent',
-                color: viewMode === 'list' ? 'var(--accent-blue)' : 'var(--text-muted)',
+                color: viewMode === 'list' ? 'var(--text-blue)' : 'var(--text-muted)',
                 boxShadow: viewMode === 'list' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>
@@ -231,7 +231,7 @@ const WelcomeCard = ({
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '6px 12px', border: 'none', borderRadius: '12px', cursor: 'pointer',
                 background: viewMode === 'kanban' ? 'var(--card-bg)' : 'transparent',
-                color: viewMode === 'kanban' ? 'var(--accent-blue)' : 'var(--text-muted)',
+                color: viewMode === 'kanban' ? 'var(--text-blue)' : 'var(--text-muted)',
                 boxShadow: viewMode === 'kanban' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>

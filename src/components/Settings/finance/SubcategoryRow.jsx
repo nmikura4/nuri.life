@@ -38,7 +38,7 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
             style={{ flex: 1, padding: '6px 12px', minHeight: '32px' }}
             autoFocus
           />
-          <button onClick={() => ed.saveEditSubcat(cat, sub.id)} style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer' }}>
+          <button onClick={() => ed.saveEditSubcat(cat, sub.id)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer' }}>
             <Check size={18} />
           </button>
           <button onClick={() => ed.setEditingSubcatId(null)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
@@ -58,7 +58,7 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
           <button onClick={() => ed.startEditSubcat(sub)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}>
             <Edit2 size={14} />
           </button>
-          <button onClick={() => ed.handleDeleteSubcat(cat, sub.id)} style={{ background: 'none', border: 'none', color: 'var(--accent-coral)', cursor: 'pointer', padding: '6px' }}>
+          <button onClick={() => ed.handleDeleteSubcat(cat, sub.id)} style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px' }}>
             <Trash2 size={14} />
           </button>
         </div>

@@ -100,7 +100,7 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
                     borderRadius: '4px',
                     background: isSelected ? 'var(--accent-blue)' : 'transparent',
                     color: isSelected ? '#fff' : 'var(--text-main)',
-                    border: isSelected ? '2px solid #0056b3' : '2px solid transparent',
+                    border: isSelected ? '2px solid var(--accent, #0056b3)' : '2px solid transparent',
                     cursor: 'pointer',
                     fontSize: '14px',
                     fontWeight: isSelected ? 700 : 500
@@ -119,8 +119,8 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <button onClick={handleClear} style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer', fontSize: '14px' }}>Clear</button>
-            <button onClick={handleThisMonth} style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer', fontSize: '14px' }}>This month</button>
+            <button onClick={handleClear} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', fontSize: '14px' }}>Clear</button>
+            <button onClick={handleThisMonth} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', fontSize: '14px' }}>This month</button>
           </div>
         </GlassCard>
       )}

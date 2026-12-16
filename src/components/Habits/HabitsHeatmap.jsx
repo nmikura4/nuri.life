@@ -87,7 +87,7 @@ const HabitsHeatmap = ({ habits = [] }) => {
         <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600, color: 'var(--text-main)' }}>Activity (Last 90 Days)</h3>
         <div style={{ display: 'flex', gap: '15px', fontSize: '13px', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
           <div>Total done: <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{totalCompletions}</span></div>
-          <div>Global streak: <span style={{ fontWeight: 700, color: 'var(--accent-coral)' }}>{globalStreak} 🔥</span></div>
+          <div>Global streak: <span style={{ fontWeight: 700, color: 'var(--text-coral)' }}>{globalStreak} 🔥</span></div>
         </div>
       </div>
 

@@ -40,7 +40,7 @@ const RecurringDueBanner = ({ allTransactions, onProcessRecurring }) => {
   return (
     <GlassCard style={{ padding: '20px', background: 'var(--accent-cream)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px', flexWrap: 'wrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-        <Clock size={24} color="var(--accent-coral)" />
+        <Clock size={24} color="var(--text-coral)" />
         <div>
           <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-main)', margin: 0 }}>Recurring Transactions Due</h3>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>You have {dueRecurring.length} recurring transaction(s) pending for today or earlier.</p>

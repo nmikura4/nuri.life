@@ -88,7 +88,7 @@ const CategoryPickerModal = ({
                       background: type === 'expense' ? 'var(--solid-card-bg)' : 'transparent', 
                       fontWeight: type === 'expense' ? 700 : 500, 
                       fontSize: '12px', 
-                      color: type === 'expense' ? 'var(--accent-coral)' : 'var(--text-main)', 
+                      color: type === 'expense' ? 'var(--text-coral)' : 'var(--text-main)', 
                       boxShadow: type === 'expense' ? 'var(--shadow-soft)' : 'none', 
                       transition: 'all 0.2s ease' 
                     }}
@@ -106,7 +106,7 @@ const CategoryPickerModal = ({
                       background: type === 'income' ? 'var(--solid-card-bg)' : 'transparent', 
                       fontWeight: type === 'income' ? 700 : 500, 
                       fontSize: '12px', 
-                      color: type === 'income' ? 'var(--accent-blue)' : 'var(--text-main)', 
+                      color: type === 'income' ? 'var(--text-blue)' : 'var(--text-main)', 
                       boxShadow: type === 'income' ? 'var(--shadow-soft)' : 'none', 
                       transition: 'all 0.2s ease' 
                     }}
@@ -239,7 +239,7 @@ const CategoryPickerModal = ({
                             height: '28px', 
                             borderRadius: '8px', 
                             background: isSelected ? 'var(--accent-blue)' : 'var(--item-bg-hover)', 
-                            color: isSelected ? '#ffffff' : (type === 'expense' ? 'var(--accent-coral)' : 'var(--accent-blue)'),
+                            color: isSelected ? '#ffffff' : (type === 'expense' ? 'var(--text-coral)' : 'var(--text-blue)'),
                             display: 'flex', 
                             alignItems: 'center', 
                             justifyContent: 'center',

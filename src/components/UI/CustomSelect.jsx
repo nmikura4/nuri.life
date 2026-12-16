@@ -195,7 +195,7 @@ const CustomSelect = ({
                   gap: '8px',
                   padding: '8px 16px',
                   cursor: 'pointer',
-                  color: opt.value === value ? 'var(--accent-blue)' : 'var(--text-main)',
+                  color: opt.value === value ? 'var(--text-blue)' : 'var(--text-main)',
                   fontWeight: opt.value === value ? 700 : 500,
                   fontSize: '13px',
                   transition: 'background 0.2s ease',

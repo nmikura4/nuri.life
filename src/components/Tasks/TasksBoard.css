@@ -1,7 +1,7 @@
 /* Страница Tasks — дизайн таблицы задач (ЗАДАЧИ.html): палитра серо-голубая, шрифт Inter,
    карточки-итоги, график, разделы с раскрывающимися строками.
-   Пока страница открыта, на body висит класс .tb-body: фон и токены приложения переключаются на эту палитру,
-   чтобы сайдбар и модальные окна выглядели так же. На других страницах ничего не меняется. */
+   Пока страница открыта, на body висит класс .tb-body: в светлой теме фон и токены приложения переключаются
+   на эту палитру, чтобы сайдбар и модальные окна выглядели так же. Тёмная тема у всего сайта одна (index.css, N68). */
 
 /* Inter — SIL Open Font License 1.1, текст лицензии: ./fonts/Inter-OFL.txt */
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
@@ -18,7 +18,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* ---------- Палитра ---------- */
-body.tb-body {
+body.tb-body:not(.dark-theme) {
   --bg1: #f3efe7; --bg2: #e9e2d6; --bg3: #d9cfbf;
   --panel: rgba(250, 247, 240, .72); --panel-solid: #f8f5ee; --line: rgba(150, 135, 110, .25);
   --head: rgba(220, 210, 193, .5); --text: #333b46; --muted: #6f737a; --accent: #5e7089; --accent-2: #6e819a;
@@ -37,19 +37,7 @@ body.tb-body {
   background: radial-gradient(120% 90% at 55% 20%, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%) fixed;
   color: var(--text);
 }
-body.tb-body.dark-theme {
-  --bg1: #2a333a; --bg2: #1c2328; --bg3: #141a1e;
-  --panel: rgba(44, 54, 61, .66); --panel-solid: #26303a; --line: rgba(165, 181, 191, .18);
-  --head: rgba(136, 157, 169, .16); --text: #e1e6e9; --muted: #a5b5bf; --accent: #b9c5cb; --accent-2: #889da9;
-  --soft: rgba(136, 157, 169, .08); --shadow: 0 8px 28px rgba(0, 0, 0, .35);
-  --p1: #2f4250; --p1t: #c4d6e2; --p2: #4a3431; --p2t: #e7c3bb; --p3: #463f2c; --p3t: #e3d6ab;
-  --l2: #4a432c; --l2t: #e9dcae; --l3: #4c3530; --l3t: #efc6b5;
-  --c-total: #9fb6c3; --c-done: #7cc79e;
-  --i-todo: #9aabb5; --i-progress: #b9c5cb; --i-done: #7cc79e;
-  --item-bg-hover: rgba(136, 157, 169, .16);
-  --shadow-color: rgba(0, 0, 0, .5); --highlight-color: rgba(255, 255, 255, .04);
-  --shadow-modal: 0 10px 30px rgba(0, 0, 0, .4);
-}
+/* тёмная палитра - в src/index.css (body.dark-theme): с N68 она общая для всего сайта */
 
 /* ---------- Основа ---------- */
 .tb {

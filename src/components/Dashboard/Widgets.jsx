@@ -97,7 +97,7 @@ export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
       <div style={{ position: 'relative', width: '110px', height: '110px', margin: 'auto 0' }}>
         <svg width="110" height="110" viewBox="0 0 120 120" style={{ transform: 'rotate(-90deg)' }}>
           <circle 
-            cx="60" cy="60" r={radius} fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="10" 
+            cx="60" cy="60" r={radius} fill="none" stroke="var(--ring-track, rgba(255,255,255,0.5))" strokeWidth="10" 
             style={{ filter: 'drop-shadow(2px 4px 6px rgba(0,0,0,0.1))', cursor: 'pointer', pointerEvents: 'stroke' }} 
             onPointerMove={(e) => handleMouseMove(e, `Remaining: ${totalTasks - doneTasks}`)}
             onPointerLeave={handleMouseLeave}
@@ -232,7 +232,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
               minHeight: '22px',
               justifyContent: 'center'
             }}>
-              <span style={{ fontSize: '11px', lineHeight: '14px', color: isToday && !isSelected ? 'var(--accent-coral)' : 'inherit' }}>
+              <span style={{ fontSize: '11px', lineHeight: '14px', color: isToday && !isSelected ? 'var(--text-coral)' : 'inherit' }}>
                 {dateObj.getDate()}
               </span>
               {(() => {
@@ -377,7 +377,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
           <h1 className="calendar-title" style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-main)', margin: 0, lineHeight: 1, letterSpacing: '-0.5px' }}>
             {viewMode === 'weekly' ? currentMonthName : referenceDate.getFullYear()}
           </h1>
-          <h1 className="calendar-title" style={{ fontSize: '28px', fontWeight: 800, color: 'var(--accent-coral)', margin: 0, lineHeight: 1, flexShrink: 0 }}>
+          <h1 className="calendar-title" style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-coral)', margin: 0, lineHeight: 1, flexShrink: 0 }}>
             {viewMode === 'weekly' ? currentDateNum : currentMonthName.substring(0,3)}
           </h1>
         </div>
@@ -498,7 +498,7 @@ export const PomodoroWidget = () => {
     <GlassCard className="responsive-card dashboard-widget-card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '260px', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>Focus Timer</h3>
-        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--accent-coral)' : 'var(--accent-green)', background: mode === 'work' ? 'rgba(156, 124, 94, 0.15)' : 'rgba(164, 201, 229, 0.2)', padding: '3px 8px', borderRadius: '10px' }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--text-coral)' : 'var(--accent-green)', background: mode === 'work' ? 'rgba(156, 124, 94, 0.15)' : 'rgba(164, 201, 229, 0.2)', padding: '3px 8px', borderRadius: '10px' }}>
           {mode === 'work' ? 'WORK' : 'BREAK'}
         </span>
       </div>

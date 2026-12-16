@@ -68,8 +68,8 @@ const InitialBalanceModal = ({ initialBalance, initialCardBalance, initialCashBa
           </div>
 
           <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <AmountInput Icon={CreditCard} label="Card" labelColor="var(--accent-blue)" value={cardStartInput} onChange={setCardStartInput} currencyCode={currencyCode} autoFocus />
-            <AmountInput Icon={Banknote} label="Cash" labelColor="#10b981" value={cashStartInput} onChange={setCashStartInput} currencyCode={currencyCode} />
+            <AmountInput Icon={CreditCard} label="Card" labelColor="var(--text-blue)" value={cardStartInput} onChange={setCardStartInput} currencyCode={currencyCode} autoFocus />
+            <AmountInput Icon={Banknote} label="Cash" labelColor="var(--text-ok, #10b981)" value={cashStartInput} onChange={setCashStartInput} currencyCode={currencyCode} />
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
               <button type="button" className="pill-btn" onClick={onClose}>

@@ -37,7 +37,7 @@ const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
           style={{ width: '115px', padding: '6px 12px', minHeight: '32px', fontSize: '14px', boxSizing: 'border-box' }}
         />
       )}
-      <button onClick={() => ed.saveEdit(cat)} style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer', padding: '4px' }}>
+      <button onClick={() => ed.saveEdit(cat)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', padding: '4px' }}>
         <Check size={18} />
       </button>
       <button onClick={() => ed.setEditingCatId(null)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px' }}>
@@ -70,7 +70,7 @@ const CategoryHeader = ({ cat, ed }) => (
       <button onClick={() => ed.startEdit(cat)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}>
         <Edit2 size={15} />
       </button>
-      <button onClick={() => ed.handleDelete(cat.id)} style={{ background: 'none', border: 'none', color: 'var(--accent-coral)', cursor: 'pointer', padding: '6px' }}>
+      <button onClick={() => ed.handleDelete(cat.id)} style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px' }}>
         <Trash2 size={15} />
       </button>
     </div>

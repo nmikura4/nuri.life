@@ -192,7 +192,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                     )}
                     <button 
                       onClick={(e) => { e.stopPropagation(); onSaveNote({ ...note, pinned: !note.pinned }); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.pinned ? 'var(--accent-coral)' : 'var(--text-muted)', padding: '4px', opacity: note.pinned ? 1 : 0.4 }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.pinned ? 'var(--text-coral)' : 'var(--text-muted)', padding: '4px', opacity: note.pinned ? 1 : 0.4 }}
                       title={note.pinned ? "Unpin note" : "Pin note"}
                     >
                       <Pin size={16} fill={note.pinned ? 'currentColor' : 'none'} />

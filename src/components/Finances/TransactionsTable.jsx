@@ -124,7 +124,7 @@ const TransactionsTable = () => {
           >
             <div 
               title={`Income for selected period: ${periodIncome > 0 ? '+' : ''}${formatMoney(periodIncome)}`}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--accent-blue)' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--text-blue)' }}
             >
               <ArrowUpRight size={15} strokeWidth={2.5} />
               <span>{periodIncome > 0 ? '+' : ''}{formatMoney(periodIncome)}</span>
@@ -132,7 +132,7 @@ const TransactionsTable = () => {
             <div style={{ width: '1px', height: '14px', background: 'var(--card-border)', opacity: 0.8 }} />
             <div 
               title={`Expenses for selected period: ${periodExpense > 0 ? '-' : ''}${formatMoney(periodExpense)}`}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--accent-coral)' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--text-coral)' }}
             >
               <ArrowDownRight size={15} strokeWidth={2.5} />
               <span>{periodExpense > 0 ? '-' : ''}{formatMoney(periodExpense)}</span>
@@ -230,12 +230,12 @@ const TransactionsTable = () => {
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', background: 'var(--item-bg)', padding: '4px 10px', borderRadius: '10px', fontSize: '12.5px', fontWeight: 600 }}>
                         {subcat ? (
                           <>
-                            <SubcatIcon size={13} color={t.type === 'income' ? 'var(--accent-blue)' : 'var(--accent-coral)'} />
+                            <SubcatIcon size={13} color={t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)'} />
                             {cat?.name} → {subcat.name}
                           </>
                         ) : (
                           <>
-                            <CatIcon size={13} color={t.type === 'income' ? 'var(--accent-blue)' : 'var(--accent-coral)'} />
+                            <CatIcon size={13} color={t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)'} />
                             {cat?.name || 'Uncategorized'}
                           </>
                         )}
@@ -258,7 +258,7 @@ const TransactionsTable = () => {
                         )}
                         {t.file && t.file.url && (
                           <div style={{ marginTop: '2px' }}>
-                            <a href={t.file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--accent-blue)', textDecoration: 'none', background: 'var(--item-bg)', padding: '3px 8px', borderRadius: '8px' }}>
+                            <a href={t.file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--text-blue)', textDecoration: 'none', background: 'var(--item-bg)', padding: '3px 8px', borderRadius: '8px' }}>
                               <Paperclip size={12} /> {t.file.name || 'Attachment'}
                             </a>
                           </div>
@@ -267,7 +267,7 @@ const TransactionsTable = () => {
                     </td>
                     <td style={{ textAlign: 'right', fontWeight: 600, fontSize: '14px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
-                        <span style={{ color: t.type === 'income' ? 'var(--accent-blue)' : 'var(--accent-coral)' }}>
+                        <span style={{ color: t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)' }}>
                           {t.type === 'income' ? '+' : '-'}{formatMoney(Number(t.amount))}
                         </span>
                         <span 
@@ -297,7 +297,7 @@ const TransactionsTable = () => {
                         <button onClick={() => openEditTransaction(t)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--text-muted)' }}>
                           <Edit2 size={15} />
                         </button>
-                        <button onClick={() => handleDeleteTransaction(t.id)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--accent-coral)' }}>
+                        <button onClick={() => handleDeleteTransaction(t.id)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--text-coral)' }}>
                           <Trash2 size={15} />
                         </button>
                       </div>
@@ -347,14 +347,14 @@ const TransactionsTable = () => {
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--card-bg)', padding: '6px 12px', borderRadius: '12px', fontSize: '13px', fontWeight: 600 }}>
                       {subcat ? (
                         <>
-                          <SubcatIcon size={14} color={t.type === 'income' ? 'var(--accent-blue)' : 'var(--accent-coral)'} />
+                          <SubcatIcon size={14} color={t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)'} />
                           <span style={{ maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {cat?.name} → {subcat.name}
                           </span>
                         </>
                       ) : (
                         <>
-                          <CatIcon size={14} color={t.type === 'income' ? 'var(--accent-blue)' : 'var(--accent-coral)'} />
+                          <CatIcon size={14} color={t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)'} />
                           <span style={{ maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {cat?.name || 'Uncategorized'}
                           </span>
@@ -363,7 +363,7 @@ const TransactionsTable = () => {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '16px', color: t.type === 'income' ? 'var(--accent-blue)' : 'var(--accent-coral)' }}>
+                      <span style={{ fontWeight: 700, fontSize: '16px', color: t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)' }}>
                         {t.type === 'income' ? '+' : '-'}{formatMoney(Number(t.amount))}
                       </span>
                       <span 
@@ -418,7 +418,7 @@ const TransactionsTable = () => {
 
                     {t.file && t.file.url && (
                       <div style={{ marginTop: '6px' }}>
-                        <a href={t.file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--accent-blue)', textDecoration: 'none', background: 'var(--card-bg)', padding: '4px 10px', borderRadius: '8px' }}>
+                        <a href={t.file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--text-blue)', textDecoration: 'none', background: 'var(--card-bg)', padding: '4px 10px', borderRadius: '8px' }}>
                           <Paperclip size={12} /> {t.file.name || 'Attachment'}
                         </a>
                       </div>
@@ -453,7 +453,7 @@ const TransactionsTable = () => {
                         padding: '8px 14px', 
                         borderRadius: '12px', 
                         cursor: 'pointer', 
-                        color: 'var(--accent-coral)',
+                        color: 'var(--text-coral)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',

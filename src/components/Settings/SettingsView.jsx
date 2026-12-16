@@ -113,7 +113,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                         style={{ flex: 1, padding: '6px 12px', minHeight: '32px', fontSize: '14px' }}
                         autoFocus
                       />
-                      <button onClick={() => saveEdit(item)} style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}>
+                      <button onClick={() => saveEdit(item)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}>
                         <Check size={18} />
                       </button>
                       <button onClick={cancelEdit} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}>
@@ -149,7 +149,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                         </button>
                         <button 
                           onClick={async () => { if (await confirm(`Delete "${item}"?`)) onDelete(item); }}
-                          style={{ background: 'none', border: 'none', color: 'var(--accent-coral)', cursor: 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           title="Delete"
                         >
                           <Trash2 size={15} />
@@ -280,7 +280,7 @@ const SettingsView = ({
                   className="neu-input" 
                   placeholder="Paste your Gemini API Key here..."
                 />
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Get your free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-blue)' }}>Google AI Studio</a>. The key is saved in your account. When you chat, Google receives your message, the last 20 chat messages and the number of open tasks and active habits; with a free key Google may use this data to improve its products.</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Get your free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" style={{ color: 'var(--text-blue)' }}>Google AI Studio</a>. The key is saved in your account. When you chat, Google receives your message, the last 20 chat messages and the number of open tasks and active habits; with a free key Google may use this data to improve its products.</p>
               </div>
             </div>
 
@@ -385,7 +385,7 @@ const SettingsView = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
             <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                <Clock size={20} color="var(--accent-blue)" />
+                <Clock size={20} color="var(--text-blue)" />
                 <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>Calendar Display Hours</h2>
               </div>
               <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '0 0 20px 0' }}>

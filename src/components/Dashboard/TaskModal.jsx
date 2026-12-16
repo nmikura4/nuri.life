@@ -526,7 +526,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                             <button type="button" onClick={() => setEditingSubtask(sub)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                                <Edit2 size={16} />
                             </button>
-                            <button type="button" onClick={() => handleDeleteSubtask(sub.id)} style={{ background: 'none', border: 'none', color: 'var(--accent-coral)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><X size={14}/></button>
+                            <button type="button" onClick={() => handleDeleteSubtask(sub.id)} style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><X size={14}/></button>
                           </div>
                         </div>
                       </div>
@@ -543,7 +543,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                       <button
                         type="button"
                         onClick={() => setIsRecurrenceModalOpen(true)}
-                        style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                        style={{ background: 'none', border: 'none', color: 'var(--text-blue)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
                       >
                         {formData.recurrenceEndDate ? `Until ${formatDisplayDate(formData.recurrenceEndDate)}` : 'Set End Date'}
                       </button>

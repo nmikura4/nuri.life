@@ -87,7 +87,7 @@ const AuthView = () => {
       minHeight: '100vh',
       width: '100%',
       padding: '20px',
-      background: 'var(--solid-card-bg)', // Matches project design
+      background: 'var(--auth-bg, var(--solid-card-bg))', // в тёмной теме виден общий фон страницы (N68)
     }}>
       <div style={{
         width: '100%',
@@ -126,7 +126,7 @@ const AuthView = () => {
 
         {error && (
           <div style={{
-            color: '#ef4444',
+            color: 'var(--error-text, #ef4444)',
             padding: '10px',
             fontSize: '14px',
             textAlign: 'center',
@@ -138,7 +138,7 @@ const AuthView = () => {
 
         {successMsg && (
           <div style={{
-            color: '#10b981',
+            color: 'var(--text-ok, #10b981)',
             padding: '10px',
             fontSize: '14px',
             textAlign: 'center',

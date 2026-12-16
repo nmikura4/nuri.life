@@ -73,6 +73,8 @@
 .wk-day-date { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .wk-day-head.is-today { background: var(--btn-solid-bg); color: var(--btn-solid-fg); }
 .wk-day-head.is-today .wk-day-name { color: var(--btn-solid-fg); opacity: 0.8; }
+body.dark-theme .wk-day-head.is-today .wk-day-name { opacity: 1; }
+body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
 
 /* Задачи без времени */
 .wk-allday-label {

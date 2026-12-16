@@ -17,7 +17,7 @@ const PeriodButton = ({ value, label, trendsPeriod, isCollapsed, onChange }) => 
       background: trendsPeriod === value ? 'var(--solid-card-bg)' : 'transparent',
       fontWeight: trendsPeriod === value ? 700 : 500,
       fontSize: isCollapsed ? '11px' : '12px',
-      color: trendsPeriod === value ? 'var(--accent-blue)' : 'var(--text-muted)',
+      color: trendsPeriod === value ? 'var(--text-blue)' : 'var(--text-muted)',
       boxShadow: trendsPeriod === value ? 'var(--shadow-soft)' : 'none',
       transition: 'all 0.2s ease'
     }}
@@ -109,7 +109,8 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
                 cursor={{ fill: 'rgba(0,0,0,0.05)' }}
                 content={<ChartTooltip totalChartExpense={totalChartExpense} formatMoney={formatMoney} />}
               />
-              <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }} />
+              <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }}
+                formatter={(name, item) => <span style={{ color: item.dataKey === 'Income' ? 'var(--text-blue)' : 'var(--text-coral)' }}>{name}</span>} />
               <Bar dataKey="Income" fill="var(--accent-blue)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
               <Bar dataKey="Expenses" fill="var(--accent-coral)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
             </BarChart>

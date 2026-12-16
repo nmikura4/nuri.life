@@ -42,7 +42,7 @@ const DashboardSettings = ({ projects = [], dashboard = {}, onSave }) => {
             onChange={(e) => setPhoto(e.target.value)} onBlur={savePhoto}
             placeholder="https://…" inputMode="url" aria-invalid={photoBad}
           />
-          <p style={{ ...hint, color: photoBad ? 'var(--accent-coral)' : hint.color }}>
+          <p style={{ ...hint, color: photoBad ? 'var(--text-coral)' : hint.color }}>
             {photoBad ? 'Нужна ссылка, начинающаяся с https://' : 'Пусто - шапка с цветным фоном. Картинку загружает браузер с этого адреса.'}
           </p>
         </div>

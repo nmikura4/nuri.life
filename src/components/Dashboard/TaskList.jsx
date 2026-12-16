@@ -27,7 +27,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   borderRadius: '20px',
                   border: '1px solid var(--accent-coral)',
                   background: 'transparent',
-                  color: 'var(--accent-coral)',
+                  color: 'var(--text-coral)',
                   fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.2s'
@@ -58,7 +58,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   style={{
                     width: '24px', height: '24px', minWidth: '24px', minHeight: '24px', borderRadius: '8px',
                     border: '2px solid var(--accent-blue)',
-                    background: isDone(task) ? 'var(--accent-blue)' : 'rgba(255, 255, 255, 0.6)',
+                    background: isDone(task) ? 'var(--accent-blue)' : 'var(--check-bg, rgba(255, 255, 255, 0.6))',
                     boxShadow: 'var(--shadow-inner)',
                     cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
@@ -78,7 +78,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   {(task.project || task.desc) && (
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '4px' }}>
                       {task.project && (
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--accent-blue)', flexShrink: 0 }}>#{task.project}</span>
+                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-blue)', flexShrink: 0 }}>#{task.project}</span>
                       )}
                       {task.desc && (
                         <p style={{ fontSize: '13px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>
@@ -120,13 +120,13 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
               <div className="task-row-meta" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flexShrink: 0, minWidth: '90px' }}>
                 {task.deadline && (() => {
                     return (
-                      <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--accent-coral)', lineHeight: '20px', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-coral)', lineHeight: '20px', whiteSpace: 'nowrap' }}>
                         {formatDisplayDate(task.deadline)}{task.deadlineTime ? ` ${task.deadlineTime}` : ''}
                       </span>
                     );
                   })()}
                 {task.recurrence && task.recurrence !== 'none' && (
-                  <div style={{ fontSize: '11px', color: 'var(--accent-coral)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-coral)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
                     <span style={{ textTransform: 'capitalize' }}>
                       {task.recurrence}

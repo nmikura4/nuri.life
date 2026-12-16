@@ -172,7 +172,7 @@ const IconPickerModal = ({
                         minHeight: '44px',
                         borderRadius: '12px',
                         background: isSelected ? 'var(--item-bg)' : 'var(--card-bg)',
-                        color: isSelected ? 'var(--accent-blue)' : 'var(--text-main)',
+                        color: isSelected ? 'var(--text-blue)' : 'var(--text-main)',
                         boxShadow: isSelected ? 'var(--shadow-inner)' : 'var(--shadow-soft)',
                         border: isSelected ? '1px solid var(--accent-blue)' : '1px solid var(--card-border)',
                         cursor: 'pointer',

@@ -70,13 +70,13 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
       </h4>
       
       {task.project && (
-        <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--accent-blue)', display: 'block', marginBottom: '8px' }}>
+        <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-blue)', display: 'block', marginBottom: '8px' }}>
           #{task.project}
         </span>
       )}
       
       {task.recurrence && task.recurrence !== 'none' && (
-        <div style={{ fontSize: '11px', color: 'var(--accent-coral)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ fontSize: '11px', color: 'var(--text-coral)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
           <span style={{ textTransform: 'capitalize' }}>{task.recurrence}</span>
         </div>
@@ -107,7 +107,7 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
           today.setHours(0, 0, 0, 0);
           const isOverdue = deadlineDate < today;
           return (
-            <span style={{ fontSize: '11px', color: isOverdue ? 'var(--accent-coral)' : 'var(--text-muted)' }}>
+            <span style={{ fontSize: '11px', color: isOverdue ? 'var(--text-coral)' : 'var(--text-muted)' }}>
               {formatDisplayDate(task.deadline)}{task.deadlineTime ? ` ${task.deadlineTime}` : ''}
             </span>
           );

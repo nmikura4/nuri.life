@@ -152,7 +152,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'var(--accent-blue)'
+            color: 'var(--text-blue)'
           }}>
             <CalendarIcon size={18} />
           </div>
@@ -173,7 +173,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             padding: '6px 14px',
             borderRadius: '20px',
             background: completedCount === totalCount ? 'rgba(76, 175, 80, 0.15)' : 'var(--item-bg)',
-            color: completedCount === totalCount ? '#2e7d32' : 'var(--text-main)',
+            color: completedCount === totalCount ? 'var(--text-ok, #2e7d32)' : 'var(--text-main)',
             boxShadow: 'var(--shadow-inner)'
           }}>
             готово {Math.round((completedCount / totalCount) * 100)}%
@@ -188,7 +188,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           borderRadius: '24px'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <Clock size={15} style={{ color: 'var(--accent-blue)' }} />
+            <Clock size={15} style={{ color: 'var(--text-blue)' }} />
             <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-main)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
               Весь день ({allDayTasks.length})
             </span>
@@ -233,7 +233,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                   }}
                 >
                   {isDone ? (
-                    <CheckCircle2 size={15} style={{ color: 'var(--accent-blue)', flexShrink: 0 }} />
+                    <CheckCircle2 size={15} style={{ color: 'var(--text-blue)', flexShrink: 0 }} />
                   ) : (
                     <Circle size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                   )}
@@ -310,21 +310,21 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
 
                   {/* :15 */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: `${SLOT_HEIGHT}px`, paddingRight: '8px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 0.7, lineHeight: '1' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 'var(--quarter-op, 0.7)', lineHeight: '1' }}>
                       :15
                     </span>
                   </div>
 
                   {/* :30 */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: `${SLOT_HEIGHT}px`, paddingRight: '8px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 0.7, lineHeight: '1' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 'var(--quarter-op, 0.7)', lineHeight: '1' }}>
                       :30
                     </span>
                   </div>
 
                   {/* :45 */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: `${SLOT_HEIGHT}px`, paddingRight: '8px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 0.7, lineHeight: '1' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 'var(--quarter-op, 0.7)', lineHeight: '1' }}>
                       :45
                     </span>
                   </div>
@@ -378,7 +378,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: 'var(--accent-blue)',
+                            color: 'var(--text-blue)',
                             fontSize: '11px',
                             fontWeight: 700,
                             background: 'var(--card-bg)',
@@ -520,7 +520,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     marginTop: heightPx >= 50 ? '2px' : '0' 
                   }}>
                     {isDone ? (
-                      <CheckCircle2 size={15} style={{ color: 'var(--accent-blue)', flexShrink: 0, marginTop: heightPx >= 50 ? '2px' : '0' }} />
+                      <CheckCircle2 size={15} style={{ color: 'var(--text-blue)', flexShrink: 0, marginTop: heightPx >= 50 ? '2px' : '0' }} />
                     ) : (
                       <Circle size={15} style={{ color: 'var(--text-muted)', flexShrink: 0, marginTop: heightPx >= 50 ? '2px' : '0' }} />
                     )}
@@ -612,8 +612,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             >
               {/* Current time pill badge */}
               <div style={{
-                background: 'var(--accent-coral)',
-                color: '#fff',
+                background: 'var(--l3, var(--accent-coral))',
+                color: 'var(--l3t, #fff)',
                 fontSize: '9px',
                 fontWeight: 800,
                 padding: '2px 6px',

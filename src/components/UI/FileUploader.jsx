@@ -109,7 +109,7 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
     return (
       <div className="neu-input" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderRadius: '12px', minHeight: '44px' }}>
         <a href={fileData.url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)', fontSize: '14px', textDecoration: 'none', flex: 1, overflow: 'hidden' }}>
-          <FileText size={16} style={{ flexShrink: 0 }} color="var(--accent-blue)" />
+          <FileText size={16} style={{ flexShrink: 0 }} color="var(--text-blue)" />
           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fileData.name}</span>
           <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>({(fileData.size / 1024 / 1024).toFixed(2)} MB)</span>
         </a>
@@ -117,7 +117,7 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
            <a href={fileData.url} target="_blank" rel="noopener noreferrer" style={{ padding: '6px', color: 'var(--text-muted)', display: 'flex', borderRadius: '8px', transition: 'all 0.2s' }} title="Download file">
              <Download size={16} />
            </a>
-           <button type="button" onClick={handleRemove} style={{ background: 'none', border: 'none', color: 'var(--accent-coral)', cursor: 'pointer', padding: '6px', display: 'flex', borderRadius: '8px', transition: 'all 0.2s' }} title="Remove file">
+           <button type="button" onClick={handleRemove} style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px', display: 'flex', borderRadius: '8px', transition: 'all 0.2s' }} title="Remove file">
              <X size={16} />
            </button>
         </div>
@@ -138,7 +138,7 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
         <Paperclip size={16} color="var(--text-muted)" />
         <span>Attach File</span>
       </div>
-      {error && <span style={{ color: 'var(--accent-coral)', fontSize: '12px', position: 'absolute', right: '16px' }}>{error}</span>}
+      {error && <span style={{ color: 'var(--text-coral)', fontSize: '12px', position: 'absolute', right: '16px' }}>{error}</span>}
     </div>
   );
 };

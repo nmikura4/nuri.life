@@ -84,7 +84,7 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
         <GlassCard style={{ padding: '30px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
             <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Activity size={24} color="var(--accent-coral)" />
+              <Activity size={24} color="var(--text-coral)" />
               {habit ? 'Edit Habit' : 'New Habit'}
             </h2>
             <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>

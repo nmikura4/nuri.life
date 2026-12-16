@@ -228,10 +228,10 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                 {transaction ? 'Edit Transaction' : 'New Transaction'}
               </h2>
               <div style={{ display: 'flex', gap: '4px', background: 'var(--item-bg)', padding: '4px', borderRadius: '20px' }}>
-                <button type="button" onClick={() => handleTypeChange('expense')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'expense' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'expense' ? 600 : 500, fontSize: '13px', color: formData.type === 'expense' ? 'var(--accent-coral)' : 'var(--text-main)', boxShadow: formData.type === 'expense' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
+                <button type="button" onClick={() => handleTypeChange('expense')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'expense' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'expense' ? 600 : 500, fontSize: '13px', color: formData.type === 'expense' ? 'var(--text-coral)' : 'var(--text-main)', boxShadow: formData.type === 'expense' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
                   Expense
                 </button>
-                <button type="button" onClick={() => handleTypeChange('income')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'income' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'income' ? 600 : 500, fontSize: '13px', color: formData.type === 'income' ? 'var(--accent-blue)' : 'var(--text-main)', boxShadow: formData.type === 'income' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
+                <button type="button" onClick={() => handleTypeChange('income')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'income' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'income' ? 600 : 500, fontSize: '13px', color: formData.type === 'income' ? 'var(--text-blue)' : 'var(--text-main)', boxShadow: formData.type === 'income' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
                   Income
                 </button>
               </div>
@@ -302,7 +302,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                     height: '28px',
                     borderRadius: '8px',
                     background: selectedCategory ? 'var(--item-bg)' : 'var(--item-bg-hover)',
-                    color: formData.type === 'expense' ? 'var(--accent-coral)' : 'var(--accent-blue)',
+                    color: formData.type === 'expense' ? 'var(--text-coral)' : 'var(--text-blue)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -323,7 +323,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
               </div>
 
               {filteredCategories.length === 0 && (
-                <p style={{ fontSize: '12px', color: 'var(--accent-coral)', marginTop: '8px' }}>Please create categories in Settings first.</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-coral)', marginTop: '8px' }}>Please create categories in Settings first.</p>
               )}
 
               {subcategories.length > 0 && (
@@ -350,7 +350,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                         height: '28px',
                         borderRadius: '8px',
                         background: selectedSubcategory ? 'var(--item-bg)' : 'var(--item-bg-hover)',
-                        color: 'var(--accent-blue)',
+                        color: 'var(--text-blue)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',

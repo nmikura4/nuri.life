@@ -23,7 +23,7 @@ const BudgetsCard = ({ categories, categorySpending, formatMoney }) => {
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px' }}>
                 <span style={{ fontWeight: 600 }}>{cat.name}</span>
                 <span style={{ color: 'var(--text-muted)' }}>
-                  <span style={{ color: percent >= 100 ? 'var(--accent-coral)' : 'inherit' }}>{formatMoney(spent)}</span> / {formatMoney(budget)}
+                  <span style={{ color: percent >= 100 ? 'var(--text-coral)' : 'inherit' }}>{formatMoney(spent)}</span> / {formatMoney(budget)}
                 </span>
               </div>
               <div style={{ height: '8px', background: 'var(--card-border)', borderRadius: '4px', overflow: 'hidden' }}>

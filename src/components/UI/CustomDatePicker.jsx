@@ -347,7 +347,7 @@ const CustomDatePicker = ({
                     }
                   }}
                 >
-                  <span style={{ color: isToday && !isSelected ? 'var(--accent-coral)' : 'inherit' }}>
+                  <span style={{ color: isToday && !isSelected ? 'var(--text-coral)' : 'inherit' }}>
                     {d}
                   </span>
                 </div>
@@ -361,7 +361,7 @@ const CustomDatePicker = ({
                 {/* Start Time */}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
-                    <Clock size={12} style={{ color: 'var(--accent-blue)' }} />
+                    <Clock size={12} style={{ color: 'var(--text-blue)' }} />
                     <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>Start</span>
                   </div>
                   <input 
@@ -388,7 +388,7 @@ const CustomDatePicker = ({
                 {/* End Time / Deadline */}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
-                    <Clock size={12} style={{ color: 'var(--accent-coral)' }} />
+                    <Clock size={12} style={{ color: 'var(--text-coral)' }} />
                     <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>Deadline</span>
                   </div>
                   <input 

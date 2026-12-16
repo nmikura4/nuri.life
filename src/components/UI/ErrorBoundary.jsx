@@ -43,12 +43,12 @@ class ErrorBoundary extends React.Component {
           fontFamily: 'inherit'
         }}>
           <div style={{
-            background: 'rgba(255, 255, 255, 0.75)',
+            background: 'var(--error-card, rgba(255, 255, 255, 0.75))',
             WebkitBackdropFilter: 'blur(16px)',
             backdropFilter: 'blur(16px)',
             borderRadius: '24px',
-            border: '1px solid rgba(255, 255, 255, 0.6)',
-            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
+            border: '1px solid var(--error-line, rgba(255, 255, 255, 0.6))',
+            boxShadow: 'var(--error-shadow, 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8))',
             padding: '36px',
             maxWidth: '480px',
             width: '100%',
@@ -64,7 +64,7 @@ class ErrorBoundary extends React.Component {
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 20px auto',
-              color: '#ef4444'
+              color: 'var(--error-text, #ef4444)'
             }}>
               <AlertTriangle size={32} />
             </div>
@@ -87,7 +87,7 @@ class ErrorBoundary extends React.Component {
                   padding: '12px 20px',
                   borderRadius: '14px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                  background: 'var(--error-btn, linear-gradient(135deg, #3b82f6 0%, #2563eb 100%))',
                   color: '#ffffff',
                   fontWeight: '600',
                   fontSize: '14px',
@@ -105,8 +105,8 @@ class ErrorBoundary extends React.Component {
                 style={{
                   padding: '10px 16px',
                   borderRadius: '14px',
-                  border: '1px solid rgba(0, 0, 0, 0.08)',
-                  background: 'rgba(255, 255, 255, 0.5)',
+                  border: '1px solid var(--error-line, rgba(0, 0, 0, 0.08))',
+                  background: 'var(--error-soft, rgba(255, 255, 255, 0.5))',
                   color: 'var(--text-secondary, #64748b)',
                   fontWeight: '500',
                   fontSize: '13px',
@@ -126,7 +126,7 @@ class ErrorBoundary extends React.Component {
                     background: 'none',
                     border: 'none',
                     fontSize: '12px',
-                    color: '#94a3b8',
+                    color: 'var(--text-secondary, #94a3b8)',
                     cursor: 'pointer',
                     textDecoration: 'underline',
                     padding: 0
@@ -143,7 +143,7 @@ class ErrorBoundary extends React.Component {
                     fontSize: '11px',
                     overflowX: 'auto',
                     whiteSpace: 'pre-wrap',
-                    color: '#e11d48'
+                    color: 'var(--error-text, #e11d48)'
                   }}>
                     {this.state.error?.toString()}
                     {this.state.errorInfo?.componentStack}

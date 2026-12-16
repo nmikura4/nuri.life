@@ -284,7 +284,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                       style={{ 
                         fontSize: '14px', 
                         fontWeight: isToday ? 700 : 600, 
-                        color: isToday ? 'var(--accent-blue)' : 'var(--text-main)', 
+                        color: isToday ? 'var(--text-blue)' : 'var(--text-main)', 
                         width: '24px', 
                         height: '24px', 
                         display: 'flex', 

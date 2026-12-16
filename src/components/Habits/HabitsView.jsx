@@ -171,7 +171,7 @@ const HabitsView = () => {
                     {habit.desc && <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>{habit.desc}</p>}
                   </div>
                   
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: streak > 0 ? 'var(--accent-coral)' : 'var(--text-muted)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: streak > 0 ? 'var(--text-coral)' : 'var(--text-muted)' }}>
                     <Flame size={18} fill={streak > 0 ? 'var(--accent-coral)' : 'none'} />
                     <span style={{ fontWeight: 700, fontSize: '14px' }}>{streak}</span>
                   </div>

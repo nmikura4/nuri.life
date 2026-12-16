@@ -59,8 +59,8 @@ const FinanceGeneralSettings = ({ fs }) => (
         <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>Initial Balance</h2>
         <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>Starting balance in accounts before tracking</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '340px' }}>
-          <BalanceInput Icon={CreditCard} label="Card" labelColor="var(--accent-blue)" value={fs.initialCardBalanceInput} onChange={fs.setInitialCardBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
-          <BalanceInput Icon={Banknote} label="Cash" labelColor="#10b981" value={fs.initialCashBalanceInput} onChange={fs.setInitialCashBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
+          <BalanceInput Icon={CreditCard} label="Card" labelColor="var(--text-blue)" value={fs.initialCardBalanceInput} onChange={fs.setInitialCardBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
+          <BalanceInput Icon={Banknote} label="Cash" labelColor="var(--text-ok, #10b981)" value={fs.initialCashBalanceInput} onChange={fs.setInitialCashBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2px' }}>
             <button 
