@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useKeyboardInset } from '../../hooks/useKeyboardInset';
+import FocusBox from '../UI/FocusBox';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
 import CustomDatePicker from '../UI/CustomDatePicker';
@@ -39,7 +40,7 @@ const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = []
   };
 
   return (
-    <div className="modal-overlay" onClick={handleBackdropClick}>
+    <FocusBox className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={tr('Edit Subtask')}>
       <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: '500px' }}>
         <GlassCard className="responsive-card" style={{ padding: '12px 24px 18px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(100dvh - 30px))', overflow: 'visible', overscrollBehavior: 'contain' }}>
           <button 
@@ -113,7 +114,7 @@ const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = []
           </form>
         </GlassCard>
       </div>
-    </div>
+    </FocusBox>
   );
 };
 
@@ -147,7 +148,7 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
   };
 
   return (
-    <div className="modal-overlay" onClick={handleBackdropClick} style={{ zIndex: 1100 }}>
+    <FocusBox className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={tr('Repeat Task')} style={{ zIndex: 1100 }}>
       <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: '400px', margin: 'auto' }}>
         <GlassCard className="responsive-card" style={{ padding: '24px', background: 'var(--solid-card-bg)', position: 'relative', boxShadow: 'var(--shadow-card)', borderRadius: '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
@@ -200,7 +201,7 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
           </form>
         </GlassCard>
       </div>
-    </div>
+    </FocusBox>
   );
 };
 
@@ -407,7 +408,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
   return (
     <>
-      <div ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
+      <FocusBox ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
         <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
           <GlassCard className="responsive-card task-form-card" style={{ padding: '16px 24px 24px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(var(--visible-h, 100dvh) - 30px))', overflowY: 'auto', overscrollBehavior: 'contain' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -431,7 +432,6 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                   placeholder={tr('What needs to be done?')} 
                   style={{ width: '100%', boxSizing: 'border-box', resize: 'none', overflow: 'hidden', minHeight: '45px', lineHeight: '1.5', padding: '12px 20px', fontFamily: 'inherit' }} 
                   rows={1}
-                  autoFocus 
                 />
               </div>
 
@@ -690,7 +690,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
             }}
           />
         )}
-      </div>
+      </FocusBox>
     </>
   );
 };

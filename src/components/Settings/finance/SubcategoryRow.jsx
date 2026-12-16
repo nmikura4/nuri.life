@@ -1,4 +1,5 @@
 import { Trash2, Edit2, Check, X } from 'lucide-react';
+import FocusBox from '../../UI/FocusBox';
 import { renderIcon } from './renderIcon';
 import { tr } from '../../../i18n';
 
@@ -16,7 +17,7 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
     }}
   >
     {ed.editingSubcatId === sub.id ? (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+      <FocusBox style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', width: '100%' }}>
           <button 
             type="button"
@@ -37,7 +38,6 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
             onChange={(e) => ed.setEditSubcatName(e.target.value)}
             className="neu-input"
             style={{ flex: 1, padding: '6px 12px', minHeight: '32px' }}
-            autoFocus
           />
           <button onClick={() => ed.saveEditSubcat(cat, sub.id)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer' }}>
             <Check size={18} />
@@ -46,7 +46,7 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
             <X size={18} />
           </button>
         </div>
-      </div>
+      </FocusBox>
     ) : (
       <>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

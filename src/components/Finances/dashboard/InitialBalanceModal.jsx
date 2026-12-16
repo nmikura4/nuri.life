@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { CreditCard, Banknote, X, Check } from 'lucide-react';
+import FocusBox from '../../UI/FocusBox';
 import GlassCard from '../../UI/GlassCard';
 import { tr } from '../../../i18n';
 
-const AmountInput = ({ Icon, label, labelColor, value, onChange, currencyCode, autoFocus }) => (
+const AmountInput = ({ Icon, label, labelColor, value, onChange, currencyCode }) => (
   <div>
     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px', fontSize: '13.5px', fontWeight: 600, color: labelColor }}>
       <Icon size={15} /> {label}
@@ -16,7 +17,6 @@ const AmountInput = ({ Icon, label, labelColor, value, onChange, currencyCode, a
         placeholder="0" 
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        autoFocus={autoFocus}
         style={{ width: '100%', padding: '10px 52px 10px 16px', fontSize: '15px', boxSizing: 'border-box' }}
       />
       <span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', pointerEvents: 'none' }}>
@@ -55,7 +55,7 @@ const InitialBalanceModal = ({ initialBalance, initialCardBalance, initialCashBa
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={tr('Initial Balance')}>
+    <FocusBox className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={tr('Initial Balance')}>
       <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '400px', padding: '16px' }}>
         <GlassCard style={{ padding: '24px', background: 'var(--solid-card-bg)', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
@@ -69,7 +69,7 @@ const InitialBalanceModal = ({ initialBalance, initialCardBalance, initialCashBa
           </div>
 
           <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <AmountInput Icon={CreditCard} label={tr('Card')} labelColor="var(--text-blue)" value={cardStartInput} onChange={setCardStartInput} currencyCode={currencyCode} autoFocus />
+            <AmountInput Icon={CreditCard} label={tr('Card')} labelColor="var(--text-blue)" value={cardStartInput} onChange={setCardStartInput} currencyCode={currencyCode} />
             <AmountInput Icon={Banknote} label={tr('Cash')} labelColor="var(--text-ok, #10b981)" value={cashStartInput} onChange={setCashStartInput} currencyCode={currencyCode} />
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
@@ -83,7 +83,7 @@ const InitialBalanceModal = ({ initialBalance, initialCardBalance, initialCashBa
           </form>
         </GlassCard>
       </div>
-    </div>
+    </FocusBox>
   );
 };
 

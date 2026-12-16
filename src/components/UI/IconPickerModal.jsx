@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { X, Search } from 'lucide-react';
+import FocusBox from './FocusBox';
 import GlassCard from './GlassCard';
 import { ICON_OPTIONS } from '../Settings/icons';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -28,7 +29,7 @@ const IconPickerModal = ({
   if (!isOpen) return null;
 
   return (
-    <div 
+    <FocusBox 
       className="modal-overlay" 
       onClick={onClose}
       role="dialog"
@@ -102,7 +103,6 @@ const IconPickerModal = ({
                 height: '42px',
                 boxSizing: 'border-box'
               }}
-              autoFocus
             />
             {searchQuery && (
               <button 
@@ -193,7 +193,7 @@ const IconPickerModal = ({
           </div>
         </GlassCard>
       </div>
-    </div>
+    </FocusBox>
   );
 };
 

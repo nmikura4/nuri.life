@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import FocusBox from '../UI/FocusBox';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
 import { X, Activity } from 'lucide-react';
@@ -80,7 +81,7 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
   };
 
   return (
-    <div className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={habit ? tr('Edit Habit') : tr('New Habit')}>
+    <FocusBox className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={habit ? tr('Edit Habit') : tr('New Habit')}>
       <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: '500px', margin: 'auto' }}>
         <GlassCard style={{ padding: '30px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
@@ -103,7 +104,6 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
                 className="neu-input" 
                 placeholder={tr('e.g. Drink Water')}
                 style={{ width: '100%', boxSizing: 'border-box' }}
-                autoFocus
               />
             </div>
 
@@ -179,7 +179,7 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
           </form>
         </GlassCard>
       </div>
-    </div>
+    </FocusBox>
   );
 };
 

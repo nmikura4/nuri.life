@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import FocusBox from '../UI/FocusBox';
 import GlassCard from '../UI/GlassCard';
 import { X, Tag as TagIcon, ChevronDown, ChevronUp, CreditCard, Banknote } from 'lucide-react';
 import CustomDatePicker from '../UI/CustomDatePicker';
@@ -220,7 +221,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
   const subcategories = [...(selectedCategory?.subcategories || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={transaction ? tr('Edit Transaction') : tr('New Transaction')}>
+    <FocusBox className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={transaction ? tr('Edit Transaction') : tr('New Transaction')}>
       <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
         <GlassCard className="responsive-card" style={{ padding: '24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
@@ -256,7 +257,6 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                   value={formData.amount} 
                   onChange={handleChange} 
                   placeholder="0.00" 
-                  autoFocus 
                   style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px' }}
                 />
               </div>
@@ -518,7 +518,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
           placeholder={tr('Search...')}
         />
       )}
-    </div>
+    </FocusBox>
   );
 };
 

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { X, Search, Tag, Check } from 'lucide-react';
+import FocusBox from '../UI/FocusBox';
 import GlassCard from '../UI/GlassCard';
 import { ICON_OPTIONS } from '../Settings/icons';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -37,12 +38,12 @@ const CategoryPickerModal = ({
   if (!isOpen) return null;
 
   return (
-    <div 
+    <FocusBox 
       className="modal-overlay category-picker-overlay" 
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={title || tr('Select category')}
       style={{ zIndex: 1100 }}
     >
       <div 
@@ -156,7 +157,6 @@ const CategoryPickerModal = ({
                 height: '42px',
                 boxSizing: 'border-box'
               }}
-              autoFocus
             />
             {searchQuery && (
               <button 
@@ -286,7 +286,7 @@ const CategoryPickerModal = ({
           </div>
         </GlassCard>
       </div>
-    </div>
+    </FocusBox>
   );
 };
 

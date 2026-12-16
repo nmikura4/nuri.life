@@ -365,6 +365,7 @@ export default {
   'Save Task': 'Сохранить',
   'Save Subtask': 'Сохранить подзадачу',
   'Recurrence': 'Повтор',
+  'Edit Subtask': 'Изменить подзадачу',
   'Repeat Task': 'Повтор задачи',
   'Frequency': 'Как часто',
   'None': 'Не повторять',

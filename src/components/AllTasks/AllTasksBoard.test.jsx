@@ -107,7 +107,7 @@ describe('AllTasksBoard', () => {
     const onSend = setup();
     fireEvent.click(screen.getByRole('button', { name: /New task/ }));
     const dlg = screen.getByRole('dialog', { name: 'Новая задача' });
-    expect(document.activeElement).toBe(screen.getByLabelText('Задача'));
+    expect(document.activeElement).toBe(dlg); // фокус на окне, а не на поле (N72)
     for (const l of ['Проект', 'Срок', 'Раздел приоритета', 'Кто', 'Статус', 'Критичность (0-100)', 'Что входит', 'Что нужно от вас', 'Комментарий']) expect(screen.getByLabelText(l)).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();

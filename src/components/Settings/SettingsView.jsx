@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FocusBox from '../UI/FocusBox';
 import GlassCard from '../UI/GlassCard';
 import { Plus, Trash2, Edit2, Check, X, ChevronDown, ChevronUp, ArrowUp, ArrowDown, Clock } from 'lucide-react';
 import CustomSelect from '../UI/CustomSelect';
@@ -129,15 +130,14 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                   boxShadow: 'var(--shadow-inner)'
                 }}>
                   {editingItem === item ? (
-                    <div style={{ display: 'flex', gap: '8px', flex: 1, marginRight: '12px', alignItems: 'center' }}>
+                    <FocusBox onKeyDown={(e) => { if (e.key === 'Escape') cancelEdit(); }} style={{ display: 'flex', gap: '8px', flex: 1, marginRight: '12px', alignItems: 'center' }}>
                       <input 
                         type="text" 
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(item); if (e.key === 'Escape') cancelEdit(); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(item); }}
                         className="neu-input"
                         style={{ flex: 1, padding: '6px 12px', minHeight: '32px', fontSize: '14px' }}
-                        autoFocus
                       />
                       <button onClick={() => saveEdit(item)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}>
                         <Check size={18} />
@@ -145,7 +145,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                       <button onClick={cancelEdit} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}>
                         <X size={18} />
                       </button>
-                    </div>
+                    </FocusBox>
                   ) : (
                     <>
                       <span style={{ fontWeight: 600, fontSize: '14px' }}>{showItem(item)}{showItem(item) !== item && <small style={{ color: 'var(--text-muted)', fontWeight: 500 }}> · {item}</small>}</span>

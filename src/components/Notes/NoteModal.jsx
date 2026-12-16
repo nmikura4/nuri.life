@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import DOMPurify from 'dompurify';
+import FocusBox from '../UI/FocusBox';
 import GlassCard from '../UI/GlassCard';
 import CustomSelect from '../UI/CustomSelect';
 import { X, Smile, Meh, Frown, Zap, Coffee, CloudRain, Tag as TagIcon } from 'lucide-react';
@@ -413,7 +414,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   }
 
   return (
-    <div className="modal-overlay" onClick={handleSoftClose} style={{ zIndex }}>
+    <FocusBox className="modal-overlay" onClick={handleSoftClose} role="dialog" aria-modal="true" aria-label={note ? tr('Edit Note') : tr('New Note')} style={{ zIndex }}>
       <GlassCard 
         style={{ 
           margin: 'auto',
@@ -467,7 +468,6 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               value={formData.title} 
               onChange={handleChange} 
               className="neu-input" 
-              autoFocus
             />
           </div>
           
@@ -600,7 +600,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           </div>
         </div>
       </GlassCard>
-    </div>
+    </FocusBox>
   );
 };
 

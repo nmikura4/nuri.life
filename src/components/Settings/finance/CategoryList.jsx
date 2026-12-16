@@ -1,11 +1,12 @@
 import { Trash2, Edit2, Check, X, ChevronDown, ChevronRight } from 'lucide-react';
+import FocusBox from '../../UI/FocusBox';
 import { renderIcon } from './renderIcon';
 import SubcategoryRow from './SubcategoryRow';
 import { tr } from '../../../i18n';
 
 // Шапка категории в режиме правки: значок, название, бюджет (у расходов)
 const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+  <FocusBox style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
       <button 
         type="button"
@@ -26,7 +27,6 @@ const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
         onChange={(e) => ed.setEditCatName(e.target.value)}
         className="neu-input"
         style={{ flex: 1, padding: '6px 10px', minHeight: '32px', fontSize: '14px' }}
-        autoFocus
       />
       {cat.type === 'expense' && (
         <input 
@@ -45,7 +45,7 @@ const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
         <X size={18} />
       </button>
     </div>
-  </div>
+  </FocusBox>
 );
 
 // Шапка категории: раскрытие, значок, название, число подкатегорий, кнопки правки и удаления
