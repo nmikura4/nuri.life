@@ -1,5 +1,6 @@
 import { Trash2, Edit2, Check, X, ChevronDown, ChevronRight } from 'lucide-react';
 import FocusBox from '../../UI/FocusBox';
+import MiaMark from '../../UI/MiaMark';
 import { renderIcon } from './renderIcon';
 import SubcategoryRow from './SubcategoryRow';
 import { tr } from '../../../i18n';
@@ -59,7 +60,7 @@ const CategoryHeader = ({ cat, ed }) => (
         {renderIcon(cat.iconName)}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <span style={{ fontWeight: 600, fontSize: '14px' }}>{cat.name}</span>
+        <span style={{ fontWeight: 600, fontSize: '14px' }}>{cat.name}<MiaMark item={cat} /></span>
         {cat.subcategories && cat.subcategories.length > 0 && (
           <span style={{ background: 'var(--card-bg)', color: 'var(--text-muted)', padding: '1px 6px', borderRadius: '10px', fontSize: '11px', fontWeight: 600, boxShadow: 'var(--shadow-soft)' }}>
             {cat.subcategories.length}

@@ -354,7 +354,7 @@ const LifeDashboard = ({
                       {goalGroups[h.key].map(g => (
                         <li key={g.id} className={`ld-goal${g.done ? ' is-done' : ''}`}>
                           <Checkbox checked={!!g.done} onClick={() => toggleGoal(g)} label={g.done ? tr('Снять отметку') : tr('Цель достигнута')} />
-                          <span className="ld-goal-title">{g.title}</span>
+                          <span className="ld-goal-title">{g.title}<MiaMark item={g} /></span>
                           {g.sphere && <span className="ld-dot" style={{ '--c': sphereVar(colorOf(g.sphere)) }} title={g.sphere} />}
                           <button type="button" className="ld-del" onClick={() => removeGoal(g)} aria-label={tr('Удалить цель «{title}»', { title: g.title })} title={tr('Удалить')}>
                             <X size={14} />

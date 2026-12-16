@@ -4,6 +4,7 @@ import { db, auth } from '../../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import GlassCard from '../UI/GlassCard';
 import HabitModal from './HabitModal';
+import MiaMark from '../UI/MiaMark';
 import HabitsHeatmap from './HabitsHeatmap';
 import { Activity, Plus, Check, Flame } from 'lucide-react';
 import '../UI/UI.css';
@@ -168,7 +169,7 @@ const HabitsView = () => {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div style={{ cursor: 'pointer', flex: 1 }} onClick={() => handleEditHabit(habit)}>
-                    <h3 style={{ margin: '0 0 4px 0', fontSize: '18px', color: 'var(--text-main)', fontWeight: 600 }}>{habit.name}</h3>
+                    <h3 style={{ margin: '0 0 4px 0', fontSize: '18px', color: 'var(--text-main)', fontWeight: 600 }}>{habit.name}<MiaMark item={habit} /></h3>
                     {habit.desc && <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>{habit.desc}</p>}
                   </div>
                   
