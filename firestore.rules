@@ -28,23 +28,36 @@ service cloud.firestore {
           && validAction(request.resource.data);
       }
 
-      // N65: the assistant «Мия» signs in with her own account. The owner lists that account in
+      // N65, N73: the assistant «Мия» signs in with her own account. The owner lists that account in
       // users/{owner}/delegates/{her uid} with role 'mia' (only the owner can write there - the rule above).
-      // She may read tasks, notes, transactions, finance categories, habits and goals, and add or change
-      // tasks, notes and transactions. She can never delete, never touch settings, taskBoard, taskActions
-      // (so nothing of hers reaches ЗАДАЧИ.md through the sync service) or any other collection.
+      // She may read, add and change tasks, notes, transactions, habits, goals and finance categories, and read and
+      // extend two finance lists in settings/global. She can never delete, and a change can never drop an earlier list
+      // item or habit mark (miaKeeps). She never reaches the AI key, delegates, taskActions (so nothing of hers gets
+      // into ЗАДАЧИ.md through the sync service) or any other collection.
       match /{coll}/{docId} {
         allow get, list: if isMia(userId) && coll in ['tasks', 'notes', 'transactions', 'categories', 'habits', 'goals'];
-        allow create: if isMia(userId) && coll in ['tasks', 'notes', 'transactions']
+        allow create: if isMia(userId) && coll in ['tasks', 'notes', 'transactions', 'categories', 'habits', 'goals']
           && docId.matches('^mia-[0-9a-f]{24}$')
           && miaDoc(coll, docId, request.resource.data)
           && request.resource.data.mia.added == true
           && request.resource.data.get('file', null) == null;
-        allow update: if isMia(userId) && coll in ['tasks', 'notes', 'transactions']
+        allow update: if isMia(userId) && coll in ['tasks', 'notes', 'transactions', 'categories', 'habits', 'goals']
           && miaDoc(coll, docId, request.resource.data)
           && request.resource.data.mia.added == resource.data.get(['mia', 'added'], false)
           && request.resource.data.keys().hasAll(resource.data.keys())  // no field may disappear
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['id', 'createdAt', 'file']);
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['id', 'createdAt', 'file'])
+          && miaKeeps(coll, request.resource.data, resource.data);
+      }
+
+      // settings/global also holds the owner's AI key, and rules cannot hide one field of a document. So the document is
+      // open to her only while the key in it is empty: the moment a key is saved there, she loses access to all of it.
+      match /settings/{docId} {
+        allow get: if isMia(userId) && docId == 'global' && noAiKey(resource.data);
+        allow update: if isMia(userId) && docId == 'global' && noAiKey(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counterparties', 'persons', 'mia'])
+          && miaMark(request.resource.data) && request.resource.data.mia.added == false
+          && namesKept(request.resource.data, resource.data, 'counterparties')
+          && namesKept(request.resource.data, resource.data, 'persons');
       }
     }
 
@@ -57,7 +70,7 @@ service cloud.firestore {
     // Every record she writes carries the visible mark: mia = { added: <she created it>, at: <server time of her last write> }
     function miaDoc(coll, docId, d) {
       return d.id == docId
-        && d.mia is map && d.mia.keys().hasOnly(['added', 'at']) && d.mia.added is bool && d.mia.at == request.time
+        && miaMark(d)
         && d.size() <= 60
         && (coll != 'tasks' || (d.title is string && d.title.size() > 0 && d.title.size() <= 500
             && strMax(d, 'desc', 20000) && strMax(d, 'deadline', 10) && strMax(d, 'startTime', 5) && strMax(d, 'deadlineTime', 5)))
@@ -65,7 +78,90 @@ service cloud.firestore {
             && d.content is string && d.content.size() <= 200000))
         && (coll != 'transactions' || (d.amount is number && d.amount > 0 && d.amount < 1000000000
             && d.type in ['income', 'expense'] && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}.*')
-            && d.categoryId is string && d.categoryId.size() > 0 && strMax(d, 'comment', 5000)));
+            && d.categoryId is string && d.categoryId.size() > 0 && strMax(d, 'comment', 5000)
+            && strMax(d, 'person', 200) && strMax(d, 'counterparty', 200)))
+        && (coll != 'habits' || miaHabit(d))
+        && (coll != 'goals' || miaGoal(d))
+        && (coll != 'categories' || miaCategory(d));
+    }
+
+    function miaMark(d) {
+      return d.mia is map && d.mia.keys().hasOnly(['added', 'at']) && d.mia.added is bool && d.mia.at == request.time;
+    }
+
+    function miaHabit(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 200 && strMax(d, 'desc', 5000)
+        && d.frequency in ['daily', 'weekly'] && d.logs is map;
+    }
+
+    function miaGoal(d) {
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 500 && strMax(d, 'sphere', 100)
+        && d.horizon in ['short', 'mid', 'long'] && d.done is bool;
+    }
+
+    function miaCategory(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 100 && strMax(d, 'iconName', 40)
+        && d.type in ['income', 'expense']
+        && (d.get('budget', null) == null || (d.budget is number && d.budget >= 0 && d.budget < 1000000000))
+        && (d.get('subcategories', null) == null || d.subcategories is list);
+    }
+
+    function noAiKey(d) {
+      return d.get('geminiApiKey', null) == null || d.geminiApiKey == '';
+    }
+
+    // ---- her changes never drop what was there before (deleting through a replacement is still deleting) ----
+
+    function miaKeeps(coll, n, o) {
+      let changed = n.diff(o).affectedKeys();
+      return (!(coll in ['tasks', 'transactions']) || !changed.hasAny(['recurrence', 'recurrenceEndDate']) || repeatOk(n))
+        && (coll != 'habits' || (changed.hasOnly(['name', 'desc', 'frequency', 'color', 'archived', 'logs', 'mia'])
+            && marksKept(n.logs, o.get('logs', {}))))
+        && (coll != 'goals' || changed.hasOnly(['title', 'horizon', 'sphere', 'done', 'updatedAt', 'mia']))
+        && (coll != 'categories' || (changed.hasOnly(['name', 'iconName', 'budget', 'subcategories', 'mia'])
+            && rowsKept(n, o, 'subcategories', 'name')));
+    }
+
+    function repeatOk(d) {
+      return d.recurrence in ['none', 'daily', 'weekly', 'monthly', 'yearly']
+        && (d.get('recurrenceEndDate', '') == '' || d.recurrenceEndDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    // Habit marks {'YYYY-MM-DD': true|false}: one day per write; an unmarked day stays as false, no day may vanish
+    function marksKept(n, o) {
+      return n == o || (n is map && n.keys().hasAll(o.keys()) && n.diff(o).affectedKeys().size() == 1
+        && n.values().toSet().difference(o.values().toSet()).hasOnly([true, false])
+        && (n.size() == o.size() || n.keys().removeAll(o.keys())[0].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    // List of rows {id, <label>, ...}: one write adds one row or changes one row, which keeps its id and all its fields
+    function rowsKept(n, o, k, label) {
+      return n.get(k, null) == o.get(k, null)
+        || ((o.get(k, null) == null || o[k] is list) && n[k] is list
+            && oneRow(n[k], o.get(k, null) == null ? [] : o[k], label));
+    }
+
+    function oneRow(n, o, label) {
+      let gone = o.removeAll(n);
+      let fresh = n.removeAll(o);
+      return fresh.size() == 1 && fresh[0].id is string && fresh[0].id.size() > 0
+        && fresh[0][label] is string && fresh[0][label].size() > 0
+        && ((gone.size() == 0 && n.size() == o.size() + 1)
+            || (gone.size() == 1 && n.size() == o.size() && fresh[0].id == gone[0].id && fresh[0].keys().hasAll(gone[0].keys())));
+    }
+
+    // List of names: one write adds one name or renames one
+    function namesKept(n, o, k) {
+      return n.get(k, null) == o.get(k, null)
+        || ((o.get(k, null) == null || o[k] is list) && n[k] is list
+            && oneName(n[k], o.get(k, null) == null ? [] : o[k]));
+    }
+
+    function oneName(n, o) {
+      let gone = o.removeAll(n);
+      let fresh = n.removeAll(o);
+      return fresh.size() == 1 && fresh[0] is string && fresh[0].size() <= 100 && fresh[0].trim().size() > 0
+        && ((gone.size() == 0 && n.size() == o.size() + 1) || (gone.size() == 1 && n.size() == o.size()));
     }
     
     function strMax(d, k, n) {
