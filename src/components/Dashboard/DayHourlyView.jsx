@@ -6,6 +6,7 @@ import { isTaskOnDate } from '../../utils/recurrence';
 import { layoutDayTasks, rescheduleFields, eventTimeText } from './calendarLayout';
 import { useCalendarDrag, withPreview } from './useCalendarDrag';
 import './DayHourlyView.css';
+import { tr, trDate } from '../../i18n';
 
 const QUARTERS = ['00', '15', '30', '45'];
 const SLOT_HEIGHT = 28; // Height in px for each 15-minute slot
@@ -110,9 +111,9 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
   const formatDurationText = (durationM) => {
     const h = Math.floor(durationM / 60);
     const m = durationM % 60;
-    if (h > 0 && m > 0) return `${h} ч ${m} мин`;
-    if (h > 0) return `${h} ч`;
-    return `${m} мин`;
+    if (h > 0 && m > 0) return tr('{h} ч {m} мин', { h, m });
+    if (h > 0) return tr('{h} ч', { h });
+    return tr('{m} мин', { m });
   };
 
   const getPriorityColor = (priority) => {
@@ -158,10 +159,10 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           </div>
           <div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)' }}>
-              {isToday ? 'Сегодня' : dateObj.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
+              {isToday ? tr('Сегодня') : trDate(dateObj, { weekday: 'long', day: 'numeric', month: 'long' }, 'ru-RU')}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              {totalCount === 0 ? 'Нет задач' : `Задач: ${totalCount} • Готово: ${completedCount}`}
+              {totalCount === 0 ? tr('Нет задач') : tr('Задач: {total} • Готово: {done}', { total: totalCount, done: completedCount })}
             </div>
           </div>
         </div>
@@ -176,7 +177,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             color: completedCount === totalCount ? 'var(--text-ok, #2e7d32)' : 'var(--text-main)',
             boxShadow: 'var(--shadow-inner)'
           }}>
-            готово {Math.round((completedCount / totalCount) * 100)}%
+            {tr('готово {percent}%', { percent: Math.round((completedCount / totalCount) * 100) })}
           </div>
         )}
       </GlassCard>
@@ -190,7 +191,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <Clock size={15} style={{ color: 'var(--text-blue)' }} />
             <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-main)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-              Весь день ({allDayTasks.length})
+              {tr('Весь день ({n})', { n: allDayTasks.length })}
             </span>
           </div>
 
@@ -566,7 +567,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     <div style={{ marginTop: 'auto', paddingTop: '4px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '3px' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <CheckSquare size={11} /> <span className="day-event-sub-label">Подзадачи</span>
+                          <CheckSquare size={11} /> <span className="day-event-sub-label">{tr('Подзадачи')}</span>
                         </span>
                         <span>{completedSubtasks}/{subtasks.length}</span>
                       </div>

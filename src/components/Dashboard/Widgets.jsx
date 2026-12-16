@@ -4,6 +4,7 @@ import CustomSelect from '../UI/CustomSelect';
 import { X, ChevronLeft, ChevronRight, Eye, Play, Pause, RotateCcw } from 'lucide-react';
 import { isTaskOnDate } from '../../utils/recurrence';
 import { pomodoroReducer, WORK_SECONDS } from '../../utils/pomodoro';
+import { tr, trDate, trMonth } from '../../i18n';
 
 export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
   const [timeframe, setTimeframe] = useState('day');
@@ -75,8 +76,8 @@ export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
   return (
     <GlassCard ref={widgetRef} className="responsive-card dashboard-widget-card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center', height: '260px', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-        <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>Progress</h3>
-        <div style={{ width: '90px' }}>
+        <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>{tr('Progress')}</h3>
+        <div style={{ minWidth: '90px' }}>
           <CustomSelect 
             value={timeframe} 
             onChange={setTimeframe}
@@ -86,9 +87,9 @@ export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
               background: 'transparent'
             }}
             options={[
-              { value: 'day', label: 'Day' },
-              { value: 'week', label: 'Week' },
-              { value: 'month', label: 'Month' }
+              { value: 'day', label: tr('Day') },
+              { value: 'week', label: tr('Week') },
+              { value: 'month', label: tr('Month') }
             ]}
           />
         </div>
@@ -99,14 +100,14 @@ export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
           <circle 
             cx="60" cy="60" r={radius} fill="none" stroke="var(--ring-track, rgba(255,255,255,0.5))" strokeWidth="10" 
             style={{ filter: 'drop-shadow(2px 4px 6px rgba(0,0,0,0.1))', cursor: 'pointer', pointerEvents: 'stroke' }} 
-            onPointerMove={(e) => handleMouseMove(e, `Remaining: ${totalTasks - doneTasks}`)}
+            onPointerMove={(e) => handleMouseMove(e, tr('Remaining: {n}', { n: totalTasks - doneTasks }))}
             onPointerLeave={handleMouseLeave}
           />
           <circle 
             cx="60" cy="60" r={radius} fill="none" stroke="var(--accent-coral)" strokeWidth="10" 
             strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" 
             style={{ transition: 'stroke-dashoffset 0.5s ease-in-out', cursor: 'pointer', pointerEvents: 'stroke' }}
-            onPointerMove={(e) => handleMouseMove(e, `Completed: ${doneTasks}`)}
+            onPointerMove={(e) => handleMouseMove(e, tr('Completed: {n}', { n: doneTasks }))}
             onPointerLeave={handleMouseLeave}
           />
         </svg>
@@ -116,7 +117,7 @@ export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
       </div>
       
       <p style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', margin: 0 }}>
-        {totalTasks === 0 ? "No tasks for this period." : (doneTasks === totalTasks ? "All done! Great job!" : `${totalTasks - doneTasks} tasks remaining.`)}
+        {totalTasks === 0 ? tr('No tasks for this period.') : (doneTasks === totalTasks ? tr('All done! Great job!') : tr('{n} tasks remaining.', { n: totalTasks - doneTasks }))}
       </p>
 
       {tooltip.visible && (
@@ -149,7 +150,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
   const [displayYear, setDisplayYear] = useState(today.getFullYear());
   const [displayMonth, setDisplayMonth] = useState(today.getMonth());
   
-  const monthName = new Date(displayYear, displayMonth).toLocaleString('default', { month: 'long' });
+  const monthName = trMonth(new Date(displayYear, displayMonth), 'long', 'default');
   
   const goToPrevMonth = () => {
     if (displayMonth === 0) {
@@ -191,27 +192,27 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
     <GlassCard className="responsive-card dashboard-widget-card" style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '260px', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button onClick={goToPrevMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-main)', display: 'flex', alignItems: 'center', padding: '4px' }} aria-label="Previous month">
+          <button onClick={goToPrevMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-main)', display: 'flex', alignItems: 'center', padding: '4px' }} aria-label={tr('Previous month')}>
             <ChevronLeft size={16} />
           </button>
           <h3 style={{ fontSize: '15px', fontWeight: 600, minWidth: '120px', textAlign: 'center' }}>{monthName} {displayYear}</h3>
-          <button onClick={goToNextMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-main)', display: 'flex', alignItems: 'center', padding: '4px' }} aria-label="Next month">
+          <button onClick={goToNextMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-main)', display: 'flex', alignItems: 'center', padding: '4px' }} aria-label={tr('Next month')}>
             <ChevronRight size={16} />
           </button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {selectedDate && (
             <button onClick={() => onSelectDate(null)} style={{ display: 'flex', alignItems: 'center', background: 'var(--accent-coral)', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}>
-              <X size={12} style={{ marginRight: '2px' }} /> Clear
+              <X size={12} style={{ marginRight: '2px' }} /> {tr('Clear')}
             </button>
           )}
           <button onClick={onToggleCalendar} className="neu-btn" style={{ height: '34px', padding: '0 12px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
-            <Eye size={14} /> View
+            <Eye size={14} /> {tr('View')}
           </button>
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '2px', textAlign: 'center', fontSize: '11px', fontWeight: 600 }}>
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <div key={i} style={{color: 'var(--text-muted)', paddingBottom: '2px'}}>{d}</div>)}
+        {[tr('M##mon'), tr('T##tue'), tr('W##wed'), tr('T##thu'), tr('F##fri'), tr('S##sat'), tr('S##sun')].map((d, i) => <div key={i} style={{color: 'var(--text-muted)', paddingBottom: '2px'}}>{d}</div>)}
         {Array.from({ length: emptySlots }, (_, i) => <div key={`empty-${i}`} />)}
         {daysArray.map((dateObj, i) => {
           const isSelected = selectedDate && selectedDate.toDateString() === dateObj.toDateString();
@@ -256,7 +257,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
 export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, onSelectDate, onToggleCalendar }) => {
   const [viewMode, setViewMode] = useState('weekly');
   const referenceDate = selectedDate || new Date();
-  const currentMonthName = referenceDate.toLocaleString('en-US', { month: 'long' });
+  const currentMonthName = trMonth(referenceDate, 'long', 'en-US');
   const currentDateNum = referenceDate.getDate();
 
   const doneStatus = statuses.length > 0 ? statuses[statuses.length - 1] : 'done';
@@ -275,7 +276,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
       const isSelected = selectedDate ? d.toDateString() === selectedDate.toDateString() : d.toDateString() === new Date().toDateString();
       return {
         dateObj: d,
-        day: d.toLocaleString('en-US', { weekday: 'short' }),
+        day: trDate(d, { weekday: 'short' }, 'en-US'),
         date: d.getDate(),
         active: isSelected,
         offset: i === 3 ? '-2px' : (i === 2 || i === 4 ? '0px' : (i === 1 || i === 5 ? '5px' : '15px'))
@@ -289,7 +290,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
     const d = new Date(referenceDate.getFullYear(), i, 1);
     return {
       index: i,
-      month: d.toLocaleString('en-US', { month: 'short' }),
+      month: trMonth(d, 'short', 'en-US'),
       active: referenceDate.getMonth() === i
     };
   });
@@ -350,7 +351,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               boxShadow: viewMode === 'weekly' ? 'var(--shadow-soft)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s'
-            }}>Weekly</button>
+            }}>{tr('Weekly##view')}</button>
             <button 
               onClick={() => setViewMode('monthly')}
               style={{ 
@@ -365,10 +366,10 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               boxShadow: viewMode === 'monthly' ? 'var(--shadow-soft)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s'
-            }}>Monthly</button>
+            }}>{tr('Monthly##view')}</button>
           </div>
           <button onClick={onToggleCalendar} className="neu-btn" style={{ height: '36px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}>
-            <Eye size={14} /> View
+            <Eye size={14} /> {tr('View')}
           </button>
         </div>
 
@@ -482,7 +483,7 @@ export const PomodoroWidget = () => {
   // Уведомление о завершении режима (только побочный эффект, состояние не меняет)
   useEffect(() => {
     if (!finishedCount || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const body = finished === 'work' ? 'Work time is over! Take a 5 minute break.' : 'Break is over! Ready to work?';
+    const body = finished === 'work' ? tr('Work time is over! Take a 5 minute break.') : tr('Break is over! Ready to work?');
     new Notification('nuri.life', { body, icon: '/favicon.ico' });
   }, [finishedCount, finished]);
 
@@ -497,9 +498,9 @@ export const PomodoroWidget = () => {
   return (
     <GlassCard className="responsive-card dashboard-widget-card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '260px', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>Focus Timer</h3>
+        <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>{tr('Focus Timer')}</h3>
         <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--text-coral)' : 'var(--accent-green)', background: mode === 'work' ? 'rgba(156, 124, 94, 0.15)' : 'rgba(164, 201, 229, 0.2)', padding: '3px 8px', borderRadius: '10px' }}>
-          {mode === 'work' ? 'WORK' : 'BREAK'}
+          {mode === 'work' ? tr('WORK') : tr('BREAK')}
         </span>
       </div>
 

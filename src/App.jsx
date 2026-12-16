@@ -1,4 +1,4 @@
-import { useState, useMemo, lazy, Suspense } from 'react';
+import { Fragment, useState, useMemo, useSyncExternalStore, lazy, Suspense } from 'react';
 import { filterAndSortTasks } from './utils/taskFilters';
 import { auth } from './firebase';
 import { signOut } from 'firebase/auth';
@@ -24,10 +24,13 @@ import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
 import AICoachView from './components/AI/AICoachView';
 import AIChatPopupButton from './components/AI/AIChatPopupButton';
+import { getLanguage, setLanguage, subscribeLanguage, tr } from './i18n';
 
 const NoteModal = lazy(() => import('./components/Notes/NoteModal'));
 
 function App() {
+  // Смена языка перерисовывает страницы целиком (key ниже): часть подписей посчитана заранее
+  const language = useSyncExternalStore(subscribeLanguage, getLanguage);
   const data = useUserData();
   const {
     user, authLoading, tasks, setTasks, notes, projects, priorities, statuses, theme, avatarUrl,
@@ -102,7 +105,7 @@ function App() {
   };
 
   if (authLoading) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--text-primary)' }}>Loading...</div>;
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--text-primary)' }}>{tr('Loading...')}</div>;
   }
 
   if (!user) {
@@ -138,6 +141,7 @@ function App() {
 
   return (
     <AIAssistantProvider key={user?.uid || 'signed-out'} apiKey={geminiApiKey} user={user} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
+      <Fragment key={language}>
       <BackgroundBlobs />
 
       <div className="app-container" style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', gap: '30px', minHeight: '100dvh' }}>
@@ -215,6 +219,7 @@ function App() {
                 avatarUrl={avatarUrl} setAvatarUrl={(url) => syncSettings({ avatarUrl: url })}
                 geminiApiKey={geminiApiKey} setGeminiApiKey={(k) => { setGeminiApiKey(k); syncSettings({ geminiApiKey: k }); }}
                 calendarStartHour={calendarStartHour} setCalendarStartHour={(sh) => { setCalendarStartHour(sh); safeStorage.setItem('nuri_cal_start_hour', sh); syncSettings({ calendarStartHour: sh }); }}
+                onLanguageChange={(lang) => { setLanguage(lang); syncSettings({ language: lang }); }}
                 calendarEndHour={calendarEndHour} setCalendarEndHour={(eh) => { setCalendarEndHour(eh); safeStorage.setItem('nuri_cal_end_hour', eh); syncSettings({ calendarEndHour: eh }); }}
                 dashboard={dashboard} onSaveDashboard={syncSettings}
               />
@@ -295,6 +300,7 @@ function App() {
           />
         </Suspense>
       )}
+      </Fragment>
     </AIAssistantProvider>
   );
 }

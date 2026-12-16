@@ -1,5 +1,6 @@
 import { Sun, Moon } from 'lucide-react';
 import './CornerThemeSwitcher.css';
+import { tr } from '../../i18n';
 
 const CornerThemeSwitcher = ({ theme, onChange }) => {
   const toggleTheme = (e) => {
@@ -13,8 +14,8 @@ const CornerThemeSwitcher = ({ theme, onChange }) => {
     <button 
       onClick={toggleTheme}
       className={`corner-theme-toggle ${isLight ? 'light' : 'dark'}`}
-      title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-      aria-label="Toggle theme"
+      title={isLight ? tr('Switch to dark theme') : tr('Switch to light theme')}
+      aria-label={tr('Toggle theme')}
     >
       <div className="theme-toggle-thumb">
         {isLight ? (

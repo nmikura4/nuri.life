@@ -3,6 +3,7 @@ import { useAIAssistant } from '../../context/useAIAssistant';
 import { Send, Bot, User, Loader2, Sparkles, Plus } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import '../UI/UI.css';
+import { tr } from '../../i18n';
 
 const ChatInterface = ({ isPopup = false }) => {
   const { messages, isTyping, sendMessage, clearChat, apiKey } = useAIAssistant();
@@ -57,9 +58,9 @@ const ChatInterface = ({ isPopup = false }) => {
             <Bot size={24} />
           </div>
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>AI Coach</h3>
+            <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{tr('AI Coach')}</h3>
             <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Sparkles size={12} /> Powered by Gemini
+              <Sparkles size={12} /> {tr('Powered by Gemini')}
             </p>
           </div>
         </div>
@@ -67,7 +68,7 @@ const ChatInterface = ({ isPopup = false }) => {
           onClick={clearChat}
           className="neu-icon-btn"
           style={{ width: '40px', height: '40px' }}
-          title="New Chat"
+          title={tr('New Chat')}
         >
           <Plus size={18} />
         </button>
@@ -85,13 +86,13 @@ const ChatInterface = ({ isPopup = false }) => {
         {messages.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', textAlign: 'center' }}>
             <Bot size={48} style={{ opacity: 0.5, marginBottom: '16px' }} />
-            <h4 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>Let's talk!</h4>
+            <h4 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>{tr('Let\'s talk!')}</h4>
             <p style={{ fontSize: '14px', maxWidth: '250px' }}>
-              Tell me your ideas, goals, or problems. I can help you figure things out and even create tasks or notes for you.
+              {tr('Tell me your ideas, goals, or problems. I can help you figure things out and even create tasks or notes for you.')}
             </p>
             {!apiKey && (
               <div style={{ marginTop: '20px', background: 'var(--accent-coral)', padding: '8px 16px', borderRadius: '16px', color: 'white', fontSize: '12px', fontWeight: 600 }}>
-                Please set your Gemini API Key in Settings first.
+                {tr('Please set your Gemini API Key in Settings first.')}
               </div>
             )}
           </div>
@@ -142,7 +143,7 @@ const ChatInterface = ({ isPopup = false }) => {
                       code: ({node, ...props}) => <code style={{ background: 'rgba(0,0,0,0.1)', padding: '2px 4px', borderRadius: '4px', fontSize: '13px' }} {...props} />,
                       pre: ({node, ...props}) => <pre style={{ background: 'rgba(0,0,0,0.1)', padding: '8px', borderRadius: '8px', overflowX: 'auto', fontSize: '13px', margin: '0 0 8px 0' }} {...props} />,
                       // Картинки из ответа модели не загружаются: внешний сервер узнал бы IP и время (аудит F14)
-                      img: ({alt}) => <span>[image{alt ? `: ${alt}` : ''}]</span>,
+                      img: ({alt}) => <span>[{tr('image')}{alt ? `: ${alt}` : ''}]</span>,
                       a: ({node, ...props}) => <a {...props} target="_blank" rel="noopener noreferrer" />
                     }}
                   >
@@ -182,7 +183,7 @@ const ChatInterface = ({ isPopup = false }) => {
             }}>
               <Loader2 size={16} className="lucide-spin" style={{ animation: 'spin 2s linear infinite' }} />
               <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
-              Thinking...
+              {tr('Thinking...')}
             </div>
           </div>
         )}
@@ -196,7 +197,7 @@ const ChatInterface = ({ isPopup = false }) => {
             type="text" 
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Type your message..."
+            placeholder={tr('Type your message...')}
             className="neu-input"
             style={{ flex: 1, padding: '14px 20px', borderRadius: '24px' }}
             disabled={isTyping}

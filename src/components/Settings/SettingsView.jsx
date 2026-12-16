@@ -12,13 +12,39 @@ import DOMPurify from 'dompurify';
 import { db } from '../../firebase';
 import { parseImportFile, exportRow, MAX_IMPORT_BYTES } from '../../utils/importData';
 import { localDateStr } from '../../utils/localDate';
+import { getLanguage, tr, trMark, trValue } from '../../i18n';
+
+const LANGUAGE_NAMES = { ru: 'Русский', en: 'English' };
+
+/** Язык интерфейса (N69). Пока не выбран, страницы остаются на том языке, на каком сделаны */
+const LanguageSettings = ({ onChange }) => (
+  <div style={{ background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
+    <h2 id="settings-language" style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>Язык / Language</h2>
+    <div role="group" aria-labelledby="settings-language" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+      {Object.entries(LANGUAGE_NAMES).map(([code, name]) => (
+        <button key={code} type="button" lang={code} className={`pill-btn${getLanguage() === code ? ' primary' : ''}`}
+          aria-pressed={getLanguage() === code} onClick={() => onChange(code)}>{name}</button>
+      ))}
+    </div>
+    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '12px 0 0' }}>
+      {tr('Changes the interface only. Your tasks, notes and your own names stay as you wrote them.')}
+    </p>
+  </div>
+);
+
+/** Списки файла выгрузки для сообщений импорта */
+const IMPORT_NAMES = {
+  tasks: trMark('tasks##import'), notes: trMark('notes##import'), habits: trMark('habits##import'), categories: trMark('categories##import'),
+  transactions: trMark('transactions##import'), settings: trMark('settings##import'), ai_chat: trMark('ai_chat##import'),
+};
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({
   value: i,
   label: `${String(i).padStart(2, '0')}:00`
 }));
 
-export const ListManager = ({ title, items, setItems, onRename, onDelete, placeholder }) => {
+/** showItem - показ значения на языке интерфейса (статусы и приоритеты сайта); само значение видно рядом */
+export const ListManager = ({ title, items, setItems, onRename, onDelete, placeholder, showItem = (v) => v }) => {
   const confirm = useConfirm();
   const [isOpen, setIsOpen] = useState(false);
   const [newItem, setNewItem] = useState('');
@@ -88,13 +114,13 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
               style={{ flex: 1, padding: '8px 14px', minHeight: '36px', fontSize: '14px' }}
             />
             <button type="submit" className="pill-btn primary" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', fontSize: '13px' }}>
-              <Plus size={16} /> Add
+              <Plus size={16} /> {tr('Add')}
             </button>
           </form>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {items.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>No items available.</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{tr('No items available.')}</p>
             ) : (
               items.map((item, index) => (
                 <div className="settings-item" key={item} style={{
@@ -122,13 +148,13 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                     </div>
                   ) : (
                     <>
-                      <span style={{ fontWeight: 600, fontSize: '14px' }}>{item}</span>
+                      <span style={{ fontWeight: 600, fontSize: '14px' }}>{showItem(item)}{showItem(item) !== item && <small style={{ color: 'var(--text-muted)', fontWeight: 500 }}> · {item}</small>}</span>
                       <div style={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
                         <button 
                           onClick={() => moveItem(index, 'up')}
                           disabled={index === 0}
                           style={{ background: 'none', border: 'none', color: index === 0 ? 'transparent' : 'var(--text-muted)', cursor: index === 0 ? 'default' : 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                          title="Move up"
+                          title={tr('Move up')}
                         >
                           <ArrowUp size={15} />
                         </button>
@@ -136,21 +162,21 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                           onClick={() => moveItem(index, 'down')}
                           disabled={index === items.length - 1}
                           style={{ background: 'none', border: 'none', color: index === items.length - 1 ? 'transparent' : 'var(--text-muted)', cursor: index === items.length - 1 ? 'default' : 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                          title="Move down"
+                          title={tr('Move down')}
                         >
                           <ArrowDown size={15} />
                         </button>
                         <button 
                           onClick={() => startEdit(item)}
                           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                          title="Edit"
+                          title={tr('Edit')}
                         >
                           <Edit2 size={15} />
                         </button>
                         <button 
-                          onClick={async () => { if (await confirm(`Delete "${item}"?`)) onDelete(item); }}
+                          onClick={async () => { if (await confirm(tr('Delete "{name}"?', { name: showItem(item) }))) onDelete(item); }}
                           style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                          title="Delete"
+                          title={tr('Delete')}
                         >
                           <Trash2 size={15} />
                         </button>
@@ -176,7 +202,7 @@ const SettingsView = ({
   geminiApiKey, setGeminiApiKey,
   calendarStartHour = 0, setCalendarStartHour,
   calendarEndHour = 23, setCalendarEndHour,
-  dashboard, onSaveDashboard
+  dashboard, onSaveDashboard, onLanguageChange
 }) => {
   const confirm = useConfirm();
   const showAlert = useAlert();
@@ -220,49 +246,51 @@ const SettingsView = ({
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <GlassCard className="responsive-card" style={{ padding: 'clamp(20px, 3.5vw, 40px)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
-          <h1 style={{ fontSize: '26px', fontWeight: 700 }}>Settings</h1>
+          <h1 style={{ fontSize: '26px', fontWeight: 700 }}>{tr('Settings')}</h1>
           <div style={{ display: 'flex', gap: '6px', background: 'var(--item-bg)', padding: '4px', borderRadius: '20px', boxShadow: 'var(--shadow-inner)', flexWrap: 'wrap' }}>
             <button 
               onClick={() => setActiveSettingsTab('general')}
               style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'general' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'general' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'general' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
             >
-              General
+              {tr('General')}
             </button>
             <button 
               onClick={() => setActiveSettingsTab('tasks')}
               style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'tasks' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'tasks' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'tasks' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
             >
-              Tasks
+              {tr('Tasks')}
             </button>
             <button 
               onClick={() => setActiveSettingsTab('finances')}
               style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'finances' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'finances' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'finances' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
             >
-              Finances
+              {tr('Finances')}
             </button>
           </div>
         </div>
         
         {activeSettingsTab === 'general' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {onLanguageChange && <LanguageSettings onChange={onLanguageChange} />}
+
             {onSaveDashboard && <DashboardSettings projects={projects} dashboard={dashboard} onSave={onSaveDashboard} />}
 
             <div style={{ background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Profile Avatar</h2>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('Profile Avatar')}</h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt="Avatar Preview" style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', boxShadow: 'var(--shadow-inner)' }} />
+                  <img src={avatarUrl} alt={tr('Avatar Preview')} style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', boxShadow: 'var(--shadow-inner)' }} />
                 ) : (
                   <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'var(--accent-coral)', boxShadow: 'var(--shadow-inner)' }}></div>
                 )}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <label className="pill-btn primary" style={{ cursor: 'pointer', textAlign: 'center', padding: '8px 16px', fontSize: '13px' }}>
-                    Upload Photo
+                    {tr('Upload Photo')}
                     <input type="file" accept="image/*" onChange={handleAvatarUpload} style={{ display: 'none' }} />
                   </label>
                   {avatarUrl && (
                     <button onClick={handleRemoveAvatar} className="pill-btn danger" style={{ padding: '8px 16px', fontSize: '13px' }}>
-                      Remove
+                      {tr('Remove')}
                     </button>
                   )}
                 </div>
@@ -270,7 +298,7 @@ const SettingsView = ({
             </div>
 
             <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>AI Coach Integration</h2>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('AI Coach Integration')}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <label style={{ fontSize: '14px', fontWeight: 600 }}>Google Gemini API Key</label>
                 <input 
@@ -278,16 +306,16 @@ const SettingsView = ({
                   value={geminiApiKey} 
                   onChange={(e) => setGeminiApiKey(e.target.value)} 
                   className="neu-input" 
-                  placeholder="Paste your Gemini API Key here..."
+                  placeholder={tr('Paste your Gemini API Key here...')}
                 />
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Get your free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" style={{ color: 'var(--text-blue)' }}>Google AI Studio</a>. The key is saved in your account. When you chat, Google receives your message, the last 20 chat messages and the number of open tasks and active habits; with a free key Google may use this data to improve its products.</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tr('Get your free key at')} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" style={{ color: 'var(--text-blue)' }}>Google AI Studio</a>{tr('. The key is saved in your account. When you chat, Google receives your message, the last 20 chat messages and the number of open tasks and active habits; with a free key Google may use this data to improve its products.')}</p>
               </div>
             </div>
 
             <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Data Management</h2>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('Data Management')}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>Export your tasks, notes, habits, finances, categories, settings and AI chat (the AI key, attached files and links to them are not included; importing keeps the attachments already in your account).</p>
+                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>{tr('Export your tasks, notes, habits, finances, categories, settings and AI chat (the AI key, attached files and links to them are not included; importing keeps the attachments already in your account).')}</p>
                 <button 
                   className="pill-btn primary"
                   style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px' }}
@@ -316,20 +344,20 @@ const SettingsView = ({
                       downloadAnchorNode.remove();
                       setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
                     } catch (e) {
-                      alert('Error exporting data: ' + e.message);
+                      alert(tr('Error exporting data: ') + e.message);
                     }
                   }}
                 >
-                  <ArrowDown size={18} /> Export Data (JSON)
+                  <ArrowDown size={18} /> {tr('Export Data (JSON)')}
                 </button>
                 <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '10px 0 0 0' }}>
-                  Import a JSON export into this account{user?.email ? ` (${user.email})` : ''}. Items with the same id are overwritten; nothing is deleted. The file is checked first; the AI key, foreign links and unsafe HTML are not imported. Up to 20 MB.
+                  {tr('Import a JSON export into this account{email}. Items with the same id are overwritten; nothing is deleted. The file is checked first; the AI key, foreign links and unsafe HTML are not imported. Up to 20 MB.', { email: user?.email ? ` (${user.email})` : '' })}
                 </p>
                 <label
                   className="pill-btn"
                   style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px', opacity: importing ? 0.6 : 1, pointerEvents: importing ? 'none' : 'auto' }}
                 >
-                  <ArrowUp size={18} /> {importing ? 'Importing…' : 'Import Data (JSON)'}
+                  <ArrowUp size={18} /> {importing ? tr('Importing…') : tr('Import Data (JSON)')}
                   <input
                     type="file"
                     accept="application/json,.json"
@@ -339,18 +367,18 @@ const SettingsView = ({
                       e.target.value = '';
                       if (!file || !user) return;
                       if (file.size > MAX_IMPORT_BYTES) {
-                        showAlert('Cannot read this file: it is larger than 20 MB.');
+                        showAlert(tr('Cannot read this file: it is larger than 20 MB.'));
                         return;
                       }
                       let parsed;
                       try {
                         parsed = parseImportFile(await file.text(), { sanitizeHtml: (html) => DOMPurify.sanitize(html) });
                       } catch (err) {
-                        showAlert('Cannot read this file: ' + err.message);
+                        showAlert(tr('Cannot read this file: ') + err.message);
                         return;
                       }
-                      const summary = Object.entries(parsed.counts).map(([k, v]) => `${k}: ${v}`).join(', ');
-                      if (!(await confirm(`Import into ${user.email || 'this account'}? ${summary}.`))) return;
+                      const summary = Object.entries(parsed.counts).map(([k, v]) => `${tr(IMPORT_NAMES[k] || k)}: ${v}`).join(', ');
+                      if (!(await confirm(tr('Import into {account}? {summary}.', { account: user.email || tr('this account'), summary })))) return;
                       setImporting(true);
                       let written = 0;
                       try {
@@ -365,11 +393,11 @@ const SettingsView = ({
                           await batch.commit();
                           written = Math.min(i + 400, parsed.writes.length);
                         }
-                        showAlert(`Imported: ${summary}.`);
+                        showAlert(tr('Imported: {summary}.', { summary }));
                       } catch (err) {
                         // Записи идут частями по 400: при сбое часть уже записана. Повторный импорт того же файла безопасен —
                         // записи с теми же id перезапишутся
-                        showAlert(`Import failed after ${written} of ${parsed.writes.length} items were saved: ${err.message}. Importing the same file again is safe.`);
+                        showAlert(tr('Import failed after {written} of {total} items were saved: {error}. Importing the same file again is safe.', { written, total: parsed.writes.length, error: err.message }));
                       } finally {
                         setImporting(false);
                       }
@@ -386,15 +414,15 @@ const SettingsView = ({
             <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <Clock size={20} color="var(--text-blue)" />
-                <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>Calendar Display Hours</h2>
+                <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>{tr('Calendar Display Hours')}</h2>
               </div>
               <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '0 0 20px 0' }}>
-                Specify the hour range for the daily task schedule (start hour and end hour).
+                {tr('Specify the hour range for the daily task schedule (start hour and end hour).')}
               </p>
               
               <div className="responsive-grid-2" style={{ maxWidth: '500px' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Day Start (From)</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Day Start (From)')}</label>
                   <CustomSelect 
                     value={calendarStartHour}
                     onChange={(val) => {
@@ -408,7 +436,7 @@ const SettingsView = ({
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Day End (To)</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Day End (To)')}</label>
                   <CustomSelect 
                     value={calendarEndHour}
                     onChange={(val) => {
@@ -425,19 +453,19 @@ const SettingsView = ({
             </div>
 
             <ListManager 
-              title="Manage Projects" 
+              title={tr('Manage Projects')} 
               items={projects} setItems={setProjects} onRename={onRenameProject} onDelete={onDeleteProject} 
-              placeholder="Enter new project name..." 
+              placeholder={tr('Enter new project name...')} 
             />
             <ListManager 
-              title="Manage Priorities" 
-              items={priorities} setItems={setPriorities} onRename={onRenamePriority} onDelete={onDeletePriority} 
-              placeholder="Enter new priority name (e.g. Urgent)..." 
+              title={tr('Manage Priorities')} 
+              items={priorities} setItems={setPriorities} onRename={onRenamePriority} onDelete={onDeletePriority} showItem={trValue}
+              placeholder={tr('Enter new priority name (e.g. Urgent)...')} 
             />
             <ListManager 
-              title="Manage Statuses" 
-              items={statuses} setItems={setStatuses} onRename={onRenameStatus} onDelete={onDeleteStatus} 
-              placeholder="Enter new status (e.g. Review)..." 
+              title={tr('Manage Statuses')} 
+              items={statuses} setItems={setStatuses} onRename={onRenameStatus} onDelete={onDeleteStatus} showItem={trValue}
+              placeholder={tr('Enter new status (e.g. Review)...')} 
             />
           </div>
         )}

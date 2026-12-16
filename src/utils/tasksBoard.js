@@ -1,4 +1,5 @@
 import { localDateStr } from './localDate';
+import { tr, trValue } from '../i18n';
 /**
  * Логика страницы «Tasks» (вид в стиле таблицы задач): статусы, разделы, фильтры, итоги, данные графика.
  * Только чистые функции — компонент TasksBoardView лишь отображает результат.
@@ -110,6 +111,13 @@ export const sortBoardTasks = (tasks = [], sort = '') => {
   });
 };
 
+/** «High priority»; свой приоритет пользователя не склоняется: «Приоритет: Urgent» */
+const prioritySectionTitle = (p) => {
+  const shown = trValue(p);
+  const name = `${shown.charAt(0).toUpperCase()}${shown.slice(1)}`;
+  return shown === p ? tr('{name} priority##own', { name }) : tr('{name} priority', { name });
+};
+
 /**
  * Разделы страницы: открытые задачи по приоритетам (от высокого к низкому), затем «без приоритета», затем «Done».
  * priorities в настройках идут от низкого к высокому, поэтому порядок разворачивается.
@@ -120,11 +128,11 @@ export const buildSections = (tasks = [], { priorities = [], statuses = [] } = {
   const prio = t => canonicalPriority(t.priority, priorities);
   const order = [...priorities].reverse();
   const sections = order.map(p => ({
-    key: `p:${p}`, title: `${p.charAt(0).toUpperCase()}${p.slice(1)} priority`, tone: priorityTone(p),
+    key: `p:${p}`, title: prioritySectionTitle(p), tone: priorityTone(p),
     tasks: open.filter(t => prio(t) === p),
   }));
-  sections.push({ key: 'p:none', title: 'No priority', tone: 'none', tasks: open.filter(t => !priorities.includes(prio(t))) });
-  sections.push({ key: 'done', title: 'Done', tone: 'done', tasks: tasks.filter(isDone) });
+  sections.push({ key: 'p:none', title: tr('No priority'), tone: 'none', tasks: open.filter(t => !priorities.includes(prio(t))) });
+  sections.push({ key: 'done', title: tr('Done'), tone: 'done', tasks: tasks.filter(isDone) });
   return sections.filter(s => s.tasks.length > 0);
 };
 
@@ -200,14 +208,12 @@ export const smoothPath = (pts) => {
   return d;
 };
 
-const plural = (n) => (n === 1 ? 'day' : 'days');
-
 /** Подпись «Left» как на странице задач: '3 days', 'today', 'overdue 2 days' */
 export const leftLabel = (left) => {
   if (left === null) return '';
-  if (left === 0) return 'today';
-  if (left > 0) return `${left} ${plural(left)}`;
-  return `overdue ${-left} ${plural(-left)}`;
+  if (left === 0) return tr('today');
+  if (left > 0) return tr(left === 1 ? '{n} day' : '{n} days', { n: left });
+  return tr(left === -1 ? 'overdue {n} day' : 'overdue {n} days', { n: -left });
 };
 
 /** Дни, в которые были выполнены задачи (по completedAt): [{ day: 'YYYY-MM-DD', count }], новые сверху */

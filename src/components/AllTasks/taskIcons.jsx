@@ -14,6 +14,7 @@ import {
   Users, VolumeX, Wallet, Wrench, Zap,
 } from 'lucide-react';
 import { splitEmoji } from '../../utils/taskEmoji';
+import { fileWord } from '../../utils/allTasks';
 
 const ICONS = {
   '🤖': Bot, '⚡': Zap, '📱': Smartphone, '💰': Wallet, '🎨': Palette, '💬': MessageCircle, '🛡': Shield, '🔐': LockKeyhole,
@@ -53,9 +54,9 @@ const PRIORITY_TONE = { '🔴': 'high', '🟡': 'mid', '🟢': 'low' };
 export const SectionTitle = ({ title }) => {
   const { emoji, text } = splitEmoji(title);
   const tone = PRIORITY_TONE[emoji];
-  if (tone) return <><span className={`tb-dot tb-dot-${tone}`} aria-hidden="true" />{text}</>;
-  if (emoji === '✅') return <><CircleCheck size={16} className="tb-ic tb-ic-done" aria-hidden="true" />{text}</>;
-  return <IconText value={title} size={16} />;
+  if (tone) return <><span className={`tb-dot tb-dot-${tone}`} aria-hidden="true" />{fileWord(text)}</>;
+  if (emoji === '✅') return <><CircleCheck size={16} className="tb-ic tb-ic-done" aria-hidden="true" />{fileWord(text)}</>;
+  return <>{emoji && <TitleIcon emoji={emoji} size={16} />}{fileWord(text)}</>;
 };
 
 const WHO_ICONS = { claude: Bot, both: Handshake, you: User };

@@ -7,22 +7,23 @@ import WeekScheduleView from './WeekScheduleView';
 import { isTaskOnDate } from '../../utils/recurrence';
 import { localDateStr } from '../../utils/localDate';
 import { addDays, formatWeekRange, rescheduleFields } from './calendarLayout';
+import { tr, trDate, trMark } from '../../i18n';
 
 const WEEKDAYS = [
-  { full: 'Пн', short: 'П' },
-  { full: 'Вт', short: 'В' },
-  { full: 'Ср', short: 'С' },
-  { full: 'Чт', short: 'Ч' },
-  { full: 'Пт', short: 'П' },
-  { full: 'Сб', short: 'С' },
-  { full: 'Вс', short: 'В' }
+  { full: trMark('Пн'), short: trMark('П##Пн') },
+  { full: trMark('Вт'), short: trMark('В##Вт') },
+  { full: trMark('Ср'), short: trMark('С##Ср') },
+  { full: trMark('Чт'), short: trMark('Ч##Чт') },
+  { full: trMark('Пт'), short: trMark('П##Пт') },
+  { full: trMark('Сб'), short: trMark('С##Сб') },
+  { full: trMark('Вс'), short: trMark('В##Вс') }
 ];
 
 // N56: календарь всегда открывается на неделе (шеф 14.12: «по дефолту неделя»)
 const VIEW_MODES = [
-  { id: 'week', label: 'Неделя', Icon: Columns3 },
-  { id: 'day', label: 'День', Icon: Clock },
-  { id: 'month', label: 'Месяц', Icon: CalendarIcon },
+  { id: 'week', label: trMark('Неделя'), Icon: Columns3 },
+  { id: 'day', label: trMark('День'), Icon: Clock },
+  { id: 'month', label: trMark('Месяц'), Icon: CalendarIcon },
 ];
 
 const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onRescheduleTask, startHour = 0, endHour = 23 }) => {
@@ -133,15 +134,15 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
 
   const formatHeaderTitle = () => {
     if (viewMode === 'month') {
-      return currentDate.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
+      return trDate(currentDate, { month: 'long', year: 'numeric' }, 'ru-RU');
     }
     if (viewMode === 'week') return formatWeekRange(selectedDate);
-    return selectedDate.toLocaleString('ru-RU', { 
+    return trDate(selectedDate, { 
       weekday: 'long', 
       day: 'numeric', 
       month: 'long', 
       year: 'numeric' 
-    });
+    }, 'ru-RU');
   };
 
   return (
@@ -154,7 +155,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
           </h2>
 
           {/* View Mode Toggle */}
-          <div role="group" aria-label="Вид календаря" style={{ 
+          <div role="group" aria-label={tr('Вид календаря')} style={{ 
             display: 'flex', 
             background: 'var(--item-bg)', 
             padding: '4px', 
@@ -185,7 +186,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                 }}
               >
                 <Icon size={14} />
-                <span>{label}</span>
+                <span>{tr(label)}</span>
               </button>
             ))}
           </div>
@@ -196,19 +197,19 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
           <input
             type="date"
             className="calendar-date-picker"
-            aria-label="Перейти к дате"
+            aria-label={tr('Перейти к дате')}
             value={localDateStr(viewMode === 'month' ? currentDate : selectedDate)}
             onChange={(e) => handlePickDate(e.target.value)}
             style={{ height: '38px', padding: '0 10px', borderRadius: '19px', border: '1px solid var(--card-border)', background: 'var(--item-bg)', color: 'var(--text-main)', boxShadow: 'var(--shadow-inner)', font: 'inherit', fontSize: '13px' }}
           />
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button onClick={handlePrev} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label={viewMode === 'week' ? 'Предыдущая неделя' : viewMode === 'day' ? 'Предыдущий день' : 'Предыдущий месяц'}>
+          <button onClick={handlePrev} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label={viewMode === 'week' ? tr('Предыдущая неделя') : viewMode === 'day' ? tr('Предыдущий день') : tr('Предыдущий месяц')}>
             <ChevronLeft size={18} />
           </button>
           <button onClick={handleToday} className="pill-btn secondary" style={{ padding: '8px 16px', fontSize: '13px' }}>
-            Сегодня
+            {tr('Сегодня')}
           </button>
-          <button onClick={handleNext} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label={viewMode === 'week' ? 'Следующая неделя' : viewMode === 'day' ? 'Следующий день' : 'Следующий месяц'}>
+          <button onClick={handleNext} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label={viewMode === 'week' ? tr('Следующая неделя') : viewMode === 'day' ? tr('Следующий день') : tr('Следующий месяц')}>
             <ChevronRight size={18} />
           </button>
           </div>
@@ -244,8 +245,8 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
           <div className="calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px', marginBottom: '10px', textAlign: 'center', fontWeight: 600, color: 'var(--text-muted)' }}>
             {WEEKDAYS.map((d, i) => (
               <div key={i}>
-                <span className="weekday-full">{d.full}</span>
-                <span className="weekday-short">{d.short}</span>
+                <span className="weekday-full">{tr(d.full)}</span>
+                <span className="weekday-short">{tr(d.short)}</span>
               </div>
             ))}
           </div>
@@ -305,7 +306,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                       }} 
                       className="calendar-add-task-btn" 
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px', opacity: 0.6 }} 
-                      title="Add task"
+                      title={tr('Add task')}
                     >
                       <Plus size={14} />
                     </button>

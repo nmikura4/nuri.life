@@ -4,6 +4,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '../firebase';
 import safeStorage from '../utils/safeStorage';
 import { readAccount, writeAccount, clearAccountStorage } from '../utils/accountStorage';
+import { setLanguage, tr } from '../i18n';
 import { useChangedDuringRender } from './useChangedDuringRender';
 
 /**
@@ -68,6 +69,8 @@ export function useUserData() {
           setTheme(data.theme);
           safeStorage.setItem('nuri_theme', data.theme);
         }
+        // язык выбирают в настройках (N69); пока поля нет, показ не меняется
+        if (data.language) setLanguage(data.language);
         // поля может не быть вовсе - тогда аватара нет (а не «остался от прошлого аккаунта», N63)
         const avatar = typeof data.avatarUrl === 'string' && data.avatarUrl ? data.avatarUrl : null;
         setAvatarUrl(avatar);
@@ -107,7 +110,7 @@ export function useUserData() {
       const loadedTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       setTasks(loadedTasks);
     }, (error) => {
-      alert("Error loading tasks: " + error.message);
+      alert(tr('Error loading tasks: ') + error.message);
       console.error(error);
     });
 

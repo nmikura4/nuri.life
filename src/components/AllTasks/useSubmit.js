@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tr } from '../../i18n';
 
 /** Отправка с ошибкой проверки на месте (поля пусты, слишком длинно) */
 export const useSubmit = (onSend) => {
@@ -19,7 +20,7 @@ export const useSubmit = (onSend) => {
       await onSend(action);
       after?.();
     } catch (e) {
-      setError(`Not sent: ${e.message || e}`);
+      setError(tr('Not sent: ') + (e.message || e));
     } finally {
       setBusy(false);
     }

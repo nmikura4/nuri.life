@@ -4,6 +4,7 @@ import { Search, Plus, List, Columns, X, Eye, EyeOff, Sun, Moon } from 'lucide-r
 import CustomSelect from '../UI/CustomSelect';
 import Badge from '../UI/Badge';
 import '../UI/UI.css';
+import { tr } from '../../i18n';
 
 const WelcomeCard = ({ 
   user,
@@ -34,7 +35,7 @@ const WelcomeCard = ({
     if (dueTasks.length > 0 && !notifiedRef.current) {
       if (Notification.permission === 'granted') {
         new Notification('nuri.life', {
-          body: `You have ${dueTasks.length} task(s) due today or overdue!`,
+          body: tr('You have {n} task(s) due today or overdue!', { n: dueTasks.length }),
           icon: '/favicon.ico'
         });
         notifiedRef.current = true;
@@ -42,7 +43,7 @@ const WelcomeCard = ({
         Notification.requestPermission().then(permission => {
           if (permission === 'granted') {
             new Notification('nuri.life', {
-              body: `You have ${dueTasks.length} task(s) due today or overdue!`,
+              body: tr('You have {n} task(s) due today or overdue!', { n: dueTasks.length }),
               icon: '/favicon.ico'
             });
             notifiedRef.current = true;
@@ -61,10 +62,10 @@ const WelcomeCard = ({
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return 'Good morning';
-    if (hour >= 12 && hour < 18) return 'Good afternoon';
-    if (hour >= 18 && hour < 22) return 'Good evening';
-    return 'Good night';
+    if (hour >= 5 && hour < 12) return tr('Good morning');
+    if (hour >= 12 && hour < 18) return tr('Good afternoon');
+    if (hour >= 18 && hour < 22) return tr('Good evening');
+    return tr('Good night');
   };
 
   return (
@@ -90,7 +91,7 @@ const WelcomeCard = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
-            {getGreeting()}, {user?.displayName || user?.email?.split('@')[0] || 'User'}
+            {getGreeting()}, {user?.displayName || user?.email?.split('@')[0] || tr('User')}
           </h1>
         </div>
 
@@ -110,7 +111,7 @@ const WelcomeCard = ({
             <input 
               type="text" 
               className="welcome-search-input"
-              placeholder="Search tasks, projects, tags..." 
+              placeholder={tr('Search tasks, projects, tags...')} 
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               style={{
@@ -127,7 +128,7 @@ const WelcomeCard = ({
               <button 
                 onClick={() => setLocalSearch('')}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px' }}
-                aria-label="Clear search"
+                aria-label={tr('Clear search')}
               >
                 <X size={14} />
               </button>
@@ -136,7 +137,7 @@ const WelcomeCard = ({
           
           <button 
             onClick={() => onThemeChange(theme === 'light' ? 'dark' : 'light')}
-            aria-label="Toggle Theme"
+            aria-label={tr('Toggle Theme')}
             style={{
               width: '56px',
               height: '32px',
@@ -174,13 +175,13 @@ const WelcomeCard = ({
 
       <div className="welcome-controls" style={{ display: 'flex', gap: '16px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <button className="pill-btn primary" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 16px', fontSize: '13px' }} onClick={onAddTask}>
-          <Plus size={16} /> New Task
+          <Plus size={16} /> {tr('New Task')}
         </button>
 
         {(sortBy !== undefined) && (
           <div className="welcome-filters" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginLeft: 'auto' }}>
             <div className="hide-on-mobile" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Badge status="todo">{tasksCount} Tasks</Badge>
+              <Badge status="todo">{tr('{n} Tasks', { n: tasksCount })}</Badge>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -191,12 +192,12 @@ const WelcomeCard = ({
                   style={{ padding: '0', boxShadow: 'none', background: 'transparent' }}
                   innerStyle={{ padding: '8px 16px', fontSize: '13px', borderRadius: '20px' }}
                   options={[
-                    { value: 'created_desc', label: 'Newest First' },
-                    { value: 'created_asc', label: 'Oldest First' },
-                    { value: 'date_asc', label: 'Nearest Deadline' },
-                    { value: 'date_desc', label: 'Furthest Deadline' },
-                    { value: 'priority', label: 'Highest Priority' },
-                    { value: 'overdue', label: 'Overdue Tasks' }
+                    { value: 'created_desc', label: tr('Newest First') },
+                    { value: 'created_asc', label: tr('Oldest First') },
+                    { value: 'date_asc', label: tr('Nearest Deadline') },
+                    { value: 'date_desc', label: tr('Furthest Deadline') },
+                    { value: 'priority', label: tr('Highest Priority') },
+                    { value: 'overdue', label: tr('Overdue Tasks') }
                   ]}
                 />
               </div>
@@ -223,7 +224,7 @@ const WelcomeCard = ({
                 boxShadow: viewMode === 'list' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>
-              <List size={16} /> List
+              <List size={16} /> {tr('List')}
             </button>
             <button 
               onClick={() => setViewMode('kanban')}
@@ -235,7 +236,7 @@ const WelcomeCard = ({
                 boxShadow: viewMode === 'kanban' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>
-              <Columns size={16} /> Board
+              <Columns size={16} /> {tr('Board')}
             </button>
           </div>
         )}

@@ -1,3 +1,5 @@
+import { trDate } from '../i18n';
+
 /**
  * Utility functions for recurring tasks and calendar date checks.
  */
@@ -122,5 +124,5 @@ export const formatDisplayDate = (dateInput) => {
   }
 
   if (isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return trDate(d, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB');
 };

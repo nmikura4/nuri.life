@@ -4,18 +4,19 @@ import GlassCard from '../UI/GlassCard';
 import { ICON_OPTIONS } from '../Settings/icons';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import '../UI/UI.css';
+import { tr } from '../../i18n';
 
 const CategoryPickerModal = ({
   isOpen,
   onClose,
-  title = 'Select category',
+  title = tr('Select category'),
   options = [],
   selectedId = '',
   onSelect,
   showTypeSwitch = false,
   type = 'expense',
   onTypeChange = null,
-  placeholder = 'Search...'
+  placeholder = tr('Search...')
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -93,7 +94,7 @@ const CategoryPickerModal = ({
                       transition: 'all 0.2s ease' 
                     }}
                   >
-                    Expense
+                    {tr('Expense')}
                   </button>
                   <button 
                     type="button" 
@@ -111,7 +112,7 @@ const CategoryPickerModal = ({
                       transition: 'all 0.2s ease' 
                     }}
                   >
-                    Income
+                    {tr('Income')}
                   </button>
                 </div>
               )}
@@ -122,7 +123,7 @@ const CategoryPickerModal = ({
               onClick={onClose} 
               className="neu-icon-btn"
               style={{ width: '34px', height: '34px', borderRadius: '50%', color: 'var(--text-muted)' }}
-              title="Close"
+              title={tr('Close')}
             >
               <X size={18} />
             </button>
@@ -191,10 +192,10 @@ const CategoryPickerModal = ({
             {filteredOptions.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--text-muted)' }}>
                 <p style={{ fontSize: '14px', fontWeight: 600, margin: '0 0 4px 0' }}>
-                  No results found
+                  {tr('No results found')}
                 </p>
                 <p style={{ fontSize: '12px', margin: 0 }}>
-                  Try a different search query
+                  {tr('Try a different search query')}
                 </p>
               </div>
             ) : (

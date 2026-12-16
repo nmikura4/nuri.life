@@ -11,6 +11,7 @@ import FileUploader from '../UI/FileUploader';
 import { formatDisplayDate } from '../../utils/recurrence';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
+import { tr, trValue } from '../../i18n';
 
 const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = [] }) => {
   const [formData, setFormData] = useState({
@@ -56,14 +57,14 @@ const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = []
               padding: '4px',
               zIndex: 10
             }}
-            aria-label="Close"
+            aria-label={tr('Close')}
           >
             <X size={20} />
           </button>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>Title</label>
+              <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>{tr('Title')}</label>
               <input 
                 type="text" 
                 value={formData.title || ''}
@@ -75,7 +76,7 @@ const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = []
             
             <div className="responsive-grid-2">
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>Deadline</label>
+                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>{tr('Deadline')}</label>
                 <CustomDatePicker 
                   value={formData.deadline || ''} 
                   onChange={(val) => handleChange('deadline', val)} 
@@ -86,28 +87,28 @@ const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = []
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>Priority</label>
+                <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>{tr('Priority')}</label>
                 <CustomSelect 
                   value={formData.priority || priorities[0] || 'low'} 
                   onChange={(val) => handleChange('priority', val)}
-                  options={priorities.map(p => ({ value: p, label: p }))}
+                  options={priorities.map(p => ({ value: p, label: trValue(p) }))}
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>Status</label>
+              <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', fontWeight: 600 }}>{tr('Status')}</label>
               <CustomSelect 
                 value={formData.status || statuses[0] || 'todo'} 
                 onChange={(val) => handleChange('status', val)}
-                options={statuses.map(s => ({ value: s, label: s }))}
+                options={statuses.map(s => ({ value: s, label: trValue(s) }))}
                 menuPlacement="top"
               />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '6px' }}>
-              <button type="button" className="pill-btn" onClick={onClose} style={{ padding: '8px 16px', fontSize: '13px' }}>Cancel</button>
-              <button type="submit" className="pill-btn primary" style={{ padding: '8px 18px', fontSize: '13px' }}>Save Subtask</button>
+              <button type="button" className="pill-btn" onClick={onClose} style={{ padding: '8px 16px', fontSize: '13px' }}>{tr('Cancel')}</button>
+              <button type="submit" className="pill-btn primary" style={{ padding: '8px 18px', fontSize: '13px' }}>{tr('Save Subtask')}</button>
             </div>
           </form>
         </GlassCard>
@@ -151,7 +152,7 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
         <GlassCard className="responsive-card" style={{ padding: '24px', background: 'var(--solid-card-bg)', position: 'relative', boxShadow: 'var(--shadow-card)', borderRadius: '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
-              Repeat Task
+              {tr('Repeat Task')}
             </h3>
             <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
               <X size={20} />
@@ -160,23 +161,23 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
 
           <form onSubmit={handleApply} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Frequency</label>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Frequency')}</label>
               <CustomSelect 
                 value={selectedRecurrence} 
                 onChange={(val) => setSelectedRecurrence(val)}
                 options={[
-                  { value: 'daily', label: 'Daily (Every day)' },
-                  { value: 'weekly', label: 'Weekly (Every week)' },
-                  { value: 'monthly', label: 'Monthly (Every month)' },
-                  { value: 'yearly', label: 'Yearly (Every year)' }
+                  { value: 'daily', label: tr('Daily (Every day)') },
+                  { value: 'weekly', label: tr('Weekly (Every week)') },
+                  { value: 'monthly', label: tr('Monthly (Every month)') },
+                  { value: 'yearly', label: tr('Yearly (Every year)') }
                 ]}
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>End Date (Optional)</label>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('End Date (Optional)')}</label>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 8px 0' }}>
-                Repeat indefinitely or stop after this date.
+                {tr('Repeat indefinitely or stop after this date.')}
               </p>
               <CustomDatePicker 
                 value={endDate} 
@@ -188,12 +189,12 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
               {recurrence && recurrence !== 'none' ? (
                 <button type="button" onClick={handleDisable} className="pill-btn danger" style={{ fontSize: '13px', padding: '6px 14px' }}>
-                  Disable
+                  {tr('Disable')}
                 </button>
               ) : <div />}
               <div style={{ display: 'flex', gap: '10px' }}>
-                <button type="button" className="pill-btn" onClick={onClose}>Cancel</button>
-                <button type="submit" className="pill-btn primary">Apply</button>
+                <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
+                <button type="submit" className="pill-btn primary">{tr('Apply')}</button>
               </div>
             </div>
           </form>
@@ -316,7 +317,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
   const handleDeleteSubtask = async (id) => {
     const subtask = formData.subtasks.find(s => s.id === id);
     const title = subtask?.title ? ` "${subtask.title}"` : '';
-    const isConfirmed = await confirm(`Are you sure you want to delete subtask${title}?`);
+    const isConfirmed = await confirm(tr('Are you sure you want to delete subtask{title}?', { title }));
     if (isConfirmed) {
       setFormData(prev => ({
         ...prev,
@@ -357,16 +358,16 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
     e.preventDefault();
     if (savingRef.current) return;
     if (!formData.title.trim()) {
-      alert("Task title is required");
+      alert(tr('Task title is required'));
       return;
     }
     // Без даты повтор не сработает, а время негде показать - молча такое не сохранять (N66)
     if (!formData.deadline && formData.recurrence !== 'none') {
-      alert("A repeating task needs a deadline date. Pick a date or set Recurrence to None.");
+      alert(tr('A repeating task needs a deadline date. Pick a date or set Recurrence to None.'));
       return;
     }
     if (!formData.deadline && (formData.startTime || formData.deadlineTime)) {
-      alert("The time is set without a date. Pick a deadline date or clear the time.");
+      alert(tr('The time is set without a date. Pick a deadline date or clear the time.'));
       return;
     }
     
@@ -406,12 +407,12 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
   return (
     <>
-      <div ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? 'Edit Task' : 'New Task'} style={{ zIndex }}>
+      <div ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
         <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
           <GlassCard className="responsive-card task-form-card" style={{ padding: '16px 24px 24px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(var(--visible-h, 100dvh) - 30px))', overflowY: 'auto', overscrollBehavior: 'contain' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h2 style={{ fontSize: '22px', fontWeight: 700, margin: 0 }}>
-                {task ? 'Edit Task' : 'New Task'}
+                {task ? tr('Edit Task') : tr('New Task')}
               </h2>
               <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
                 <X size={22} />
@@ -420,14 +421,14 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Task Title</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Task Title')}</label>
                 <textarea 
                   ref={titleRef}
                   name="title" 
                   value={formData.title} 
                   onChange={handleChange} 
                   className="neu-input" 
-                  placeholder="What needs to be done?" 
+                  placeholder={tr('What needs to be done?')} 
                   style={{ width: '100%', boxSizing: 'border-box', resize: 'none', overflow: 'hidden', minHeight: '45px', lineHeight: '1.5', padding: '12px 20px', fontFamily: 'inherit' }} 
                   rows={1}
                   autoFocus 
@@ -436,18 +437,18 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
               <div className="responsive-grid-2">
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Project</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Project')}</label>
                   <CustomSelect 
                     value={formData.project} 
                     onChange={(val) => setFormData(prev => ({ ...prev, project: val }))}
                     options={[
-                      { value: '', label: 'No Project' },
+                      { value: '', label: tr('No Project') },
                       ...projects.map(p => ({ value: p, label: p }))
                     ]}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Deadline</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Deadline')}</label>
                   <CustomDatePicker 
                     value={formData.deadline} 
                     onChange={(val) => setFormData(prev => ({ ...prev, deadline: val }))} 
@@ -463,25 +464,25 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
               <div className="responsive-grid-2">
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Priority</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Priority')}</label>
                   <CustomSelect 
                     value={formData.priority} 
                     onChange={(val) => setFormData(prev => ({ ...prev, priority: val }))}
-                    options={priorities.map(p => ({ value: p, label: p }))}
+                    options={priorities.map(p => ({ value: p, label: trValue(p) }))}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Status</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Status')}</label>
                   <CustomSelect 
                     value={formData.status} 
                     onChange={(val) => setFormData(prev => ({ ...prev, status: val }))}
-                    options={statuses.map(s => ({ value: s, label: s }))}
+                    options={statuses.map(s => ({ value: s, label: trValue(s) }))}
                   />
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Subtasks</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Subtasks')}</label>
                 <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
                   <input 
                     type="text" 
@@ -490,9 +491,9 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                     onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSubtask(e))}
                     className="neu-input" 
                     style={{ width: '100%', boxSizing: 'border-box' }} 
-                    placeholder="Add a step..." 
+                    placeholder={tr('Add a step...')} 
                   />
-                  <button type="button" onClick={handleAddSubtask} className="pill-btn" style={{ padding: '8px 12px' }}>Add</button>
+                  <button type="button" onClick={handleAddSubtask} className="pill-btn" style={{ padding: '8px 12px' }}>{tr('Add')}</button>
                 </div>
                 {formData.subtasks.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto' }}>
@@ -538,14 +539,14 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
               <div className="responsive-grid-2">
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <label style={{ fontSize: '14px', fontWeight: 600, margin: 0 }}>Recurrence</label>
+                    <label style={{ fontSize: '14px', fontWeight: 600, margin: 0 }}>{tr('Recurrence')}</label>
                     {formData.recurrence && formData.recurrence !== 'none' && (
                       <button
                         type="button"
                         onClick={() => setIsRecurrenceModalOpen(true)}
                         style={{ background: 'none', border: 'none', color: 'var(--text-blue)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
                       >
-                        {formData.recurrenceEndDate ? `Until ${formatDisplayDate(formData.recurrenceEndDate)}` : 'Set End Date'}
+                        {formData.recurrenceEndDate ? tr('Until {date}', { date: formatDisplayDate(formData.recurrenceEndDate) }) : tr('Set End Date')}
                       </button>
                     )}
                   </div>
@@ -560,17 +561,17 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                       }
                     }}
                     options={[
-                      { value: 'none', label: 'None' },
-                      { value: 'daily', label: 'Daily' },
-                      { value: 'weekly', label: 'Weekly' },
-                      { value: 'monthly', label: 'Monthly' },
-                      { value: 'yearly', label: 'Yearly' }
+                      { value: 'none', label: tr('None') },
+                      { value: 'daily', label: tr('Daily') },
+                      { value: 'weekly', label: tr('Weekly') },
+                      { value: 'monthly', label: tr('Monthly') },
+                      { value: 'yearly', label: tr('Yearly') }
                     ]}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Tags (Press Enter)</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Tags (Press Enter)')}</label>
                   <div className="neu-input" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '10px 16px', minHeight: '44px', alignItems: 'center' }}>
                     {Array.isArray(formData.tags) && formData.tags.map(tag => (
                       <span key={tag} style={{ background: 'var(--item-bg)', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -583,7 +584,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                       value={tagInput}
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={handleAddTag}
-                      placeholder={(!formData.tags || formData.tags.length === 0) ? "Add tags..." : ""}
+                      placeholder={(!formData.tags || formData.tags.length === 0) ? tr('Add tags...') : ""}
                       style={{ border: 'none', background: 'transparent', outline: 'none', flex: 1, minWidth: '80px', color: 'var(--text-main)', fontSize: '14px' }}
                     />
                   </div>
@@ -592,7 +593,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
               <div className="responsive-grid-2">
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Linked Notes</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Linked Notes')}</label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {formData.linkedNotes.length > 0 && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -605,7 +606,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                                 style={{ maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer', textDecoration: 'underline' }}
                                 onClick={() => onOpenNote && onOpenNote(noteId)}
                               >
-                                {linkedNote.title || 'Untitled Note'}
+                                {linkedNote.title || tr('Untitled Note')}
                               </span>
                               <button type="button" onClick={() => setFormData(prev => ({ ...prev, linkedNotes: prev.linkedNotes.filter(id => id !== noteId) }))} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', padding: 0 }}><X size={11} /></button>
                             </span>
@@ -614,7 +615,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                       </div>
                     )}
                     <CustomSelect 
-                      placeholder="Attach a note..."
+                      placeholder={tr('Attach a note...')}
                       value=""
                       onChange={(val) => {
                         if (val && !formData.linkedNotes.includes(val)) {
@@ -623,14 +624,14 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                       }}
                       options={notes.filter(n => !formData.linkedNotes.includes(n.id)).map(n => ({
                         value: n.id,
-                        label: n.title || 'Untitled Note'
+                        label: n.title || tr('Untitled Note')
                       }))}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Attachment</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Attachment')}</label>
                   <FileUploader 
                     fileData={formData.file} 
                     onChange={(val) => setFormData(prev => ({ ...prev, file: uploads.track(val) }))} 
@@ -644,22 +645,22 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                   onClick={() => setIsDescOpen(!isDescOpen)}
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: isDescOpen ? '12px' : '0' }}
                 >
-                  <label style={{ fontSize: '14px', fontWeight: 600, cursor: 'pointer', margin: 0 }}>Description</label>
+                  <label style={{ fontSize: '14px', fontWeight: 600, cursor: 'pointer', margin: 0 }}>{tr('Description')}</label>
                   {isDescOpen ? <ChevronUp size={16} color="var(--text-muted)" /> : <ChevronDown size={16} color="var(--text-muted)" />}
                 </div>
                 {isDescOpen && (
-                  <textarea name="desc" value={formData.desc} onChange={handleChange} className="neu-textarea" placeholder="Add details..." rows="3" style={{ resize: 'none', fieldSizing: 'content', width: '100%', boxSizing: 'border-box' }} />
+                  <textarea name="desc" value={formData.desc} onChange={handleChange} className="neu-textarea" placeholder={tr('Add details...')} rows="3" style={{ resize: 'none', fieldSizing: 'content', width: '100%', boxSizing: 'border-box' }} />
                 )}
               </div>
 
               <div className="task-form-actions">
                 {task && (
-                  <button type="button" className="pill-btn danger" onClick={async () => { if (await confirm('Are you sure you want to delete this task? This action cannot be undone.')) { onDelete(task.id); onClose(); } }} style={{ marginRight: 'auto' }}>
-                    Delete
+                  <button type="button" className="pill-btn danger" onClick={async () => { if (await confirm(tr('Are you sure you want to delete this task? This action cannot be undone.'))) { onDelete(task.id); onClose(); } }} style={{ marginRight: 'auto' }}>
+                    {tr('Delete')}
                   </button>
                 )}
-                <button type="button" className="pill-btn" onClick={onClose}>Cancel</button>
-                <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save Task'}</button>
+                <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
+                <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Task')}</button>
               </div>
             </form>
           </GlassCard>

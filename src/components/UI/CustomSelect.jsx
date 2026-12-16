@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import './UI.css';
+import { tr } from '../../i18n';
 
 const CustomSelect = ({ 
   options, 
   value, 
   onChange, 
-  placeholder = 'Select...', 
+  placeholder = tr('Select...'), 
   style = {}, 
   innerStyle = {}, 
   menuPlacement = 'auto',
@@ -167,7 +168,7 @@ const CustomSelect = ({
                   ref={searchInputRef}
                   type="text" 
                   className="neu-input" 
-                  placeholder="Search..." 
+                  placeholder={tr('Search...')} 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   style={{ 
@@ -212,7 +213,7 @@ const CustomSelect = ({
             ))
           ) : (
             <div style={{ padding: '12px 16px', color: 'var(--text-muted)', fontSize: '13px', textAlign: 'center' }}>
-              No results found
+              {tr('No results found')}
             </div>
           )}
         </div>

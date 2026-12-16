@@ -8,13 +8,14 @@ import { ICON_OPTIONS } from '../Settings/icons';
 import CustomDatePicker from '../UI/CustomDatePicker';
 import CustomSelect from '../UI/CustomSelect';
 import safeStorage from '../../utils/safeStorage';
+import { numberLocale, tr, trDate, trMark, trOptions } from '../../i18n';
 
 const LIMIT_OPTIONS = [
   { value: '10', label: '10' },
   { value: '20', label: '20' },
   { value: '50', label: '50' },
   { value: '100', label: '100' },
-  { value: 'all', label: 'All' }
+  { value: 'all', label: trMark('All') }
 ];
 
 const TransactionsTable = () => {
@@ -83,7 +84,7 @@ const TransactionsTable = () => {
   const endItem = limit === 'all' ? dateFilteredTransactions.length : Math.min(activePage * numLimit, dateFilteredTransactions.length);
 
   const formatMoney = (val) => {
-    const num = new Intl.NumberFormat('en-US', {
+    const num = new Intl.NumberFormat(numberLocale(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     }).format(Math.abs(val));
@@ -96,7 +97,7 @@ const TransactionsTable = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h3 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>Transactions</h3>
+            <h3 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>{tr('Transactions')}</h3>
             <span style={{ 
               fontSize: '12px', 
               fontWeight: 700, 
@@ -123,7 +124,7 @@ const TransactionsTable = () => {
             }}
           >
             <div 
-              title={`Income for selected period: ${periodIncome > 0 ? '+' : ''}${formatMoney(periodIncome)}`}
+              title={tr('Income for selected period: ') + (periodIncome > 0 ? '+' : '') + formatMoney(periodIncome)}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--text-blue)' }}
             >
               <ArrowUpRight size={15} strokeWidth={2.5} />
@@ -131,7 +132,7 @@ const TransactionsTable = () => {
             </div>
             <div style={{ width: '1px', height: '14px', background: 'var(--card-border)', opacity: 0.8 }} />
             <div 
-              title={`Expenses for selected period: ${periodExpense > 0 ? '-' : ''}${formatMoney(periodExpense)}`}
+              title={tr('Expenses for selected period: ') + (periodExpense > 0 ? '-' : '') + formatMoney(periodExpense)}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: 'var(--text-coral)' }}
             >
               <ArrowDownRight size={15} strokeWidth={2.5} />
@@ -147,7 +148,7 @@ const TransactionsTable = () => {
             <CustomDatePicker 
               value={selectedDate}
               onChange={handleDateChange}
-              placeholder="All Dates"
+              placeholder={tr('All Dates')}
               defaultMonth={selectedMonth}
               alignRight={true}
               center={true}
@@ -157,12 +158,12 @@ const TransactionsTable = () => {
 
           {/* Rows limit selector */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontWeight: 600 }}>Show:</span>
+            <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontWeight: 600 }}>{tr('Show:')}</span>
             <div style={{ width: '90px' }}>
               <CustomSelect 
                 value={limit}
                 onChange={handleLimitChange}
-                options={LIMIT_OPTIONS}
+                options={trOptions(LIMIT_OPTIONS)}
                 center={true}
                 innerStyle={{ padding: '8px 10px', fontSize: '13px', minHeight: '36px' }}
               />
@@ -175,8 +176,8 @@ const TransactionsTable = () => {
         <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
           <p>
             {selectedDate 
-              ? 'No transactions found for the selected date.' 
-              : 'No transactions found for this period.'}
+              ? tr('No transactions found for the selected date.') 
+              : tr('No transactions found for this period.')}
           </p>
           {selectedDate && (
             <button 
@@ -185,7 +186,7 @@ const TransactionsTable = () => {
               className="pill-btn" 
               style={{ marginTop: '10px', fontSize: '13px' }}
             >
-              Show all transactions for this month
+              {tr('Show all transactions for this month')}
             </button>
           )}
         </div>
@@ -196,11 +197,11 @@ const TransactionsTable = () => {
             <table className="transactions-table-desktop" style={{ minWidth: '600px' }}>
             <thead>
               <tr style={{ color: 'var(--text-muted)' }}>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Details</th>
-                <th style={{ textAlign: 'right' }}>Amount</th>
-                <th style={{ textAlign: 'center' }}>Actions</th>
+                <th>{tr('Date')}</th>
+                <th>{tr('Category')}</th>
+                <th>{tr('Details')}</th>
+                <th style={{ textAlign: 'right' }}>{tr('Amount')}</th>
+                <th style={{ textAlign: 'center' }}>{tr('Actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -211,13 +212,13 @@ const TransactionsTable = () => {
                 const CatIcon = ICON_OPTIONS.find(i => i.name === cat?.iconName)?.icon || TagIcon;
                 const SubcatIcon = subcat ? (ICON_OPTIONS.find(i => i.name === subcat.iconName)?.icon || TagIcon) : null;
                 
-                let formattedDate = 'Invalid Date';
+                let formattedDate = tr('Invalid Date');
                 if (t.date) {
                   const dateObj = new Date(t.date.includes('T') ? t.date : t.date + 'T12:00:00');
                   if (!isNaN(dateObj.getTime())) {
-                    formattedDate = dateObj.toLocaleDateString('en-GB', {
+                    formattedDate = trDate(dateObj, {
                       day: 'numeric', month: 'short', year: 'numeric'
-                    });
+                    }, 'en-GB');
                   }
                 }
 
@@ -236,7 +237,7 @@ const TransactionsTable = () => {
                         ) : (
                           <>
                             <CatIcon size={13} color={t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)'} />
-                            {cat?.name || 'Uncategorized'}
+                            {cat?.name || tr('Uncategorized')}
                           </>
                         )}
                       </div>
@@ -259,7 +260,7 @@ const TransactionsTable = () => {
                         {t.file && t.file.url && (
                           <div style={{ marginTop: '2px' }}>
                             <a href={t.file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--text-blue)', textDecoration: 'none', background: 'var(--item-bg)', padding: '3px 8px', borderRadius: '8px' }}>
-                              <Paperclip size={12} /> {t.file.name || 'Attachment'}
+                              <Paperclip size={12} /> {t.file.name || tr('Attachment')}
                             </a>
                           </div>
                         )}
@@ -271,7 +272,7 @@ const TransactionsTable = () => {
                           {t.type === 'income' ? '+' : '-'}{formatMoney(Number(t.amount))}
                         </span>
                         <span 
-                          title={t.paymentMethod === 'cash' ? 'Cash' : 'Card'}
+                          title={t.paymentMethod === 'cash' ? tr('Cash') : tr('Card')}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -318,13 +319,13 @@ const TransactionsTable = () => {
               const CatIcon = ICON_OPTIONS.find(i => i.name === cat?.iconName)?.icon || TagIcon;
               const SubcatIcon = subcat ? (ICON_OPTIONS.find(i => i.name === subcat.iconName)?.icon || TagIcon) : null;
               
-              let formattedDate = 'Invalid Date';
+              let formattedDate = tr('Invalid Date');
               if (t.date) {
                 const dateObj = new Date(t.date.includes('T') ? t.date : t.date + 'T12:00:00');
                 if (!isNaN(dateObj.getTime())) {
-                  formattedDate = dateObj.toLocaleDateString('en-GB', {
+                  formattedDate = trDate(dateObj, {
                     day: 'numeric', month: 'short', year: 'numeric'
-                  });
+                  }, 'en-GB');
                 }
               }
 
@@ -356,7 +357,7 @@ const TransactionsTable = () => {
                         <>
                           <CatIcon size={14} color={t.type === 'income' ? 'var(--text-blue)' : 'var(--text-coral)'} />
                           <span style={{ maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {cat?.name || 'Uncategorized'}
+                            {cat?.name || tr('Uncategorized')}
                           </span>
                         </>
                       )}
@@ -367,7 +368,7 @@ const TransactionsTable = () => {
                         {t.type === 'income' ? '+' : '-'}{formatMoney(Number(t.amount))}
                       </span>
                       <span 
-                        title={t.paymentMethod === 'cash' ? 'Cash' : 'Card'}
+                        title={t.paymentMethod === 'cash' ? tr('Cash') : tr('Card')}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -419,7 +420,7 @@ const TransactionsTable = () => {
                     {t.file && t.file.url && (
                       <div style={{ marginTop: '6px' }}>
                         <a href={t.file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'var(--text-blue)', textDecoration: 'none', background: 'var(--card-bg)', padding: '4px 10px', borderRadius: '8px' }}>
-                          <Paperclip size={12} /> {t.file.name || 'Attachment'}
+                          <Paperclip size={12} /> {t.file.name || tr('Attachment')}
                         </a>
                       </div>
                     )}
@@ -443,7 +444,7 @@ const TransactionsTable = () => {
                         fontWeight: 600
                       }}
                     >
-                      <Edit2 size={14} /> Edit
+                      <Edit2 size={14} /> {tr('Edit')}
                     </button>
                     <button 
                       onClick={() => handleDeleteTransaction(t.id)} 
@@ -461,7 +462,7 @@ const TransactionsTable = () => {
                         fontWeight: 600
                       }}
                     >
-                      <Trash2 size={14} /> Delete
+                      <Trash2 size={14} /> {tr('Delete')}
                     </button>
                   </div>
                 </div>
@@ -482,7 +483,7 @@ const TransactionsTable = () => {
               gap: '12px' 
             }}>
               <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                Showing {startItem}–{endItem} of {dateFilteredTransactions.length}
+                {tr('Showing {from}–{to} of {total}', { from: startItem, to: endItem, total: dateFilteredTransactions.length })}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button 
@@ -491,7 +492,7 @@ const TransactionsTable = () => {
                   disabled={activePage === 1}
                   className="neu-icon-btn"
                   style={{ width: '32px', height: '32px', borderRadius: '50%', opacity: activePage === 1 ? 0.35 : 1, cursor: activePage === 1 ? 'not-allowed' : 'pointer' }}
-                  title="Previous page"
+                  title={tr('Previous page')}
                 >
                   <ChevronLeft size={16} />
                 </button>
@@ -504,7 +505,7 @@ const TransactionsTable = () => {
                   disabled={activePage === totalPages}
                   className="neu-icon-btn"
                   style={{ width: '32px', height: '32px', borderRadius: '50%', opacity: activePage === totalPages ? 0.35 : 1, cursor: activePage === totalPages ? 'not-allowed' : 'pointer' }}
-                  title="Next page"
+                  title={tr('Next page')}
                 >
                   <ChevronRight size={16} />
                 </button>

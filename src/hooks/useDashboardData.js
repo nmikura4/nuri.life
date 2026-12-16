@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAlert } from './useAlert';
+import { tr } from '../i18n';
 
 /**
  * Данные главной-дашборда (N59), которых нет в useUserData: цели, привычки, операции и категории.
@@ -42,7 +43,7 @@ export function useDashboardData(user) {
       return true;
     } catch (e) {
       console.error('Error saving goal:', e);
-      showAlert('Цель не сохранилась: ' + e.message);
+      showAlert(tr('Цель не сохранилась: ') + e.message);
       return false;
     }
   };
@@ -53,7 +54,7 @@ export function useDashboardData(user) {
       await updateDoc(goalRef(goal.id), { done: !goal.done, updatedAt: new Date().toISOString() });
     } catch (e) {
       console.error('Error saving goal:', e);
-      showAlert('Отметка цели не сохранилась: ' + e.message);
+      showAlert(tr('Отметка цели не сохранилась: ') + e.message);
     }
   };
 
@@ -63,7 +64,7 @@ export function useDashboardData(user) {
       await deleteDoc(goalRef(goal.id));
     } catch (e) {
       console.error('Error deleting goal:', e);
-      showAlert('Цель не удалилась: ' + e.message);
+      showAlert(tr('Цель не удалилась: ') + e.message);
     }
   };
 
@@ -73,7 +74,7 @@ export function useDashboardData(user) {
       await updateDoc(doc(db, 'users', user.uid, 'habits', String(habit.id)), { [`logs.${dateStr}`]: !habit.logs?.[dateStr] });
     } catch (e) {
       console.error('Error saving habit mark:', e);
-      showAlert('Отметка привычки не сохранилась: ' + e.message);
+      showAlert(tr('Отметка привычки не сохранилась: ') + e.message);
     }
   };
 

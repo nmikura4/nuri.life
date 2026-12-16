@@ -15,8 +15,9 @@ import {
   GOAL_HORIZONS, groupGoals, monthSummary, safePhotoUrl, greeting,
 } from '../../utils/lifeDashboard';
 import './LifeDashboard.css';
+import { tr, trDate, trMark } from '../../i18n';
 
-const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const WEEKDAYS = [trMark('Пн'), trMark('Вт'), trMark('Ср'), trMark('Чт'), trMark('Пт'), trMark('Сб'), trMark('Вс')];
 
 /** Срок строкой «14.12.26» */
 const shortDate = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(2, 4)}`;
@@ -59,16 +60,16 @@ const BacklogGroup = ({ title, tasks, late, colorOf, onToggleTask, onEditTask })
       <ul className="ld-list">
         {(showAll ? tasks : tasks.slice(0, BACKLOG_SHOWN)).map(t => (
           <li key={t.id} className="ld-plan-row">
-            <Checkbox checked={false} onClick={(e) => onToggleTask(t.id, e)} label="Отметить выполненной" />
+            <Checkbox checked={false} onClick={(e) => onToggleTask(t.id, e)} label={tr('Отметить выполненной')} />
             {late && <span className="ld-time is-late">{shortDate(t.deadline)}</span>}
-            <button type="button" className="ld-plan-title" onClick={() => onEditTask(t)}><MiaMark item={t} before />{t.title || 'Без названия'}</button>
+            <button type="button" className="ld-plan-title" onClick={() => onEditTask(t)}><MiaMark item={t} before />{t.title || tr('Без названия')}</button>
             <SphereTag project={t.project} color={colorOf(t.project)} />
           </li>
         ))}
       </ul>
       {tasks.length > BACKLOG_SHOWN && (
         <button type="button" className="ld-link-btn ld-backlog-more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-          {showAll ? 'Свернуть' : `Показать все (${tasks.length})`}
+          {showAll ? tr('Свернуть') : tr('Показать все ({n})', { n: tasks.length })}
         </button>
       )}
     </section>
@@ -110,7 +111,7 @@ const LifeDashboard = ({
 
   const photo = safePhotoUrl(dashboard.photoUrl);
   const name = (user?.displayName || '').split(' ')[0];
-  const dateRaw = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateRaw = trDate(now, { weekday: 'long', day: 'numeric', month: 'long' }, 'ru-RU');
   const dateLabel = dateRaw.charAt(0).toUpperCase() + dateRaw.slice(1);
 
   const submitGoal = async (e) => {
@@ -119,15 +120,15 @@ const LifeDashboard = ({
   };
 
   const removeGoal = async (goal) => {
-    if (await confirm(`Удалить цель «${goal.title}»?`)) deleteGoal(goal);
+    if (await confirm(tr('Удалить цель «{title}»?', { title: goal.title }))) deleteGoal(goal);
   };
 
   const quick = [
-    { label: 'Задача', icon: CheckSquare, onClick: onAddTask },
-    { label: 'Заметка', icon: StickyNote, onClick: () => onAddNote() },
-    { label: 'Цель', icon: Flag, onClick: () => document.getElementById('ld-goal-input')?.focus() },
-    { label: 'Операция', icon: Wallet, onClick: () => navigate('/finances') },
-    { label: 'Привычка', icon: Activity, onClick: () => navigate('/habits') },
+    { label: tr('Задача'), icon: CheckSquare, onClick: onAddTask },
+    { label: tr('Заметка'), icon: StickyNote, onClick: () => onAddNote() },
+    { label: tr('Цель'), icon: Flag, onClick: () => document.getElementById('ld-goal-input')?.focus() },
+    { label: tr('Операция'), icon: Wallet, onClick: () => navigate('/finances') },
+    { label: tr('Привычка'), icon: Activity, onClick: () => navigate('/habits') },
   ];
 
   return (
@@ -141,14 +142,14 @@ const LifeDashboard = ({
           <p>{dateLabel}</p>
         </div>
         {!photo && !dashboard.quote && (
-          <Link to="/settings" className="ld-hero-setup">Фото и цитата - в настройках</Link>
+          <Link to="/settings" className="ld-hero-setup">{tr('Фото и цитата - в настройках')}</Link>
         )}
       </header>
 
       <GlassCard className="ld-card ld-spheres-card">
-        <CardTitle icon={LayoutGrid} to="/settings" toLabel="Настроить">Сферы жизни · неделя</CardTitle>
+        <CardTitle icon={LayoutGrid} to="/settings" toLabel={tr('Настроить')}>{tr('Сферы жизни · неделя')}</CardTitle>
         {spheres.length === 0 ? (
-          <p className="ld-empty">Сферы - это проекты задач. Добавьте их в настройках.</p>
+          <p className="ld-empty">{tr('Сферы - это проекты задач. Добавьте их в настройках.')}</p>
         ) : (
           <div className="ld-spheres">
             {spheres.map(s => {
@@ -173,11 +174,11 @@ const LifeDashboard = ({
       <div className="ld-grid">
         <div className="ld-col ld-col-main">
           <GlassCard className="ld-card ld-plan">
-            <CardTitle icon={CalendarDays} to="/calendar" toLabel="Календарь">План на сегодня</CardTitle>
+            <CardTitle icon={CalendarDays} to="/calendar" toLabel={tr('Календарь')}>{tr('План на сегодня')}</CardTitle>
             {plan.length === 0 ? (
               <div className="ld-empty">
-                На сегодня задач нет.
-                <button type="button" className="ld-link-btn" onClick={onAddTask}>Добавить задачу</button>
+                {tr('На сегодня задач нет.')}
+                <button type="button" className="ld-link-btn" onClick={onAddTask}>{tr('Добавить задачу')}</button>
               </div>
             ) : (
               <ul className="ld-list">
@@ -186,9 +187,9 @@ const LifeDashboard = ({
                   const time = t.startTime ? `${t.startTime}${t.deadlineTime ? `–${t.deadlineTime}` : ''}` : (t.deadlineTime || '');
                   return (
                     <li key={t.id} className={`ld-plan-row${done ? ' is-done' : ''}`}>
-                      <Checkbox checked={done} onClick={(e) => onToggleTask(t.id, e)} label={done ? 'Вернуть в работу' : 'Отметить выполненной'} />
+                      <Checkbox checked={done} onClick={(e) => onToggleTask(t.id, e)} label={done ? tr('Вернуть в работу') : tr('Отметить выполненной')} />
                       <span className="ld-time">{time || '—'}</span>
-                      <button type="button" className="ld-plan-title" onClick={() => onEditTask(t)}><MiaMark item={t} before />{t.title || 'Без названия'}</button>
+                      <button type="button" className="ld-plan-title" onClick={() => onEditTask(t)}><MiaMark item={t} before />{t.title || tr('Без названия')}</button>
                       <SphereTag project={t.project} color={colorOf(t.project)} />
                     </li>
                   );
@@ -199,25 +200,25 @@ const LifeDashboard = ({
 
           {rest.overdue.length + rest.undated.length > 0 && (
             <GlassCard className="ld-card ld-backlog">
-              <CardTitle icon={CalendarClock} to="/tasks" toLabel="Все задачи">Просрочено и без срока</CardTitle>
-              <BacklogGroup title="Просрочено" late tasks={rest.overdue} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
-              <BacklogGroup title="Без срока" tasks={rest.undated} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
+              <CardTitle icon={CalendarClock} to="/tasks" toLabel={tr('Все задачи')}>{tr('Просрочено и без срока')}</CardTitle>
+              <BacklogGroup title={tr('Просрочено')} late tasks={rest.overdue} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
+              <BacklogGroup title={tr('Без срока')} tasks={rest.undated} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
             </GlassCard>
           )}
 
           <GlassCard className="ld-card ld-habits">
-            <CardTitle icon={Activity} to="/habits" toLabel="Все привычки">Привычки</CardTitle>
+            <CardTitle icon={Activity} to="/habits" toLabel={tr('Все привычки')}>{tr('Привычки')}</CardTitle>
             {activeHabits.length === 0 ? (
               <div className="ld-empty">
-                Привычек пока нет.
-                <Link to="/habits" className="ld-link-btn">Добавить привычку</Link>
+                {tr('Привычек пока нет.')}
+                <Link to="/habits" className="ld-link-btn">{tr('Добавить привычку')}</Link>
               </div>
             ) : (
               <table className="ld-table">
                 <thead>
                   <tr>
-                    <th scope="col"><span className="ld-sr">Привычка</span></th>
-                    {week.map((d, i) => <th key={d} scope="col" className={d === today ? 'is-today' : ''}>{WEEKDAYS[i]}</th>)}
+                    <th scope="col"><span className="ld-sr">{tr('Привычка')}</span></th>
+                    {week.map((d, i) => <th key={d} scope="col" className={d === today ? 'is-today' : ''}>{tr(WEEKDAYS[i])}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -243,20 +244,20 @@ const LifeDashboard = ({
 
           <div className="ld-pair">
             <GlassCard className="ld-card ld-money">
-              <CardTitle icon={Wallet} to="/finances" toLabel="Финансы">Финансы · месяц</CardTitle>
+              <CardTitle icon={Wallet} to="/finances" toLabel={tr('Финансы')}>{tr('Финансы · месяц')}</CardTitle>
               <div className="ld-money-tiles">
-                <div><span>Доходы</span><strong className="is-income">{formatMoney(money.income)}</strong></div>
-                <div><span>Расходы</span><strong className="is-expense">{formatMoney(money.expense)}</strong></div>
-                <div><span>Остаток</span><strong>{formatMoney(money.rest)}</strong></div>
+                <div><span>{tr('Доходы')}</span><strong className="is-income">{formatMoney(money.income)}</strong></div>
+                <div><span>{tr('Расходы')}</span><strong className="is-expense">{formatMoney(money.expense)}</strong></div>
+                <div><span>{tr('Остаток')}</span><strong>{formatMoney(money.rest)}</strong></div>
               </div>
               {money.recent.length === 0 ? (
-                <p className="ld-empty ld-empty-sm">В этом месяце операций нет.</p>
+                <p className="ld-empty ld-empty-sm">{tr('В этом месяце операций нет.')}</p>
               ) : (
                 <ul className="ld-list ld-tx">
                   {money.recent.map(t => (
                     <li key={t.id}>
                       <span className="ld-tx-date">{String(t.date).slice(8, 10)}.{String(t.date).slice(5, 7)}</span>
-                      <span className="ld-tx-name"><MiaMark item={t} before />{t.comment || t.counterparty || (t.type === 'income' ? 'Доход' : 'Расход')}</span>
+                      <span className="ld-tx-name"><MiaMark item={t} before />{t.comment || t.counterparty || (t.type === 'income' ? tr('Доход') : tr('Расход'))}</span>
                       <strong className={t.type === 'income' ? 'is-income' : 'is-expense'}>
                         {t.type === 'income' ? '+' : '−'}{formatMoney(Number(t.amount) || 0)}
                       </strong>
@@ -267,16 +268,16 @@ const LifeDashboard = ({
             </GlassCard>
 
             <GlassCard className="ld-card ld-notes">
-              <CardTitle icon={StickyNote} to="/notes" toLabel="Все заметки">Последние заметки</CardTitle>
+              <CardTitle icon={StickyNote} to="/notes" toLabel={tr('Все заметки')}>{tr('Последние заметки')}</CardTitle>
               {recentNotes.length === 0 ? (
-                <p className="ld-empty">Заметок пока нет.</p>
+                <p className="ld-empty">{tr('Заметок пока нет.')}</p>
               ) : (
                 <ul className="ld-list">
                   {recentNotes.map(n => (
                     <li key={n.id}>
                       <button type="button" className="ld-note" onClick={() => onEditNote(n)}>
-                        <span><MiaMark item={n} before />{n.title || 'Без названия'}</span>
-                        {n.updatedAt && <small>{new Date(n.updatedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</small>}
+                        <span><MiaMark item={n} before />{n.title || tr('Без названия')}</span>
+                        {n.updatedAt && <small>{trDate(new Date(n.updatedAt), { day: 'numeric', month: 'short' }, 'ru-RU')}</small>}
                       </button>
                     </li>
                   ))}
@@ -288,16 +289,16 @@ const LifeDashboard = ({
         </div>
         <div className="ld-col ld-col-side">
           <GlassCard className="ld-card ld-week">
-            <CardTitle icon={LayoutGrid} to="/calendar" toLabel="Неделя">Неделя по сферам</CardTitle>
+            <CardTitle icon={LayoutGrid} to="/calendar" toLabel={tr('Неделя')}>{tr('Неделя по сферам')}</CardTitle>
             {grid.length === 0 ? (
-              <p className="ld-empty">На этой неделе задач со сферой нет.</p>
+              <p className="ld-empty">{tr('На этой неделе задач со сферой нет.')}</p>
             ) : (
               <table className="ld-table">
                 <thead>
                   <tr>
-                    <th scope="col"><span className="ld-sr">Сфера</span></th>
+                    <th scope="col"><span className="ld-sr">{tr('Сфера')}</span></th>
                     {week.map((d, i) => (
-                      <th key={d} scope="col" className={d === today ? 'is-today' : ''}>{WEEKDAYS[i]}<small>{Number(d.slice(8))}</small></th>
+                      <th key={d} scope="col" className={d === today ? 'is-today' : ''}>{tr(WEEKDAYS[i])}<small>{Number(d.slice(8))}</small></th>
                     ))}
                   </tr>
                 </thead>
@@ -307,7 +308,7 @@ const LifeDashboard = ({
                       <th scope="row">{row.project}</th>
                       {row.days.map((s, i) => (
                         <td key={week[i]}>
-                          <span className={`ld-week-dot is-${s}`} title={s === 'none' ? 'нет задач' : s === 'done' ? 'всё сделано' : 'есть невыполненные'} />
+                          <span className={`ld-week-dot is-${s}`} title={s === 'none' ? tr('нет задач') : s === 'done' ? tr('всё сделано') : tr('есть невыполненные')} />
                         </td>
                       ))}
                     </tr>
@@ -318,26 +319,26 @@ const LifeDashboard = ({
           </GlassCard>
 
           <GlassCard className="ld-card ld-goals">
-            <CardTitle icon={Target}>Цели</CardTitle>
+            <CardTitle icon={Target}>{tr('Цели')}</CardTitle>
             <form className="ld-goal-form" onSubmit={submitGoal}>
               <input
                 id="ld-goal-input"
                 className="neu-input"
                 value={goalTitle}
                 onChange={(e) => setGoalTitle(e.target.value)}
-                placeholder="Новая цель…"
-                aria-label="Новая цель"
+                placeholder={tr('Новая цель…')}
+                aria-label={tr('Новая цель')}
                 maxLength={200}
               />
               <div className="ld-goal-form-row">
-                <select className="neu-select" value={goalHorizon} onChange={(e) => setGoalHorizon(e.target.value)} aria-label="Срок цели">
-                  {GOAL_HORIZONS.map(h => <option key={h.key} value={h.key}>{h.label}</option>)}
+                <select className="neu-select" value={goalHorizon} onChange={(e) => setGoalHorizon(e.target.value)} aria-label={tr('Срок цели')}>
+                  {GOAL_HORIZONS.map(h => <option key={h.key} value={h.key}>{tr(h.label)}</option>)}
                 </select>
-                <select className="neu-select" value={goalSphere} onChange={(e) => setGoalSphere(e.target.value)} aria-label="Сфера цели">
-                  <option value="">Без сферы</option>
+                <select className="neu-select" value={goalSphere} onChange={(e) => setGoalSphere(e.target.value)} aria-label={tr('Сфера цели')}>
+                  <option value="">{tr('Без сферы')}</option>
                   {projects.map(p => <option key={p} value={p}>{p}</option>)}
                 </select>
-                <button type="submit" className="ld-icon-btn" disabled={!goalTitle.trim()} aria-label="Добавить цель" title="Добавить цель">
+                <button type="submit" className="ld-icon-btn" disabled={!goalTitle.trim()} aria-label={tr('Добавить цель')} title={tr('Добавить цель')}>
                   <Plus size={16} />
                 </button>
               </div>
@@ -345,17 +346,17 @@ const LifeDashboard = ({
             <div className="ld-goal-cols">
               {GOAL_HORIZONS.map(h => (
                 <section key={h.key} className="ld-goal-col">
-                  <h3>{h.label} <small>{h.hint}</small></h3>
+                  <h3>{tr(h.label)} <small>{tr(h.hint)}</small></h3>
                   {goalGroups[h.key].length === 0 ? (
-                    <p className="ld-empty ld-empty-sm">Пока пусто</p>
+                    <p className="ld-empty ld-empty-sm">{tr('Пока пусто')}</p>
                   ) : (
                     <ul className="ld-list">
                       {goalGroups[h.key].map(g => (
                         <li key={g.id} className={`ld-goal${g.done ? ' is-done' : ''}`}>
-                          <Checkbox checked={!!g.done} onClick={() => toggleGoal(g)} label={g.done ? 'Снять отметку' : 'Цель достигнута'} />
+                          <Checkbox checked={!!g.done} onClick={() => toggleGoal(g)} label={g.done ? tr('Снять отметку') : tr('Цель достигнута')} />
                           <span className="ld-goal-title">{g.title}</span>
                           {g.sphere && <span className="ld-dot" style={{ '--c': sphereVar(colorOf(g.sphere)) }} title={g.sphere} />}
-                          <button type="button" className="ld-del" onClick={() => removeGoal(g)} aria-label={`Удалить цель «${g.title}»`} title="Удалить">
+                          <button type="button" className="ld-del" onClick={() => removeGoal(g)} aria-label={tr('Удалить цель «{title}»', { title: g.title })} title={tr('Удалить')}>
                             <X size={14} />
                           </button>
                         </li>
@@ -368,7 +369,7 @@ const LifeDashboard = ({
           </GlassCard>
 
           <GlassCard className="ld-card ld-quick">
-            <CardTitle icon={Zap}>Быстро добавить</CardTitle>
+            <CardTitle icon={Zap}>{tr('Быстро добавить')}</CardTitle>
             <div className="ld-quick-grid">
               {quick.map(q => (
                 <button key={q.label} type="button" className="ld-quick-btn" onClick={q.onClick}>
@@ -376,7 +377,7 @@ const LifeDashboard = ({
                 </button>
               ))}
             </div>
-            <Link to="/home/classic" className="ld-classic">Прежняя главная</Link>
+            <Link to="/home/classic" className="ld-classic">{tr('Прежняя главная')}</Link>
           </GlassCard>
         </div>
       </div>

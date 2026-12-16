@@ -5,6 +5,7 @@ import { readBoard, applyPending } from '../../utils/allTasks';
 import AllTasksBoard from './AllTasksBoard';
 import TodayBoard from './TodayBoard';
 import BoardNotes from './BoardNotes';
+import { tr } from '../../i18n';
 
 /**
  * Данные для «All tasks»: снимок задач (users/{uid}/taskBoard, пишет служба на компьютере шефа)
@@ -27,21 +28,21 @@ const AllTasksView = ({ user, viewSwitch = null, mode = 'projects' }) => {
       setDocs(next);
       setLoading(false);
     }, (err) => {
-      setLoadError(`Task list did not load: ${err.message || err.code}`);
+      setLoadError(tr('Task list did not load: ') + (err.message || err.code));
       setLoading(false);
     });
     const q = query(collection(db, 'users', uid, 'taskActions'), orderBy('createdAt', 'desc'), limit(20));
     const unsubActions = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
       setActions(snap.docs.map(d => ({ id: d.id, ...d.data(), pending: d.metadata.hasPendingWrites })));
     }, (err) => {
-      setLoadError(`Changes did not load: ${err.message || err.code}`);
+      setLoadError(tr('Changes did not load: ') + (err.message || err.code));
     });
     // N62: все неприменённые просьбы (не только последние 20) - сайт показывает их сразу, не дожидаясь компьютера
     const pq = query(collection(db, 'users', uid, 'taskActions'), where('status', '==', 'new'));
     const unsubPending = onSnapshot(pq, (snap) => {
       setPending(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     }, (err) => {
-      setLoadError(`Changes did not load: ${err.message || err.code}`);
+      setLoadError(tr('Changes did not load: ') + (err.message || err.code));
     });
     return () => { unsubBoard(); unsubActions(); unsubPending(); };
   }, [uid]);
@@ -52,7 +53,7 @@ const AllTasksView = ({ user, viewSwitch = null, mode = 'projects' }) => {
   }, [docs, pending]);
 
   const onSend = useCallback(async (action) => {
-    if (!uid) throw new Error('Not signed in');
+    if (!uid) throw new Error(tr('Not signed in'));
     await addDoc(collection(db, 'users', uid, 'taskActions'), { ...action, status: 'new', createdAt: serverTimestamp() });
   }, [uid]);
 

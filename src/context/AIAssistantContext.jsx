@@ -8,6 +8,7 @@ import { AIAssistantContext } from './useAIAssistant';
 import { useConfirm } from '../hooks/useConfirm';
 import { geminiHistory } from '../utils/aiHistory';
 import { localDateStr } from '../utils/localDate';
+import { tr } from '../i18n';
 
 export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSaveNote }) => {
   const [messages, setMessages] = useState([]);
@@ -141,12 +142,12 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
 
   // Модель предлагает создать задачу или заметку — создаётся только после подтверждения (аудит F15)
   const confirmAction = (what, title) =>
-    confirm ? confirm(`AI Coach wants to create a ${what}: "${String(title || '').slice(0, 120)}". Create it?`) : Promise.resolve(false);
+    confirm ? confirm(tr(what === 'task' ? 'AI Coach wants to create a task: "{title}". Create it?' : 'AI Coach wants to create a note: "{title}". Create it?', { title: String(title || '').slice(0, 120) })) : Promise.resolve(false);
   const cleanText = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 
   const sendMessage = async (text) => {
     if (!chatModel) {
-      setMessages(prev => [...prev, { role: 'user', text }, { role: 'model', text: 'Please configure a valid API key in Settings.' }]);
+      setMessages(prev => [...prev, { role: 'user', text }, { role: 'model', text: tr('Please configure a valid API key in Settings.') }]);
       return;
     }
 
@@ -239,7 +240,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
     } catch (error) {
       console.error("Chat error:", error);
       if (gen !== generation.current) return;
-      setMessages(prev => [...prev, { role: 'model', text: 'An error occurred while contacting AI.' }]);
+      setMessages(prev => [...prev, { role: 'model', text: tr('An error occurred while contacting AI.') }]);
     } finally {
       if (gen === generation.current) setIsTyping(false);
     }

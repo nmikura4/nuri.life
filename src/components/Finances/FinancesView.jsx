@@ -11,6 +11,7 @@ import { useAlert } from '../../hooks/useAlert';
 import { writeRecurring } from '../../utils/financeRecurring';
 
 import { FinanceContext } from './financeContext';
+import { tr } from '../../i18n';
 
 const FinancesView = ({ user }) => {
   const confirm = useConfirm();
@@ -82,20 +83,20 @@ const FinancesView = ({ user }) => {
       return true;
     } catch (e) {
       console.error('Error saving transaction: ', e);
-      showAlert('The transaction was not saved: ' + e.message);
+      showAlert(tr('The transaction was not saved: ') + e.message);
       return false;
     }
   };
 
   const handleDeleteTransaction = async (id) => {
-    if (!user || !(await confirm("Are you sure you want to delete this transaction?"))) return;
+    if (!user || !(await confirm(tr('Are you sure you want to delete this transaction?')))) return;
     const txToDelete = transactions.find(t => t.id === id);
     try {
       await deleteDoc(doc(db, "users", user.uid, "transactions", id));
     } catch (e) {
       // ошибка видна, операция остаётся в списке (N52)
       console.error('Error deleting transaction: ', e);
-      showAlert('The transaction was not deleted: ' + e.message);
+      showAlert(tr('The transaction was not deleted: ') + e.message);
       return;
     }
     // файл - после удаления записи и только если на него не ссылаются повторы (N44)

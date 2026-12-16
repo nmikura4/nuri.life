@@ -13,23 +13,24 @@ import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { PEN_SIZE_KEY, PEN_SIZE_MIN, PEN_SIZE_MAX, initialPenSize, planDrawingSave } from './drawingScene';
 import { readNoteDraft, prepareNoteDraft, removeNoteDraft } from './noteDraft';
+import { tr, trMark } from '../../i18n';
 
 // Холст рисунка - отдельным куском, грузится только при открытии рисунка
 const DrawingCanvas = lazy(() => import('./DrawingCanvas'));
 
 
 const COLORS = [
-  { id: 'default', value: 'transparent', label: 'Default' },
-  { id: 'blue', value: 'rgba(111, 168, 220, 0.2)', label: 'Blue' },
-  { id: 'peach', value: 'rgba(244, 194, 194, 0.2)', label: 'Peach' },
-  { id: 'green', value: 'rgba(143, 185, 168, 0.2)', label: 'Green' },
-  { id: 'yellow', value: 'rgba(255, 230, 153, 0.2)', label: 'Yellow' },
-  { id: 'lavender', value: 'rgba(182, 168, 220, 0.2)', label: 'Lavender' },
-  { id: 'mint', value: 'rgba(168, 220, 182, 0.2)', label: 'Mint' },
-  { id: 'gray', value: 'rgba(150, 150, 150, 0.2)', label: 'Gray' }
+  { id: 'default', value: 'transparent', label: trMark('Default') },
+  { id: 'blue', value: 'rgba(111, 168, 220, 0.2)', label: trMark('Blue') },
+  { id: 'peach', value: 'rgba(244, 194, 194, 0.2)', label: trMark('Peach') },
+  { id: 'green', value: 'rgba(143, 185, 168, 0.2)', label: trMark('Green') },
+  { id: 'yellow', value: 'rgba(255, 230, 153, 0.2)', label: trMark('Yellow') },
+  { id: 'lavender', value: 'rgba(182, 168, 220, 0.2)', label: trMark('Lavender') },
+  { id: 'mint', value: 'rgba(168, 220, 182, 0.2)', label: trMark('Mint') },
+  { id: 'gray', value: 'rgba(150, 150, 150, 0.2)', label: trMark('Gray') }
 ];
 
-const COLOR_OPTIONS = COLORS.map(c => ({
+const colorOptions = () => COLORS.map(c => ({
   value: c.id,
   label: (
     <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -37,18 +38,18 @@ const COLOR_OPTIONS = COLORS.map(c => ({
         width: '14px', height: '14px', borderRadius: '50%', 
         background: c.value === 'transparent' ? 'var(--text-muted)' : c.value,
       }}></span> 
-      {c.label}
+      {tr(c.label)}
     </span>
   )
 }));
 
-const MOOD_OPTIONS = [
-  { value: 'happy', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Smile size={14} /> Happy</span> },
-  { value: 'neutral', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Meh size={14} /> Neutral</span> },
-  { value: 'sad', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Frown size={14} /> Sad</span> },
-  { value: 'energetic', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Zap size={14} /> Energetic</span> },
-  { value: 'relaxed', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Coffee size={14} /> Relaxed</span> },
-  { value: 'gloomy', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><CloudRain size={14} /> Gloomy</span> },
+const moodOptions = () => [
+  { value: 'happy', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Smile size={14} /> {tr('Happy')}</span> },
+  { value: 'neutral', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Meh size={14} /> {tr('Neutral')}</span> },
+  { value: 'sad', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Frown size={14} /> {tr('Sad')}</span> },
+  { value: 'energetic', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Zap size={14} /> {tr('Energetic')}</span> },
+  { value: 'relaxed', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Coffee size={14} /> {tr('Relaxed')}</span> },
+  { value: 'gloomy', label: <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><CloudRain size={14} /> {tr('Gloomy')}</span> },
 ];
 
 
@@ -244,7 +245,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       } catch (e) {
         // без снимка сохранился бы старый рисунок и новые штрихи пропали бы молча - окно не закрываем (N37)
         console.error("Canvas export failed", e);
-        showAlert("The drawing could not be read, nothing was saved. Try Save again.");
+        showAlert(tr('The drawing could not be read, nothing was saved. Try Save again.'));
         return;
       }
     }
@@ -293,7 +294,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
 
   // Cancel - выбросить правки, но только после вопроса
   const handleCancel = async () => {
-    if (isDirty && !(await askConfirm('Discard your changes to this note?'))) return;
+    if (isDirty && !(await askConfirm(tr('Discard your changes to this note?')))) return;
     dropDraft();
     onClose();
   };
@@ -334,22 +335,22 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           <input 
             type="text" 
             name="title" 
-            placeholder="Drawing Title..." 
+            placeholder={tr('Drawing Title...')} 
             value={formData.title} 
             onChange={handleChange} 
             style={{ border: 'none', background: 'transparent', fontSize: '18px', fontWeight: 600, color: 'var(--text-main)', outline: 'none', flex: '1 1 200px' }}
           />
           <div className="drawing-modal-controls">
             <div className="drawing-modal-options">
-              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>Background:</span>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#ffffff'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#ffffff', border: formData.canvasBg === '#ffffff' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title="White"></button>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#fffdf0'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#fffdf0', border: formData.canvasBg === '#fffdf0' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title="Paper"></button>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0f8ff'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#f0f8ff', border: formData.canvasBg === '#f0f8ff' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title="Light Blue"></button>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0fff4'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#f0fff4', border: formData.canvasBg === '#f0fff4' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title="Mint"></button>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>{tr('Background:')}</span>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#ffffff'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#ffffff', border: formData.canvasBg === '#ffffff' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('White')}></button>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#fffdf0'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#fffdf0', border: formData.canvasBg === '#fffdf0' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('Paper')}></button>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0f8ff'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#f0f8ff', border: formData.canvasBg === '#f0f8ff' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('Light Blue')}></button>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0fff4'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#f0fff4', border: formData.canvasBg === '#f0fff4' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('Mint')}></button>
             </div>
             
             <div className="drawing-modal-options">
-              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>Pattern:</span>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>{tr('Pattern:')}</span>
               <CustomSelect 
                 value={formData.bgPattern || 'none'} 
                 onChange={(pat) => {
@@ -360,23 +361,23 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                   padding: '8px 12px',
                 }}
                 options={[
-                  {value: 'none', label: 'None'},
-                  {value: 'dots', label: 'Dots'},
-                  {value: 'lines', label: 'Lines'},
-                  {value: 'grid', label: 'Grid'}
+                  {value: 'none', label: tr('None##pattern')},
+                  {value: 'dots', label: tr('Dots')},
+                  {value: 'lines', label: tr('Lines')},
+                  {value: 'grid', label: tr('Grid')}
                 ]}
               />
             </div>
 
             <label className="drawing-modal-options">
-              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>Thickness:</span>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>{tr('Thickness:')}</span>
               <input
                 type="range"
                 min={PEN_SIZE_MIN} max={PEN_SIZE_MAX} step="1"
                 value={penSize}
                 onChange={(e) => changePenSize(e.target.value)}
                 className="pen-size-slider"
-                aria-label="Pen thickness"
+                aria-label={tr('Pen thickness')}
                 style={{ '--slider-percent': `${((Number(penSize) - PEN_SIZE_MIN) / (PEN_SIZE_MAX - PEN_SIZE_MIN)) * 100}%` }}
               />
               <span className="pen-size-value">{penSize}</span>
@@ -387,23 +388,23 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 <button 
                   type="button" 
                   onClick={async () => {
-                    if(await confirm('Delete this drawing?')) {
+                    if(await confirm(tr('Delete this drawing?'))) {
                       onDelete(note.id);
                       onClose();
                     }
                   }} 
                   className="pill-btn danger"
                 >
-                  Delete
+                  {tr('Delete')}
                 </button>
               )}
-              <button type="button" onClick={onClose} className="pill-btn">Cancel</button>
-              <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save & Exit'}</button>
+              <button type="button" onClick={onClose} className="pill-btn">{tr('Cancel')}</button>
+              <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save & Exit')}</button>
             </div>
           </div>
         </div>
         <div style={{ flex: 1, position: 'relative', touchAction: 'none', background: formData.canvasBg || '#ffffff', transition: 'background 0.3s ease' }}>
-          <Suspense fallback={<div className="drawing-canvas-loading">Loading canvas…</div>}>
+          <Suspense fallback={<div className="drawing-canvas-loading">{tr('Loading canvas…')}</div>}>
             <DrawingCanvas sceneJson={note?.inkScene} legacySceneJson={note?.excalidrawScene} background={formData.canvasBg} pattern={formData.bgPattern || 'none'} penSize={penSize} onReady={onDrawingReady} />
           </Suspense>
         </div>
@@ -437,11 +438,11 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-            {note ? 'Edit Note' : 'New Note'}
+            {note ? tr('Edit Note') : tr('New Note')}
           </h2>
           <button 
             onClick={handleSoftClose} 
-            aria-label="Close"
+            aria-label={tr('Close')}
             style={{ 
               background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)',
               padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -453,7 +454,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
 
         {draftRestored && (
           <div role="status" style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '-8px' }}>
-            Unsaved text from last time is restored. Save it or press Cancel to discard.
+            {tr('Unsaved text from last time is restored. Save it or press Cancel to discard.')}
           </div>
         )}
 
@@ -462,7 +463,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             <input 
               type="text" 
               name="title" 
-              placeholder="What's on your mind?" 
+              placeholder={tr('What\'s on your mind?')} 
               value={formData.title} 
               onChange={handleChange} 
               className="neu-input" 
@@ -471,7 +472,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           </div>
           
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Content</label>
+            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Content')}</label>
             <ReactQuill 
               theme="snow"
               value={formData.content}
@@ -481,33 +482,33 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 else setFormData(prev => ({ ...prev, content: value }));
               }}
               modules={quillModules}
-              placeholder="Type your thoughts here..."
+              placeholder={tr('Type your thoughts here...')}
               className="neu-quill-editor"
             />
           </div>
 
           <div className="responsive-grid-2">
             <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Color</label>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Color')}</label>
               <CustomSelect 
                 value={formData.color} 
                 onChange={(val) => edit(prev => ({...prev, color: val}))}
-                options={COLOR_OPTIONS}
+                options={colorOptions()}
               />
             </div>
             <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Mood</label>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Mood')}</label>
               <CustomSelect 
                 value={formData.mood} 
                 onChange={(val) => edit(prev => ({ ...prev, mood: val }))}
-                options={MOOD_OPTIONS}
+                options={moodOptions()}
               />
             </div>
           </div>
 
           <div className="responsive-grid-2">
             <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Attachment</label>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Attachment')}</label>
               <FileUploader 
                 fileData={file} 
                 onChange={(val) => { setFile(uploads.track(val)); setIsDirty(true); }} 
@@ -516,7 +517,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             </div>
 
             <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Tags (Press Enter)</label>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Tags (Press Enter)')}</label>
               <div className="neu-input" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '10px 16px', minHeight: '44px', alignItems: 'center' }}>
                 {formData.tags.map(tag => (
                   <span key={tag} style={{ background: 'var(--item-bg)', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -529,7 +530,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                   value={tagInput}
                   onChange={(e) => { setTagInput(e.target.value); setIsDirty(true); }}
                   onKeyDown={handleAddTag}
-                  placeholder={formData.tags.length === 0 ? "Add tags..." : ""}
+                  placeholder={formData.tags.length === 0 ? tr('Add tags...') : ""}
                   style={{ border: 'none', background: 'transparent', outline: 'none', flex: 1, minWidth: '80px', color: 'var(--text-main)', fontSize: '14px' }}
                 />
               </div>
@@ -537,7 +538,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           </div>
 
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Linked Tasks</label>
+            <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Linked Tasks')}</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {formData.linkedTasks.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -550,7 +551,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                           style={{ maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer', textDecoration: 'underline' }}
                           onClick={() => onOpenTask && onOpenTask(taskId)}
                         >
-                          {linkedTask.title || 'Untitled Task'}
+                          {linkedTask.title || tr('Untitled Task')}
                         </span>
                         <button type="button" onClick={() => edit(prev => ({ ...prev, linkedTasks: prev.linkedTasks.filter(id => id !== taskId) }))} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
                       </span>
@@ -560,7 +561,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               )}
               <CustomSelect 
                 value=""
-                placeholder="Attach a task..."
+                placeholder={tr('Attach a task...')}
                 onChange={(val) => {
                   if (val && !formData.linkedTasks.includes(val)) {
                     edit(prev => ({ ...prev, linkedTasks: [...prev.linkedTasks, val] }));
@@ -569,7 +570,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 style={{ width: '100%' }}
                 options={tasks.filter(t => !formData.linkedTasks.includes(t.id)).map(t => ({
                   value: t.id,
-                  label: t.title || 'Untitled Task'
+                  label: t.title || tr('Untitled Task')
                 }))}
               />
             </div>
@@ -581,7 +582,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             <button 
               type="button" 
               onClick={async () => {
-                if(await askConfirm('Delete this note?')) {
+                if(await askConfirm(tr('Delete this note?'))) {
                   dropDraft();
                   onDelete(note.id);
                   onClose();
@@ -590,12 +591,12 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
               className="pill-btn danger"
               style={{ marginRight: 'auto' }}
             >
-              Delete
+              {tr('Delete')}
             </button>
           )}
           <div style={{ display: 'flex', gap: '10px' }}>
-            <button type="button" onClick={handleCancel} className="pill-btn">Cancel</button>
-            <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? 'Saving…' : 'Save'}</button>
+            <button type="button" onClick={handleCancel} className="pill-btn">{tr('Cancel')}</button>
+            <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save')}</button>
           </div>
         </div>
       </GlassCard>

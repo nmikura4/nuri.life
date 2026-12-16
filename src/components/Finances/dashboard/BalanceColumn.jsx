@@ -1,6 +1,7 @@
 import { ArrowUpRight, ArrowDownRight, Wallet, CreditCard, Banknote } from 'lucide-react';
 import GlassCard from '../../UI/GlassCard';
 import TransactionsToolbar from '../TransactionsToolbar';
+import { tr } from '../../../i18n';
 
 // Остаток на карте или наличными; по нажатию открывается окно начальных остатков
 const BalanceBadge = ({ Icon, label, amount, onClick }) => (
@@ -20,7 +21,7 @@ const BalanceBadge = ({ Icon, label, amount, onClick }) => (
       boxSizing: 'border-box',
       transition: 'background 0.2s ease'
     }}
-    title="Click to set initial balance for card and cash"
+    title={tr('Click to set initial balance for card and cash')}
   >
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
       <Icon size={15} color="var(--text-main)" style={{ flexShrink: 0 }} />
@@ -58,7 +59,7 @@ const BalanceColumn = ({ stats, formatMoney, isSmallScreen, onOpenInitialBalance
       </div>
 
       <div style={{ minWidth: 0 }}>
-        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', marginBottom: '2px' }}>Net Balance</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', marginBottom: '2px' }}>{tr('Net Balance')}</p>
         <h2 style={{ fontSize: isSmallScreen ? '22px' : '28px', fontWeight: 700, color: 'var(--text-main)', wordBreak: 'break-word', lineHeight: 1.2, margin: 0 }}>
           {formatMoney(stats.balance)}
         </h2>
@@ -73,14 +74,14 @@ const BalanceColumn = ({ stats, formatMoney, isSmallScreen, onOpenInitialBalance
         alignItems: isSmallScreen ? 'stretch' : 'flex-end',
         minWidth: isSmallScreen ? '100%' : '175px'
       }}>
-        <BalanceBadge Icon={CreditCard} label="Card" amount={formatMoney(stats.cardBalance)} onClick={onOpenInitialBalance} />
-        <BalanceBadge Icon={Banknote} label="Cash" amount={formatMoney(stats.cashBalance)} onClick={onOpenInitialBalance} />
+        <BalanceBadge Icon={CreditCard} label={tr('Card')} amount={formatMoney(stats.cardBalance)} onClick={onOpenInitialBalance} />
+        <BalanceBadge Icon={Banknote} label={tr('Cash')} amount={formatMoney(stats.cashBalance)} onClick={onOpenInitialBalance} />
       </div>
     </GlassCard>
 
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '20px' }}>
-      <TotalCard Icon={ArrowUpRight} iconColor="var(--accent-blue)" iconBg="rgba(110, 129, 154, 0.15)" label="INCOME" amount={formatMoney(stats.income)} isSmallScreen={isSmallScreen} />
-      <TotalCard Icon={ArrowDownRight} iconColor="var(--accent-coral)" iconBg="rgba(156, 124, 94, 0.15)" label="EXPENSES" amount={formatMoney(stats.expense)} isSmallScreen={isSmallScreen} />
+      <TotalCard Icon={ArrowUpRight} iconColor="var(--accent-blue)" iconBg="rgba(110, 129, 154, 0.15)" label={tr('INCOME')} amount={formatMoney(stats.income)} isSmallScreen={isSmallScreen} />
+      <TotalCard Icon={ArrowDownRight} iconColor="var(--accent-coral)" iconBg="rgba(156, 124, 94, 0.15)" label={tr('EXPENSES')} amount={formatMoney(stats.expense)} isSmallScreen={isSmallScreen} />
     </div>
 
     <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'flex-end', paddingTop: '10px' }}>

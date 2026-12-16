@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import GlassCard from '../UI/GlassCard';
+import { tr } from '../../i18n';
 
 const HabitsHeatmap = ({ habits = [] }) => {
   // Generate last 91 days (13 weeks)
@@ -84,10 +85,10 @@ const HabitsHeatmap = ({ habits = [] }) => {
   return (
     <GlassCard style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600, color: 'var(--text-main)' }}>Activity (Last 90 Days)</h3>
+        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600, color: 'var(--text-main)' }}>{tr('Activity (Last 90 Days)')}</h3>
         <div style={{ display: 'flex', gap: '15px', fontSize: '13px', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-          <div>Total done: <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{totalCompletions}</span></div>
-          <div>Global streak: <span style={{ fontWeight: 700, color: 'var(--text-coral)' }}>{globalStreak} 🔥</span></div>
+          <div>{tr('Total done:')} <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{totalCompletions}</span></div>
+          <div>{tr('Global streak:')} <span style={{ fontWeight: 700, color: 'var(--text-coral)' }}>{globalStreak} 🔥</span></div>
         </div>
       </div>
 
@@ -98,7 +99,7 @@ const HabitsHeatmap = ({ habits = [] }) => {
             return (
               <div
                 key={day.dateStr}
-                title={`${day.dateStr}: ${count} habit(s) completed`}
+                title={tr('{date}: {n} habit(s) completed', { date: day.dateStr, n: count })}
                 style={{
                   width: '14px',
                   height: '14px',
@@ -123,13 +124,13 @@ const HabitsHeatmap = ({ habits = [] }) => {
       </div>
       
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-        Less
+        {tr('Less')}
         <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'var(--item-bg)' }}></div>
         <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.3)' }}></div>
         <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.6)' }}></div>
         <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.8)' }}></div>
         <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 1)' }}></div>
-        More
+        {tr('More##amount')}
       </div>
     </GlassCard>
   );

@@ -3,6 +3,7 @@ import { collection, doc, setDoc, deleteDoc, onSnapshot } from 'firebase/firesto
 import { db } from '../../../firebase';
 import { useConfirm } from '../../../hooks/useConfirm';
 import { useAlert } from '../../../hooks/useAlert';
+import { tr } from '../../../i18n';
 
 /**
  * Категории финансов (`users/{uid}/categories`) и всё состояние их редактора: новая категория,
@@ -70,7 +71,7 @@ export function useCategoryEditor(user) {
         order: typeCats.length
       });
     } catch (err) {
-      report('The category was not added', err);
+      report(tr('The category was not added'), err);
       return;
     }
     setNewCatName('');
@@ -93,7 +94,7 @@ export function useCategoryEditor(user) {
           budget: cat.type === 'expense' && editCatBudget ? Number(editCatBudget) : null
         }, { merge: true });
       } catch (err) {
-        report('The category was not saved', err);
+        report(tr('The category was not saved'), err);
         return; // правка остаётся открытой
       }
     }
@@ -101,11 +102,11 @@ export function useCategoryEditor(user) {
   };
 
   const handleDelete = async (id) => {
-    if (await confirm("Delete this category? All its subcategories will be deleted as well.")) {
+    if (await confirm(tr('Delete this category? All its subcategories will be deleted as well.'))) {
       try {
         await deleteDoc(doc(db, "users", user.uid, "categories", id));
       } catch (err) {
-        report('The category was not deleted', err);
+        report(tr('The category was not deleted'), err);
       }
     }
   };
@@ -127,7 +128,7 @@ export function useCategoryEditor(user) {
         subcategories: [...(cat.subcategories || []), newSub]
       }, { merge: true });
     } catch (err) {
-      report('The subcategory was not added', err);
+      report(tr('The subcategory was not added'), err);
       return;
     }
     
@@ -148,7 +149,7 @@ export function useCategoryEditor(user) {
       try {
         await setDoc(doc(db, "users", user.uid, "categories", cat.id), { subcategories: updatedSubcategories }, { merge: true });
       } catch (err) {
-        report('The subcategory was not saved', err);
+        report(tr('The subcategory was not saved'), err);
         return; // правка остаётся открытой
       }
     }
@@ -156,12 +157,12 @@ export function useCategoryEditor(user) {
   };
 
   const handleDeleteSubcat = async (cat, subcatId) => {
-    if (await confirm("Delete this subcategory?")) {
+    if (await confirm(tr('Delete this subcategory?'))) {
       const updatedSubcategories = (cat.subcategories || []).filter(sub => sub.id !== subcatId);
       try {
         await setDoc(doc(db, "users", user.uid, "categories", cat.id), { subcategories: updatedSubcategories }, { merge: true });
       } catch (err) {
-        report('The subcategory was not deleted', err);
+        report(tr('The subcategory was not deleted'), err);
       }
     }
   };
@@ -200,7 +201,7 @@ export function useCategoryEditor(user) {
       await Promise.all(batchUpdates);
     } catch (err) {
       setCategories(before);
-      report('The new order was not saved', err);
+      report(tr('The new order was not saved'), err);
     }
     
     dragCatId.current = null;
@@ -235,7 +236,7 @@ export function useCategoryEditor(user) {
       await setDoc(doc(db, "users", user.uid, "categories", cat.id), { subcategories: updatedSubcategories }, { merge: true });
     } catch (err) {
       setCategories(before);
-      report('The new order was not saved', err);
+      report(tr('The new order was not saved'), err);
     }
 
     dragSubcatId.current = null;

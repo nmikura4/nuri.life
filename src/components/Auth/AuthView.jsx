@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
 import { auth, googleProvider } from '../../firebase';
 import { markSessionOnly } from '../../utils/accountStorage';
+import { tr } from '../../i18n';
 
 const AuthView = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -28,13 +29,13 @@ const AuthView = () => {
     } catch (err) {
       console.error(err);
       if (err.code === 'auth/email-already-in-use') {
-        setError('This email is already in use.');
+        setError(tr('This email is already in use.'));
       } else if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-        setError('Invalid email or password.');
+        setError(tr('Invalid email or password.'));
       } else if (err.code === 'auth/weak-password') {
-        setError('Password is too weak (minimum 6 characters).');
+        setError(tr('Password is too weak (minimum 6 characters).'));
       } else {
-        setError('Authentication failed: ' + err.message);
+        setError(tr('Authentication failed: ') + err.message);
       }
     } finally {
       setLoading(false);
@@ -50,7 +51,7 @@ const AuthView = () => {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       console.error(err);
-      setError('Google sign-in error: ' + err.message);
+      setError(tr('Google sign-in error: ') + err.message);
     } finally {
       setLoading(false);
     }
@@ -59,20 +60,20 @@ const AuthView = () => {
   const handleResetPassword = async (e) => {
     e.preventDefault();
     if (!email) {
-      setError('Please enter your email to reset password.');
+      setError(tr('Please enter your email to reset password.'));
       return;
     }
     setError('');
     setLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
-      setSuccessMsg('Password reset link has been sent to your email.');
+      setSuccessMsg(tr('Password reset link has been sent to your email.'));
     } catch (err) {
       console.error(err);
       if (err.code === 'auth/user-not-found') {
-        setError('User with this email was not found.');
+        setError(tr('User with this email was not found.'));
       } else {
-        setError('Error resetting password: ' + err.message);
+        setError(tr('Error resetting password: ') + err.message);
       }
     } finally {
       setLoading(false);
@@ -106,7 +107,7 @@ const AuthView = () => {
             color: 'var(--text-main)',
             marginBottom: '5px' 
           }}>
-            {isLogin ? 'Sign In' : 'Sign Up'}
+            {isLogin ? tr('Sign In') : tr('Sign Up')}
           </h1>
           <button
             type="button"
@@ -120,7 +121,7 @@ const AuthView = () => {
               padding: 0
             }}
           >
-            {isLogin ? 'Create a new account' : 'Already have an account? Sign In'}
+            {isLogin ? tr('Create a new account') : tr('Already have an account? Sign In')}
           </button>
         </div>
 
@@ -152,7 +153,7 @@ const AuthView = () => {
           
           {/* Email */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '14px', color: 'var(--text-muted)', paddingLeft: '5px' }}>Email</label>
+            <label style={{ fontSize: '14px', color: 'var(--text-muted)', paddingLeft: '5px' }}>{tr('Email')}</label>
             <input
               type="email"
               value={email}
@@ -171,12 +172,12 @@ const AuthView = () => {
 
           {/* Password */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '14px', color: 'var(--text-muted)', paddingLeft: '5px' }}>Password</label>
+            <label style={{ fontSize: '14px', color: 'var(--text-muted)', paddingLeft: '5px' }}>{tr('Password')}</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter Password"
+              placeholder={tr('Enter Password')}
               required
               className="neu-input"
               style={{
@@ -211,9 +212,9 @@ const AuthView = () => {
                     </svg>
                   )}
                 </div>
-                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Remember me</span>
+                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{tr('Remember me')}</span>
               </div>
-              <span onClick={handleResetPassword} style={{ fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer' }}>Forget password?</span>
+              <span onClick={handleResetPassword} style={{ fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer' }}>{tr('Forget password?')}</span>
             </div>
           )}
 
@@ -241,12 +242,12 @@ const AuthView = () => {
             onMouseDown={(e) => !loading && (e.currentTarget.style.transform = 'translateY(2px)')}
             onMouseUp={(e) => !loading && (e.currentTarget.style.transform = 'translateY(-2px)')}
           >
-            {loading ? 'Please wait...' : (isLogin ? 'Sign In' : 'Sign Up')}
+            {loading ? tr('Please wait...') : (isLogin ? tr('Sign In') : tr('Sign Up'))}
           </button>
         </form>
 
         <div style={{ textAlign: 'center', marginTop: '30px', marginBottom: '20px' }}>
-          <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>or sign in with</span>
+          <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>{tr('or sign in with')}</span>
         </div>
 
         {/* Social Buttons */}

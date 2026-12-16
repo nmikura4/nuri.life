@@ -302,7 +302,10 @@ body.tb-body:not(.dark-theme) {
 .tb-fpanel .tb-label { justify-content: space-between; }
 .tb-fpanel .tb-sel { flex: 1; }
 @media (max-width: 700px) {
-  .tb-fpanel { grid-template-columns: 1fr; left: 0; right: auto; }
+  /* на телефоне панель во всю ширину строки фильтров, а не от кнопки: иначе уходила за правый край */
+  .tb-bar { position: relative; top: 0; }
+  .tb-fwrap { position: static; }
+  .tb-fpanel { grid-template-columns: 1fr; left: 0; right: 0; width: auto; }
 }
 
 /* Переключатель «Mine / Projects» рядом с заголовком страницы задач */

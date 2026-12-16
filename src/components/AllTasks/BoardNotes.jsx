@@ -4,6 +4,7 @@ import { parseBlocks, parseInline } from '../../utils/miniMarkdown';
 import { actionState } from '../../utils/allTasks';
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
+import { tr } from '../../i18n';
 
 /**
  * «Notes» на странице задач (Veyvo, шеф 13.12): заметки из раздела «📝 Заметки» Veyvo/ЗАДАЧИ.md и вкладка «Rules»
@@ -63,33 +64,33 @@ const NotesTab = ({ notes, actions, onSend }) => {
       await onSend({ type: 'notes', notes: draft, base });
       setDraft(null);
     } catch (err) {
-      setError(`Not sent: ${err.message || err.code || err}`);
+      setError(tr('Not sent: ') + (err.message || err.code || err));
     } finally {
       setSending(false);
     }
   };
 
-  if (!notes) return <p className="tb-empty">No notes yet — the computer has not sent them.</p>;
+  if (!notes) return <p className="tb-empty">{tr('No notes yet — the computer has not sent them.')}</p>;
   return (
     <section className="tb-panel bn-panel">
       <div className="bn-head">
-        <h2>📝 Notes <span className="tb-muted">Veyvo/ЗАДАЧИ.md</span></h2>
-        {draft === null && <button type="button" className="tb-btn" onClick={start}><Pencil size={14} /> Edit</button>}
+        <h2>{tr('📝 Notes')} <span className="tb-muted">Veyvo/ЗАДАЧИ.md</span></h2>
+        {draft === null && <button type="button" className="tb-btn" onClick={start}><Pencil size={14} /> {tr('Edit')}</button>}
       </div>
       {last && draft === null && (() => {
         const st = actionState(last);
-        return <p className={`at-act at-act-${st.tone} bn-status`}><b>Last save</b> — {st.text}</p>;
+        return <p className={`at-act at-act-${st.tone} bn-status`}><b>{tr('Last save')}</b> — {st.text}</p>;
       })()}
       {draft === null ? <Markdown text={notes.text} /> : (
         <div className="at-form">
-          {changedMeanwhile && <p className="at-error" role="alert">The notes changed on the computer while you were editing. Saving will be refused — copy your text, reload and edit again.</p>}
-          <label className="at-field"><span>Text (Markdown)</span>
+          {changedMeanwhile && <p className="at-error" role="alert">{tr('The notes changed on the computer while you were editing. Saving will be refused — copy your text, reload and edit again.')}</p>}
+          <label className="at-field"><span>{tr('Text (Markdown)')}</span>
             <textarea className="bn-edit" value={draft} onChange={(e) => setDraft(e.target.value)} rows={18} />
           </label>
           {error && <p className="at-error" role="alert">{error}</p>}
           <div className="at-dlg-actions">
-            <button type="button" className="tb-btn" onClick={() => setDraft(null)} disabled={sending}>Cancel</button>
-            <button type="button" className="tb-btn tb-btn-primary" onClick={save} disabled={sending || draft === notes.text}>{sending ? 'Saving…' : 'Save'}</button>
+            <button type="button" className="tb-btn" onClick={() => setDraft(null)} disabled={sending}>{tr('Cancel')}</button>
+            <button type="button" className="tb-btn tb-btn-primary" onClick={save} disabled={sending || draft === notes.text}>{sending ? tr('Saving…') : tr('Save')}</button>
           </div>
         </div>
       )}
@@ -98,18 +99,18 @@ const NotesTab = ({ notes, actions, onSend }) => {
 };
 
 const RulesTab = ({ rules }) => {
-  if (!rules) return <p className="tb-empty">No rules yet — the computer has not sent them.</p>;
+  if (!rules) return <p className="tb-empty">{tr('No rules yet — the computer has not sent them.')}</p>;
   const memory = rules.memory || [];
   return (
     <>
       {(rules.files || []).map(f => (
         <details key={f.name} className="tb-panel bn-panel bn-file">
-          <summary><b>{f.name}</b>{f.missing && <span className="tb-muted"> — file not found</span>}</summary>
+          <summary><b>{f.name}</b>{f.missing && <span className="tb-muted"> {tr('— file not found')}</span>}</summary>
           {!f.missing && <Markdown text={f.text} />}
         </details>
       ))}
       <section className="tb-panel bn-panel">
-        <h2>Claude memory: feedback <span className="tb-cnt">{memory.length}</span></h2>
+        <h2>{tr('Claude memory: feedback')} <span className="tb-cnt">{memory.length}</span></h2>
         <ul className="bn-memory">
           {memory.map(m => <li key={m.file}><b>{m.name}</b> — {m.description}</li>)}
         </ul>
@@ -128,17 +129,17 @@ const BoardNotes = ({ notes = null, rules = null, actions = [], loading = false,
     <div className="main-content tb bn">
       <div className="tb-top">
         <header className="tb-header">
-          <h1>Notes</h1>
+          <h1>{tr('Notes')}</h1>
           {viewSwitch}
-          <div className="tb-theme" role="tablist" aria-label="Notes or rules">
-            {[['notes', 'Notes'], ['rules', 'Rules']].map(([k, label]) => (
+          <div className="tb-theme" role="tablist" aria-label={tr('Notes or rules')}>
+            {[['notes', tr('Notes')], ['rules', tr('Rules')]].map(([k, label]) => (
               <button type="button" role="tab" key={k} aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
             ))}
           </div>
         </header>
       </div>
       {loadError && <p className="at-error" role="alert">{loadError}</p>}
-      {loading && !notes && !rules ? <p className="tb-empty">Loading…</p>
+      {loading && !notes && !rules ? <p className="tb-empty">{tr('Loading…')}</p>
         : tab === 'notes' ? <NotesTab notes={notes} actions={actions} onSend={onSend} /> : <RulesTab rules={rules} />}
     </div>
   );

@@ -1,6 +1,7 @@
 import { CreditCard, Banknote } from 'lucide-react';
 import CustomSelect from '../../UI/CustomSelect';
 import { CURRENCIES } from './currencies';
+import { tr } from '../../../i18n';
 
 // Поле начального остатка: сохраняется по уходу из поля и по Enter
 const BalanceInput = ({ Icon, label, labelColor, value, onChange, onSave, currency }) => (
@@ -42,11 +43,11 @@ const FinanceGeneralSettings = ({ fs }) => (
     <div className="responsive-grid-2">
       {/* Currency Settings */}
       <div>
-        <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>Base Currency</h2>
-        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>Currency for calculations and financial reports</p>
+        <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>{tr('Base Currency')}</h2>
+        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>{tr('Currency for calculations and financial reports')}</p>
         <div style={{ maxWidth: '320px' }}>
           <CustomSelect 
-            options={CURRENCIES.map(c => ({ label: c.name, value: c.code }))}
+            options={CURRENCIES.map(c => ({ label: tr(c.name), value: c.code }))}
             value={fs.currency}
             onChange={fs.handleCurrencyChange}
             searchable={true}
@@ -56,11 +57,11 @@ const FinanceGeneralSettings = ({ fs }) => (
 
       {/* Initial Balance Settings */}
       <div>
-        <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>Initial Balance</h2>
-        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>Starting balance in accounts before tracking</p>
+        <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>{tr('Initial Balance')}</h2>
+        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>{tr('Starting balance in accounts before tracking')}</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '340px' }}>
-          <BalanceInput Icon={CreditCard} label="Card" labelColor="var(--text-blue)" value={fs.initialCardBalanceInput} onChange={fs.setInitialCardBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
-          <BalanceInput Icon={Banknote} label="Cash" labelColor="var(--text-ok, #10b981)" value={fs.initialCashBalanceInput} onChange={fs.setInitialCashBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
+          <BalanceInput Icon={CreditCard} label={tr('Card')} labelColor="var(--text-blue)" value={fs.initialCardBalanceInput} onChange={fs.setInitialCardBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
+          <BalanceInput Icon={Banknote} label={tr('Cash')} labelColor="var(--text-ok, #10b981)" value={fs.initialCashBalanceInput} onChange={fs.setInitialCashBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2px' }}>
             <button 
@@ -69,7 +70,7 @@ const FinanceGeneralSettings = ({ fs }) => (
               className="pill-btn primary"
               style={{ padding: '8px 18px', fontSize: '13px' }}
             >
-              {fs.isInitialBalanceSaved ? 'Saved' : 'Save'}
+              {fs.isInitialBalanceSaved ? tr('Saved') : tr('Save')}
             </button>
           </div>
         </div>

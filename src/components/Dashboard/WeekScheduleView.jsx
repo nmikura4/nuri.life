@@ -7,10 +7,11 @@ import { priorityTone } from '../../utils/tasksBoard';
 import { layoutDayTasks, weekDates, formatMinutes, rescheduleFields, isRecurringTask, eventTimeText } from './calendarLayout';
 import { useCalendarDrag, withPreview } from './useCalendarDrag';
 import './WeekScheduleView.css';
+import { tr, trDate, trMark } from '../../i18n';
 
 // N56: расписание на неделю - колонки по дням, шкала часов слева, линия «сейчас».
 const HOUR_PX = 60; // 1 px = 1 минута
-const WEEKDAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const WEEKDAY_NAMES = [trMark('Пн'), trMark('Вт'), trMark('Ср'), trMark('Чт'), trMark('Пт'), trMark('Сб'), trMark('Вс')];
 const TONE_VAR = { high: 'var(--accent-coral)', mid: 'var(--accent-peach)', low: 'var(--accent-blue)', none: 'var(--accent-blue)' };
 
 const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEditTask, onAddTask, onSelectDay, onMoveTask, startHour = 0, endHour = 23 }) => {
@@ -91,17 +92,17 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
               className={`wk-day-head${d.isToday ? ' is-today' : ''}`}
               style={{ gridColumn: i + 2 }}
               onClick={() => onSelectDay?.(d.date)}
-              title="Открыть день"
+              title={tr('Открыть день')}
             >
-              <span className="wk-day-name">{WEEKDAY_NAMES[i]}</span>
-              <span className="wk-day-date">{d.date.toLocaleString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '')}</span>
+              <span className="wk-day-name">{tr(WEEKDAY_NAMES[i])}</span>
+              <span className="wk-day-date">{trDate(d.date, { day: 'numeric', month: 'short' }, 'ru-RU').replace('.', '')}</span>
             </button>
           ))}
 
           {/* Задачи без времени */}
           {hasAllDay && (
             <>
-              <div className="wk-corner wk-allday-label">весь день</div>
+              <div className="wk-corner wk-allday-label">{tr('весь день')}</div>
               {days.map((d, i) => (
                 <div key={d.dateStr} className={`wk-allday-cell${d.isToday ? ' is-today' : ''}`} style={{ gridColumn: i + 2 }}>
                   {d.allDay.map(task => (

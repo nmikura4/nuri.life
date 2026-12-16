@@ -4,13 +4,14 @@ import GlassCard from './GlassCard';
 import { ICON_OPTIONS } from '../Settings/icons';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import './UI.css';
+import { tr } from '../../i18n';
 
 const IconPickerModal = ({
   isOpen,
   onClose,
   selectedIcon = 'Tag',
   onSelect,
-  title = 'Select icon'
+  title = tr('Select icon')
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -68,7 +69,7 @@ const IconPickerModal = ({
               onClick={onClose} 
               className="neu-icon-btn"
               style={{ width: '34px', height: '34px', borderRadius: '50%', color: 'var(--text-muted)' }}
-              title="Close"
+              title={tr('Close')}
             >
               <X size={18} />
             </button>
@@ -90,7 +91,7 @@ const IconPickerModal = ({
             <input 
               type="text"
               className="neu-input"
-              placeholder="Search icons..."
+              placeholder={tr('Search icons...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ 
@@ -137,10 +138,10 @@ const IconPickerModal = ({
             {filteredIcons.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--text-muted)' }}>
                 <p style={{ fontSize: '14px', fontWeight: 600, margin: '0 0 4px 0' }}>
-                  No results found
+                  {tr('No results found')}
                 </p>
                 <p style={{ fontSize: '12px', margin: 0 }}>
-                  Try a different query
+                  {tr('Try a different query')}
                 </p>
               </div>
             ) : (

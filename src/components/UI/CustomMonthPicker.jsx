@@ -2,9 +2,10 @@ import { useState, useRef, useEffect } from 'react';
 import GlassCard from './GlassCard';
 import { Calendar } from 'lucide-react';
 import './UI.css';
+import { tr, trMark } from '../../i18n';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [trMark('Jan'), trMark('Feb'), trMark('Mar'), trMark('Apr'), trMark('May'), trMark('Jun'), trMark('Jul'), trMark('Aug'), trMark('Sep'), trMark('Oct'), trMark('Nov'), trMark('Dec')];
+const FULL_MONTHS = [trMark('January'), trMark('February'), trMark('March'), trMark('April'), trMark('May'), trMark('June'), trMark('July'), trMark('August'), trMark('September'), trMark('October'), trMark('November'), trMark('December')];
 
 const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -44,8 +45,8 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
   };
 
   const displayValue = value 
-    ? `${FULL_MONTHS[parseInt(value.split('-')[1], 10) - 1]} ${value.split('-')[0]}`
-    : 'Select Month';
+    ? `${tr(FULL_MONTHS[parseInt(value.split('-')[1], 10) - 1])} ${value.split('-')[0]}`
+    : tr('Select Month');
 
   const selectedYear = value ? parseInt(value.split('-')[0], 10) : null;
   const selectedMonth = value ? parseInt(value.split('-')[1], 10) - 1 : null;
@@ -112,15 +113,15 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
                     if (!isSelected) e.currentTarget.style.background = 'transparent';
                   }}
                 >
-                  {m}
+                  {tr(m)}
                 </div>
               );
             })}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <button onClick={handleClear} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', fontSize: '14px' }}>Clear</button>
-            <button onClick={handleThisMonth} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', fontSize: '14px' }}>This month</button>
+            <button onClick={handleClear} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', fontSize: '14px' }}>{tr('Clear')}</button>
+            <button onClick={handleThisMonth} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', fontSize: '14px' }}>{tr('This month')}</button>
           </div>
         </GlassCard>
       )}

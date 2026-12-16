@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend, Sector } from 'recharts';
 import GlassCard from '../../UI/GlassCard';
 import ChartTooltip from './ChartTooltip';
+import { tr } from '../../../i18n';
 
 const COLORS = [
   '#6e819a', // Slate blue
@@ -96,7 +97,7 @@ const ExpensesPieCard = ({ chartData, totalChartExpense, formatMoney, isSmallScr
 
   return (
     <GlassCard style={{ padding: isSmallScreen ? '16px 12px' : '20px', minHeight: '300px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-      <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px', padding: isSmallScreen ? '0 6px' : '0' }}>Expenses by Category</h3>
+      <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px', padding: isSmallScreen ? '0 6px' : '0' }}>{tr('Expenses by Category')}</h3>
       {chartData.length > 0 ? (
         <div style={{ flex: 1, width: '100%', minHeight: isSmallScreen ? '260px' : '250px', minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={isSmallScreen ? 260 : 250}>
@@ -136,7 +137,7 @@ const ExpensesPieCard = ({ chartData, totalChartExpense, formatMoney, isSmallScr
         </div>
       ) : (
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-          No expense data for this month.
+          {tr('No expense data for this month.')}
         </div>
       )}
     </GlassCard>

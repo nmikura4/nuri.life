@@ -1,5 +1,6 @@
 import React from 'react';
 import { RefreshCw, AlertTriangle } from 'lucide-react';
+import { tr } from '../../i18n';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -70,10 +71,10 @@ class ErrorBoundary extends React.Component {
             </div>
 
             <h2 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '10px' }}>
-              Something went wrong
+              {tr('Something went wrong')}
             </h2>
             <p style={{ fontSize: '14px', color: 'var(--text-secondary, #64748b)', marginBottom: '24px', lineHeight: 1.5 }}>
-              An error occurred while loading the page. Try refreshing the page or clearing the app cache.
+              {tr('An error occurred while loading the page. Try refreshing the page or clearing the app cache.')}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -97,7 +98,7 @@ class ErrorBoundary extends React.Component {
                 }}
               >
                 <RefreshCw size={16} />
-                Refresh Page
+                {tr('Refresh Page')}
               </button>
 
               <button
@@ -114,7 +115,7 @@ class ErrorBoundary extends React.Component {
                   transition: 'background 0.15s ease'
                 }}
               >
-                Clear Local Cache & Reload
+                {tr('Clear Local Cache & Reload')}
               </button>
             </div>
 
@@ -132,7 +133,7 @@ class ErrorBoundary extends React.Component {
                     padding: 0
                   }}
                 >
-                  {this.state.showDetails ? 'Hide technical details' : 'Show technical details'}
+                  {this.state.showDetails ? tr('Hide technical details') : tr('Show technical details')}
                 </button>
                 {this.state.showDetails && (
                   <pre style={{

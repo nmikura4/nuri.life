@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { SPHERE_COLORS, sphereColorIndex, safePhotoUrl } from '../../utils/lifeDashboard';
+import { tr } from '../../i18n';
 
 const box = { background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' };
 const label = { display: 'block', fontSize: '14px', fontWeight: 600, marginBottom: '8px' };
@@ -33,42 +34,42 @@ const DashboardSettings = ({ projects = [], dashboard = {}, onSave }) => {
 
   return (
     <div style={box}>
-      <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Главная страница</h2>
+      <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('Главная страница')}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
         <div>
-          <label htmlFor="ds-photo" style={label}>Фото в шапке (ссылка)</label>
+          <label htmlFor="ds-photo" style={label}>{tr('Фото в шапке (ссылка)')}</label>
           <input
             id="ds-photo" className="neu-input" style={{ width: '100%' }} value={photo}
             onChange={(e) => setPhoto(e.target.value)} onBlur={savePhoto}
-            placeholder="https://…" inputMode="url" aria-invalid={photoBad}
+            placeholder={"https://…"} inputMode="url" aria-invalid={photoBad}
           />
           <p style={{ ...hint, color: photoBad ? 'var(--text-coral)' : hint.color }}>
-            {photoBad ? 'Нужна ссылка, начинающаяся с https://' : 'Пусто - шапка с цветным фоном. Картинку загружает браузер с этого адреса.'}
+            {photoBad ? tr('Нужна ссылка, начинающаяся с https://') : tr('Пусто - шапка с цветным фоном. Картинку загружает браузер с этого адреса.')}
           </p>
         </div>
         <div>
-          <label htmlFor="ds-quote" style={label}>Цитата</label>
+          <label htmlFor="ds-quote" style={label}>{tr('Цитата')}</label>
           <textarea
             id="ds-quote" className="neu-textarea" style={{ width: '100%', minHeight: '64px', resize: 'vertical' }} value={quote}
             onChange={(e) => setQuote(e.target.value)} onBlur={saveQuote} maxLength={200}
-            placeholder="Дисциплина сегодня - свобода завтра."
+            placeholder={tr('Дисциплина сегодня - свобода завтра.')}
           />
         </div>
         <div>
-          <span style={label}>Цвета сфер</span>
+          <span style={label}>{tr('Цвета сфер')}</span>
           {projects.length === 0 ? (
-            <p style={hint}>Сферы - это проекты задач (вкладка Tasks).</p>
+            <p style={hint}>{tr('Сферы - это проекты задач (вкладка Tasks).')}</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {projects.map(p => {
                 const current = sphereColorIndex(p, projects, dashboard.sphereColors);
                 return (
-                  <div key={p} role="radiogroup" aria-label={`Цвет сферы ${p}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <div key={p} role="radiogroup" aria-label={tr('Цвет сферы {name}', { name: p })} style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <span style={{ flex: '0 0 120px', minWidth: 0, fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p}</span>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                       {Array.from({ length: SPHERE_COLORS }, (_, i) => i + 1).map(n => (
                         <button
-                          key={n} type="button" role="radio" aria-checked={current === n} aria-label={`Цвет ${n}`}
+                          key={n} type="button" role="radio" aria-checked={current === n} aria-label={tr('Цвет {n}', { n })}
                           onClick={() => setColor(p, n)}
                           style={{
                             width: '26px', height: '26px', borderRadius: '50%', cursor: 'pointer', padding: 0,

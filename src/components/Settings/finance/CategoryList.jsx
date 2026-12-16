@@ -1,6 +1,7 @@
 import { Trash2, Edit2, Check, X, ChevronDown, ChevronRight } from 'lucide-react';
 import { renderIcon } from './renderIcon';
 import SubcategoryRow from './SubcategoryRow';
+import { tr } from '../../../i18n';
 
 // Шапка категории в режиме правки: значок, название, бюджет (у расходов)
 const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
@@ -11,10 +12,10 @@ const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
         onClick={() => openIconPicker({
           selectedIcon: ed.editCatIcon,
           onSelect: (name) => ed.setEditCatIcon(name),
-          title: 'Category Icon'
+          title: tr('Category Icon')
         })}
         className="neu-icon-btn" 
-        title="Choose icon"
+        title={tr('Choose icon')}
         style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0 }}
       >
         {renderIcon(ed.editCatIcon)}
@@ -33,7 +34,7 @@ const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
           value={ed.editCatBudget}
           onChange={(e) => ed.setEditCatBudget(e.target.value)}
           className="neu-input"
-          placeholder="Budget"
+          placeholder={tr('Budget')}
           style={{ width: '115px', padding: '6px 12px', minHeight: '32px', fontSize: '14px', boxSizing: 'border-box' }}
         />
       )}
@@ -86,10 +87,10 @@ const NewSubcategoryForm = ({ cat, ed, openIconPicker }) => (
         onClick={() => openIconPicker({
           selectedIcon: ed.newSubcatIcon[cat.id] || 'Tag',
           onSelect: (name) => ed.setNewSubcatIcon(p => ({ ...p, [cat.id]: name })),
-          title: `Subcategory Icon (${cat.name})`
+          title: tr('Subcategory Icon ({name})', { name: cat.name })
         })}
         className="neu-icon-btn"
-        title="Choose icon"
+        title={tr('Choose icon')}
         style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0, background: 'var(--solid-card-bg)' }}
       >
         {renderIcon(ed.newSubcatIcon[cat.id] || 'Tag')}
@@ -97,13 +98,13 @@ const NewSubcategoryForm = ({ cat, ed, openIconPicker }) => (
       <input 
         type="text" 
         className="neu-input" 
-        placeholder="Add subcategory..." 
+        placeholder={tr('Add subcategory...')} 
         value={ed.newSubcatName[cat.id] || ''}
         onChange={(e) => ed.setNewSubcatName(p => ({ ...p, [cat.id]: e.target.value }))}
         style={{ flex: 1, padding: '8px 12px', minHeight: '32px', fontSize: '14px' }}
       />
       <button type="submit" className="pill-btn primary" style={{ padding: '6px 12px', fontSize: '13px' }}>
-        Add
+        {tr('Add')}
       </button>
     </div>
   </form>
@@ -145,7 +146,7 @@ const CategoryList = ({ list, title, ed, openIconPicker }) => (
     <h3 style={{ fontSize: '15px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-muted)' }}>{title}</h3>
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {list.length === 0 ? (
-        <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>No categories yet.</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{tr('No categories yet.')}</p>
       ) : (
         list.map(cat => (
           <CategoryItem key={cat.id} cat={cat} list={list} ed={ed} openIconPicker={openIconPicker} />

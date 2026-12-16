@@ -1,5 +1,6 @@
 import { Trash2, Edit2, Check, X } from 'lucide-react';
 import { renderIcon } from './renderIcon';
+import { tr } from '../../../i18n';
 
 /** Подкатегория: значок и название или поля правки; перетаскивается внутри своей категории. */
 const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
@@ -22,10 +23,10 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
             onClick={() => openIconPicker({
               selectedIcon: ed.editSubcatIcon,
               onSelect: (name) => ed.setEditSubcatIcon(name),
-              title: 'Subcategory Icon'
+              title: tr('Subcategory Icon')
             })}
             className="neu-icon-btn" 
-            title="Choose icon"
+            title={tr('Choose icon')}
             style={{ width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0 }}
           >
             {renderIcon(ed.editSubcatIcon)}

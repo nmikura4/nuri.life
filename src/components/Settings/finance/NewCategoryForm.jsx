@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import CustomSelect from '../../UI/CustomSelect';
 import { renderIcon } from './renderIcon';
+import { tr } from '../../../i18n';
 
 /** Форма новой категории: значок, название, тип, бюджет (только у расходов). `ed` — useCategoryEditor. */
 const NewCategoryForm = ({ ed, openIconPicker }) => (
@@ -11,10 +12,10 @@ const NewCategoryForm = ({ ed, openIconPicker }) => (
         onClick={() => openIconPicker({
           selectedIcon: ed.newCatIcon,
           onSelect: (name) => ed.setNewCatIcon(name),
-          title: 'Category Icon'
+          title: tr('Category Icon')
         })}
         className="neu-icon-btn"
-        title="Choose icon"
+        title={tr('Choose icon')}
         style={{ flexShrink: 0 }}
       >
         {renderIcon(ed.newCatIcon)}
@@ -22,14 +23,14 @@ const NewCategoryForm = ({ ed, openIconPicker }) => (
       <input 
         type="text" 
         className="neu-input" 
-        placeholder="New category name..." 
+        placeholder={tr('New category name...')} 
         value={ed.newCatName}
         onChange={(e) => ed.setNewCatName(e.target.value)}
         style={{ width: '50%', maxWidth: '250px' }}
       />
       <div style={{ width: '150px' }}>
         <CustomSelect 
-          options={[{ label: 'Expense', value: 'expense' }, { label: 'Income', value: 'income' }]}
+          options={[{ label: tr('Expense'), value: 'expense' }, { label: tr('Income'), value: 'income' }]}
           value={ed.newCatType}
           onChange={(val) => ed.setNewCatType(val)}
         />
@@ -38,14 +39,14 @@ const NewCategoryForm = ({ ed, openIconPicker }) => (
         <input 
           type="number" 
           className="neu-input" 
-          placeholder="Monthly Budget" 
+          placeholder={tr('Monthly Budget')} 
           value={ed.newCatBudget}
           onChange={(e) => ed.setNewCatBudget(e.target.value)}
           style={{ width: '165px', padding: '10px 14px', boxSizing: 'border-box' }}
         />
       )}
       <button type="submit" className="pill-btn primary" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
-        <Plus size={18} /> Add
+        <Plus size={18} /> {tr('Add')}
       </button>
     </div>
   </form>

@@ -6,6 +6,7 @@ import { removeStoredFile } from '../utils/removeStoredFile';
 import { useAlert } from './useAlert';
 import { calculateNextDeadline, seriesDay } from '../utils/recurrence';
 import { statusKind } from '../utils/tasksBoard';
+import { tr } from '../i18n';
 
 /**
  * Запись задач, заметок и списков настроек (проекты, приоритеты, статусы) в Firestore.
@@ -49,7 +50,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       return true;
     } catch (e) {
       console.error(e);
-      showAlert("The task was not saved: " + e.message);
+      showAlert(tr('The task was not saved: ') + e.message);
       return false;
     }
   };
@@ -62,7 +63,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     } catch (e) {
       // задача остаётся в списке - сказать, что не удалена (N53)
       console.error("Error deleting task: ", e);
-      showAlert("The task was not deleted: " + e.message);
+      showAlert(tr('The task was not deleted: ') + e.message);
       return;
     }
     // файл - после удаления записи и только если на него не ссылаются копии-повторы (N44)
@@ -79,7 +80,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       return true;
     } catch (e) {
       console.error("Error moving task:", e);
-      showAlert("The new task time was not saved: " + e.message);
+      showAlert(tr('The new task time was not saved: ') + e.message);
       return false;
     }
   };
@@ -95,7 +96,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       await batch.commit();
     } catch (e) {
       console.error("Error saving task order:", e);
-      alert("Error saving task order.");
+      alert(tr('Error saving task order.'));
     }
   };
 
@@ -112,7 +113,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       return true;
     } catch (e) {
       console.error("Error saving note: ", e);
-      showAlert("The note was not saved: " + e.message);
+      showAlert(tr('The note was not saved: ') + e.message);
       return false;
     }
   };
@@ -125,7 +126,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     } catch (e) {
       // заметка остаётся в списке - сказать, что не удалена (N53)
       console.error("Error deleting note: ", e);
-      showAlert("The note was not deleted: " + e.message);
+      showAlert(tr('The note was not deleted: ') + e.message);
       return;
     }
     if (noteToDelete) await removeStoredFile(fileToRelease(noteToDelete, null, [tasks, notes]));
@@ -139,7 +140,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     const isBecomingDone = newStatus === (statuses.length > 0 ? statuses[statuses.length - 1] : 'done');
 
     if (isBecomingDone && task.subtasks && task.subtasks.some(s => !s.isCompleted)) {
-      showAlert('There is an unfinished subtask!');
+      showAlert(tr('There is an unfinished subtask!'));
       return;
     }
 
@@ -149,7 +150,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       await updateDoc(doc(db, "users", user?.uid, "tasks", id.toString()), { status: newStatus, completedAt: isBecomingDone ? Date.now() : null });
     } catch (e) {
       console.error("Error saving task status:", e);
-      showAlert("The task status was not saved: " + e.message);
+      showAlert(tr('The task status was not saved: ') + e.message);
       return;
     }
 
@@ -188,7 +189,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
     Promise.all(list.map(t => updateDoc(doc(db, "users", user?.uid, "tasks", t.id.toString()), { [field]: value })))
       .catch(e => {
         console.error("Error updating tasks:", e);
-        showAlert("Some tasks were not updated: " + e.message);
+        showAlert(tr('Some tasks were not updated: ') + e.message);
       });
 
   const handleRenameProject = (oldName, newName) => {

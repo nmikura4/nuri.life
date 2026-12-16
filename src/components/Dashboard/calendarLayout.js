@@ -1,3 +1,5 @@
+import { tr, trDate } from '../../i18n';
+
 // Раскладка задач в календаре (N56): общая для вида «День» и «Неделя», без React.
 
 const TIME_RE = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
@@ -25,7 +27,7 @@ export const formatMinutes = (minutes) => {
 export const eventTimeText = (task, startM, endM) => {
   const start = task.startTime?.trim();
   const deadline = task.deadlineTime?.trim();
-  if (!start && deadline) return `до ${deadline}`;
+  if (!start && deadline) return tr('до {time}', { time: deadline });
   return `${start || formatMinutes(startM)} – ${deadline || formatMinutes(endM)}`;
 };
 
@@ -98,7 +100,7 @@ export const addDays = (date, n) => {
   return d;
 };
 
-const dayMonth = (d) => d.toLocaleString('ru-RU', { day: 'numeric', month: 'long' });
+const dayMonth = (d) => trDate(d, { day: 'numeric', month: 'long' }, 'ru-RU');
 
 /** Заголовок недели: «8 – 14 декабря 2026», «30 ноября – 6 декабря 2026», «28 декабря 2026 – 3 января 2027» */
 export const formatWeekRange = (date) => {

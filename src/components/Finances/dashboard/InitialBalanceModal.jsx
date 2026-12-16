@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CreditCard, Banknote, X, Check } from 'lucide-react';
 import GlassCard from '../../UI/GlassCard';
+import { tr } from '../../../i18n';
 
 const AmountInput = ({ Icon, label, labelColor, value, onChange, currencyCode, autoFocus }) => (
   <div>
@@ -54,13 +55,13 @@ const InitialBalanceModal = ({ initialBalance, initialCardBalance, initialCashBa
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Initial Balance">
+    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={tr('Initial Balance')}>
       <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '400px', padding: '16px' }}>
         <GlassCard style={{ padding: '24px', background: 'var(--solid-card-bg)', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <div>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Initial Balance</h3>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>Starting amount across accounts before tracking</p>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>{tr('Initial Balance')}</h3>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>{tr('Starting amount across accounts before tracking')}</p>
             </div>
             <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
               <X size={20} />
@@ -68,15 +69,15 @@ const InitialBalanceModal = ({ initialBalance, initialCardBalance, initialCashBa
           </div>
 
           <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <AmountInput Icon={CreditCard} label="Card" labelColor="var(--text-blue)" value={cardStartInput} onChange={setCardStartInput} currencyCode={currencyCode} autoFocus />
-            <AmountInput Icon={Banknote} label="Cash" labelColor="var(--text-ok, #10b981)" value={cashStartInput} onChange={setCashStartInput} currencyCode={currencyCode} />
+            <AmountInput Icon={CreditCard} label={tr('Card')} labelColor="var(--text-blue)" value={cardStartInput} onChange={setCardStartInput} currencyCode={currencyCode} autoFocus />
+            <AmountInput Icon={Banknote} label={tr('Cash')} labelColor="var(--text-ok, #10b981)" value={cashStartInput} onChange={setCashStartInput} currencyCode={currencyCode} />
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
               <button type="button" className="pill-btn" onClick={onClose}>
-                Cancel
+                {tr('Cancel')}
               </button>
               <button type="submit" className="pill-btn primary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {isSavedInitial ? <><Check size={16} /> Saved</> : 'Save'}
+                {isSavedInitial ? <><Check size={16} /> {tr('Saved')}</> : tr('Save')}
               </button>
             </div>
           </form>

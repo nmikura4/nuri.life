@@ -17,6 +17,7 @@ import { CSS } from '@dnd-kit/utilities';
 import GlassCard from '../UI/GlassCard';
 import Badge from '../UI/Badge';
 import { formatDisplayDate } from '../../utils/recurrence';
+import { tr, trRecurrence, trValue } from '../../i18n';
 
 const DraggableTask = ({ task, onEditTask, statuses }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -78,7 +79,7 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
       {task.recurrence && task.recurrence !== 'none' && (
         <div style={{ fontSize: '11px', color: 'var(--text-coral)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
-          <span style={{ textTransform: 'capitalize' }}>{task.recurrence}</span>
+          <span>{trRecurrence(task.recurrence)}</span>
         </div>
       )}
       
@@ -89,7 +90,7 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
         return (
           <div style={{ marginBottom: '10px', width: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-              <span>Subtasks</span>
+              <span>{tr('Subtasks')}</span>
               <span>{completed} / {total}</span>
             </div>
             <div style={{ height: '6px', background: 'var(--item-bg)', borderRadius: '3px', overflow: 'hidden', boxShadow: 'var(--shadow-inner)' }}>
@@ -112,7 +113,7 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
             </span>
           );
         })()}
-        <Badge priority={task.priority}>{task.priority}</Badge>
+        <Badge priority={task.priority}>{trValue(task.priority)}</Badge>
       </div>
     </div>
   );
@@ -166,7 +167,7 @@ const DroppableColumn = ({ col, tasks, isCollapsed, toggleCollapse, onEditTask, 
               <button 
                 onClick={(e) => { e.stopPropagation(); toggleCollapse(col.id); }}
                 style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', padding: '4px' }}
-                title="Collapse Column"
+                title={tr('Collapse Column')}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
               </button>
@@ -188,7 +189,7 @@ const DroppableColumn = ({ col, tasks, isCollapsed, toggleCollapse, onEditTask, 
                 background: isOver ? 'rgba(0,0,0,0.02)' : 'transparent',
                 minHeight: '100px'
               }}>
-                Drop tasks here
+                {tr('Drop tasks here')}
               </div>
             )}
             
@@ -226,7 +227,7 @@ const DroppableColumn = ({ col, tasks, isCollapsed, toggleCollapse, onEditTask, 
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
-              Add Task
+              {tr('Add Task')}
             </button>
           </div>
         </>
@@ -311,7 +312,7 @@ const KanbanView = ({ tasks, onEditTask, onStatusChange, onReorderTasks, statuse
   const colors = ['var(--accent-blue)', 'var(--accent-peach)', 'var(--text-muted)', 'var(--accent-coral)', 'var(--accent-pink)'];
   const columns = statuses.map((status, idx) => ({
     id: status,
-    title: status,
+    title: trValue(status),
     color: colors[idx % colors.length]
   }));
 

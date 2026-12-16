@@ -1,4 +1,5 @@
 import { parseInkScene, serializeInk } from '../components/Notes/inkScene';
+import { LANGUAGES, tr } from '../i18n';
 
 // Collections that a JSON import may write; each item is stored under its own `id`, so a repeat import overwrites, not duplicates.
 const IMPORT_COLLECTIONS = ['tasks', 'notes', 'habits', 'categories', 'transactions'];
@@ -86,24 +87,24 @@ function cleanInkScene(raw) {
 
 function cleanRow(col, row, sanitizeHtml) {
   for (const field of REQUIRED[col] || []) {
-    if (row[field] === undefined || row[field] === null) throw new Error(`"${col}" item ${row.id}: field "${field}" is missing.`);
+    if (row[field] === undefined || row[field] === null) throw new Error(tr('"{list}" item {id}: field "{field}" is missing.', { list: col, id: row.id, field }));
   }
   for (const [field, type] of Object.entries(FIELD_TYPES[col])) {
     if (row[field] === undefined || row[field] === null) continue;
     if (typeOf(row[field]) !== type || (type === NUM && !Number.isFinite(row[field]))) {
-      throw new Error(`"${col}" item ${row.id}: field "${field}" must be ${type}.`);
+      throw new Error(tr('"{list}" item {id}: field "{field}" must be {type}.', { list: col, id: row.id, field, type }));
     }
   }
   for (const field of STRING_LISTS[col] || []) {
     if (Array.isArray(row[field]) && !row[field].every(x => typeof x === 'string')) {
-      throw new Error(`"${col}" item ${row.id}: "${field}" must be a list of text.`);
+      throw new Error(tr('"{list}" item {id}: "{field}" must be a list of text.', { list: col, id: row.id, field }));
     }
   }
   if (col === 'transactions' && !/^\d{4}-\d{2}-\d{2}/.test(row.date)) {
-    throw new Error(`"${col}" item ${row.id}: date must look like 2026-12-31.`);
+    throw new Error(tr('"{list}" item {id}: date must look like 2026-12-31.', { list: col, id: row.id }));
   }
   if (col === 'transactions' && !['income', 'expense'].includes(row.type)) {
-    throw new Error(`"transactions" item ${row.id}: type must be income or expense.`);
+    throw new Error(tr('"{list}" item {id}: type must be income or expense.', { list: col, id: row.id }));
   }
   const out = { ...row, id: String(row.id) };
   if ('file' in out) out.file = cleanFile(out.file);
@@ -113,7 +114,7 @@ function cleanRow(col, row, sanitizeHtml) {
     if ('excalidrawScene' in out) out.excalidrawScene = cleanScene(out.excalidrawScene);
     if ('inkScene' in out) out.inkScene = cleanInkScene(out.inkScene);
   }
-  if (JSON.stringify(out).length > MAX_ROW_BYTES) throw new Error(`"${col}" item ${row.id} is too large.`);
+  if (JSON.stringify(out).length > MAX_ROW_BYTES) throw new Error(tr('"{list}" item {id} is too large.', { list: col, id: row.id }));
   return out;
 }
 
@@ -126,6 +127,7 @@ function cleanSettings(settings) {
   }
   if ('avatarUrl' in out && out.avatarUrl !== null && !isDataImage(out.avatarUrl)) delete out.avatarUrl;
   if ('theme' in out && !['light', 'dark'].includes(out.theme)) delete out.theme;
+  if ('language' in out && !LANGUAGES.includes(out.language)) delete out.language;
   for (const n of ['calendarStartHour', 'calendarEndHour']) {
     if (n in out && !(Number.isInteger(out[n]) && out[n] >= 0 && out[n] <= 23)) delete out[n];
   }
@@ -137,19 +139,19 @@ function cleanSettings(settings) {
  * `sanitizeHtml` cleans note HTML (the app passes DOMPurify.sanitize).
  */
 export function parseImportFile(text, { sanitizeHtml = (html) => html } = {}) {
-  if (typeof text === 'string' && text.length > MAX_IMPORT_BYTES) throw new Error('The file is larger than 20 MB.');
+  if (typeof text === 'string' && text.length > MAX_IMPORT_BYTES) throw new Error(tr('The file is larger than 20 MB.'));
   const data = JSON.parse(text);
-  if (!isPlainObject(data)) throw new Error('The file is not a nuri.life export.');
+  if (!isPlainObject(data)) throw new Error(tr('The file is not a nuri.life export.'));
   const writes = [];
   const counts = {};
   for (const col of IMPORT_COLLECTIONS) {
-    if (data[col] !== undefined && !Array.isArray(data[col])) throw new Error(`"${col}" must be a list.`);
+    if (data[col] !== undefined && !Array.isArray(data[col])) throw new Error(tr('"{list}" must be a list.', { list: col }));
     const rows = data[col] || [];
-    if (rows.length > MAX_ROWS_PER_COLLECTION) throw new Error(`"${col}" has more than ${MAX_ROWS_PER_COLLECTION} items.`);
+    if (rows.length > MAX_ROWS_PER_COLLECTION) throw new Error(tr('"{list}" has more than {max} items.', { list: col, max: MAX_ROWS_PER_COLLECTION }));
     const valid = rows.filter(r => isPlainObject(r) && r.id !== undefined && r.id !== null && String(r.id).trim() !== '' && !String(r.id).includes('/'));
-    if (valid.length !== rows.length) throw new Error(`${rows.length - valid.length} item(s) in "${col}" have no usable id.`);
+    if (valid.length !== rows.length) throw new Error(tr('{n} item(s) in "{list}" have no usable id.', { n: rows.length - valid.length, list: col }));
     const ids = new Set(valid.map(r => String(r.id)));
-    if (ids.size !== valid.length) throw new Error(`"${col}" has items with the same id.`);
+    if (ids.size !== valid.length) throw new Error(tr('"{list}" has items with the same id.', { list: col }));
     valid.forEach(r => {
       const data = cleanRow(col, r, sanitizeHtml);
       if (isExportedFile(r.file)) {
@@ -174,6 +176,6 @@ export function parseImportFile(text, { sanitizeHtml = (html) => html } = {}) {
     writes.push({ path: ['ai_chat', 'history'], data: { messages } });
     counts.ai_chat = messages.length;
   }
-  if (writes.length === 0) throw new Error('Nothing to import in this file.');
+  if (writes.length === 0) throw new Error(tr('Nothing to import in this file.'));
   return { writes, counts };
 }

@@ -2,13 +2,14 @@ import { useFinance } from './financeContext';
 import { Plus, Download, CreditCard, Banknote } from 'lucide-react';
 import CustomMonthPicker from '../UI/CustomMonthPicker';
 import CustomSelect from '../UI/CustomSelect';
+import { tr, trMark, trOptions } from '../../i18n';
 
 const FILTER_OPTIONS = [
-  { value: 'all', label: 'All Types' },
-  { value: 'income', label: 'Income' },
-  { value: 'expense', label: 'Expense' },
-  { value: 'card', label: 'Card', icon: <CreditCard size={15} color="var(--text-main)" /> },
-  { value: 'cash', label: 'Cash', icon: <Banknote size={15} color="var(--text-main)" /> }
+  { value: 'all', label: trMark('All Types') },
+  { value: 'income', label: trMark('Income') },
+  { value: 'expense', label: trMark('Expense') },
+  { value: 'card', label: trMark('Card'), icon: <CreditCard size={15} color="var(--text-main)" /> },
+  { value: 'cash', label: trMark('Cash'), icon: <Banknote size={15} color="var(--text-main)" /> }
 ];
 
 const TransactionsToolbar = () => {
@@ -16,7 +17,7 @@ const TransactionsToolbar = () => {
 
   const handleExportCSV = () => {
     if (!transactions || transactions.length === 0) {
-      alert('No transactions to export for this period.');
+      alert(tr('No transactions to export for this period.'));
       return;
     }
     
@@ -63,14 +64,14 @@ const TransactionsToolbar = () => {
           boxSizing: 'border-box' 
         }}
       >
-        <Plus size={18} /> New
+        <Plus size={18} /> {tr('New')}
       </button>
 
       <div style={{ flexShrink: 0, minWidth: '130px' }}>
         <CustomSelect 
           value={filterType}
           onChange={setFilterType}
-          options={FILTER_OPTIONS}
+          options={trOptions(FILTER_OPTIONS)}
           innerStyle={{ 
             height: '40px',
             padding: '0 14px', 
@@ -101,7 +102,7 @@ const TransactionsToolbar = () => {
             boxSizing: 'border-box',
             flexShrink: 0
           }}
-          title="Export CSV"
+          title={tr('Export CSV')}
         >
           <Download size={16} />
         </button>

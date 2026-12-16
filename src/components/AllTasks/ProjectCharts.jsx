@@ -4,13 +4,14 @@ import CustomSelect from '../UI/CustomSelect';
 import safeStorage from '../../utils/safeStorage';
 import { smoothPath } from '../../utils/tasksBoard';
 import { projectChartMonths, projectChartSeries, projectHourDays, projectHourBuckets } from '../../utils/projectCharts';
+import { tr, trDate, trMark } from '../../i18n';
 
 /**
  * Графики вида «Projects» (Veyvo №913, шеф 11.12.2026) — как на странице задач на компьютере:
  * «Tasks by day» (запланировано, сделано, правки помощника и дизайнера) и «Done by hour».
  * Числа приходят готовыми в taskBoard/charts (см. utils/projectCharts.js).
  */
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [trMark('January'), trMark('February'), trMark('March'), trMark('April'), trMark('May'), trMark('June'), trMark('July'), trMark('August'), trMark('September'), trMark('October'), trMark('November'), trMark('December')];
 const DAY_OPEN_KEY = 'projects_chart_open';
 const HOURS_OPEN_KEY = 'projects_hours_open';
 const MONTH_KEY = 'projects_chart_month';
@@ -27,7 +28,7 @@ const useOpen = (key, defaultOpen) => {
 };
 
 const Fold = ({ open, onToggle }) => (
-  <button type="button" className="tb-fold" aria-expanded={open} title={open ? 'Collapse' : 'Expand'} onClick={onToggle}>
+  <button type="button" className="tb-fold" aria-expanded={open} title={open ? tr('Collapse') : tr('Expand')} onClick={onToggle}>
     {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
   </button>
 );
@@ -39,10 +40,10 @@ const Select = ({ label, minWidth, ...props }) => (
 );
 
 const LINES = [
-  ['planned', 'tb-line-plan', 'Planned for the day', 'tb-lg-plan'],
-  ['done', 'tb-line-done', 'Done that day', 'tb-lg-done'],
-  ['helper', 'pc-line-hlp', 'Helper edits', 'pc-lg-hlp'],
-  ['designer', 'pc-line-des', 'Designer edits', 'pc-lg-des'],
+  ['planned', 'tb-line-plan', trMark('Planned for the day'), 'tb-lg-plan'],
+  ['done', 'tb-line-done', trMark('Done that day'), 'tb-lg-done'],
+  ['helper', 'pc-line-hlp', trMark('Helper edits'), 'pc-lg-hlp'],
+  ['designer', 'pc-line-des', trMark('Designer edits'), 'pc-lg-des'],
 ];
 
 const DayChart = ({ chart }) => {
@@ -72,7 +73,6 @@ const DayChart = ({ chart }) => {
   const x = d => L + (W - L - R) * (n === 1 ? 0.5 : (d - 1) / (n - 1));
   const yv = v => T + (H - T - B) * (1 - v / top);
   const todayPoint = list.find(p => p.key === chart.today);
-  const monthIdx = Number(shown.slice(5, 7)) - 1;
   const onMove = (e) => {
     const r = plotRef.current.getBoundingClientRect();
     const px = (e.clientX - r.left) * (W / r.width);
@@ -80,20 +80,20 @@ const DayChart = ({ chart }) => {
   };
 
   return (
-    <section className={`tb-panel tb-chart${open ? '' : ' is-collapsed'}`} aria-label="Tasks by day">
+    <section className={`tb-panel tb-chart${open ? '' : ' is-collapsed'}`} aria-label={tr('Tasks by day')}>
       <div className="tb-chart-head">
         <Fold open={open} onToggle={() => setOpen(!open)} />
-        <h2>Tasks by day</h2>
+        <h2>{tr('Tasks by day')}</h2>
         {open && <>
-          <div className="tb-legend">{LINES.map(([k, , label, cls]) => <span key={k} className={`tb-lg ${cls}`}>{label}</span>)}</div>
-          <Select label="Month" minWidth={150} value={shown}
+          <div className="tb-legend">{LINES.map(([k, , label, cls]) => <span key={k} className={`tb-lg ${cls}`}>{tr(label)}</span>)}</div>
+          <Select label={tr('Month')} minWidth={150} value={shown}
             onChange={(v) => { setMonth(v); safeStorage.setItem(MONTH_KEY, v); }}
-            options={months.map(m => ({ value: m, label: `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}` }))} />
+            options={months.map(m => ({ value: m, label: `${tr(MONTHS[Number(m.slice(5, 7)) - 1])} ${m.slice(0, 4)}` }))} />
         </>}
       </div>
       {open && <>
         <div className="tb-plot" ref={plotRef} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Planned and done tasks by day">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Planned and done tasks by day')}>
             {[0, 1, 2, 3, 4].map(i => (
               <g key={i}>
                 <line className="tb-grid" x1={L} x2={W - R} y1={yv(step * i)} y2={yv(step * i)} />
@@ -106,7 +106,7 @@ const DayChart = ({ chart }) => {
             {todayPoint && (
               <g>
                 <line x1={x(todayPoint.day)} x2={x(todayPoint.day)} y1={T} y2={H - B} className="tb-today-line" />
-                <text className="tb-ax" x={x(todayPoint.day)} y={T - 3} textAnchor="middle">today</text>
+                <text className="tb-ax" x={x(todayPoint.day)} y={T - 3} textAnchor="middle">{tr('today')}</text>
               </g>
             )}
             {LINES.map(([k, cls]) => (
@@ -116,12 +116,12 @@ const DayChart = ({ chart }) => {
           </svg>
           {hover && (
             <div className="tb-tip" style={{ left: `${(x(hover.day) / W) * 100}%`, top: `${(yv(Math.max(hover.planned, hover.done || 0)) / H) * 100}%` }}>
-              <b>{hover.day} {MONTHS[monthIdx]}</b><br />Planned: {hover.planned}<br />Done: {hover.done ?? '—'}
-              <br />Helper edits: {hover.helper ?? '—'}<br />Designer edits: {hover.designer ?? '—'}
+              <b>{trDate(new Date(`${hover.key}T12:00:00`), { day: 'numeric', month: 'long' }, 'en-GB')}</b><br />{tr('Planned')}: {hover.planned}<br />{tr('Done')}: {hover.done ?? '—'}
+              <br />{tr('Helper edits')}: {hover.helper ?? '—'}<br />{tr('Designer edits')}: {hover.designer ?? '—'}
             </div>
           )}
         </div>
-        <p className="tb-note">Veyvo task file (with nuri.life and personal tasks). “Planned” — open tasks due that day; “Done” — tasks closed that day; edits — commits of the helper and the designer. Counted on the computer, as on its task page.</p>
+        <p className="tb-note">{tr('Veyvo task file (with nuri.life and personal tasks). “Planned” — open tasks due that day; “Done” — tasks closed that day; edits — commits of the helper and the designer. Counted on the computer, as on its task page.')}</p>
       </>}
     </section>
   );
@@ -143,21 +143,21 @@ const HoursChart = ({ hours }) => {
   const max = Math.max(1, ...counts);
 
   return (
-    <section className={`tb-panel tb-chart${open ? '' : ' is-collapsed'}`} aria-label="Done by hour">
+    <section className={`tb-panel tb-chart${open ? '' : ' is-collapsed'}`} aria-label={tr('Done by hour')}>
       <div className="tb-chart-head">
         <Fold open={open} onToggle={() => setOpen(!open)} />
-        <h2>Done by hour</h2>
+        <h2>{tr('Done by hour')}</h2>
         {open && days.length > 0 && (
-          <Select label="Day" minWidth={150} value={day}
+          <Select label={tr('Day')} minWidth={150} value={day}
             onChange={(v) => { setPickedDay(v); setPickedHour(null); }}
             options={days.map(d => ({ value: d.day, label: `${dayLabel(d.day)} — ${d.count}` }))} />
         )}
       </div>
       {open && (days.length === 0 ? (
-        <p className="tb-note">No closed tasks with commits yet.</p>
+        <p className="tb-note">{tr('No closed tasks with commits yet.')}</p>
       ) : (
         <div className="tb-hours">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Tasks done by hour on ${dayLabel(day)}`}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Tasks done by hour on {day}', { day: dayLabel(day) })}>
             {counts.map((c, h) => {
               const bh = ((H - B - T) * c) / max, x = h * bw + 3, y = H - B - bh;
               return (
@@ -175,10 +175,10 @@ const HoursChart = ({ hours }) => {
           <ul className="tb-hlist">
             <li className="tb-hl-head">{pad2(hour)}:00–{pad2(hour)}:59 · {items.length}</li>
             {items.map((t, i) => (
-              <li key={`${t.num}-${i}`}><span><b>№{t.num}</b> {t.title}</span><span className="tb-muted" title="Time spent on the task">{t.spent || '—'}</span></li>
+              <li key={`${t.num}-${i}`}><span><b>№{t.num}</b> {t.title}</span><span className="tb-muted" title={tr('Time spent on the task')}>{t.spent || '—'}</span></li>
             ))}
           </ul>
-          <p className="tb-note">Closing time is the time of the task’s last commit (releases excluded). Click a bar to see its tasks.</p>
+          <p className="tb-note">{tr('Closing time is the time of the task’s last commit (releases excluded). Click a bar to see its tasks.')}</p>
         </div>
       ))}
     </section>

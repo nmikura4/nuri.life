@@ -1,4 +1,5 @@
 import GlassCard from '../../UI/GlassCard';
+import { tr } from '../../../i18n';
 
 /** Траты месяца против бюджета по каждой категории расходов, у которой бюджет задан. */
 const BudgetsCard = ({ categories, categorySpending, formatMoney }) => {
@@ -7,7 +8,7 @@ const BudgetsCard = ({ categories, categorySpending, formatMoney }) => {
 
   return (
     <GlassCard style={{ padding: '24px', display: 'flex', flexDirection: 'column', height: '350px', overflowY: 'auto' }}>
-      <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px' }}>Budget Tracking</h3>
+      <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px' }}>{tr('Budget Tracking')}</h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
         {categoriesWithBudgets.map(cat => {
           const spent = categorySpending[cat.id] || 0;

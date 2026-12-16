@@ -3,6 +3,7 @@
  * что закрыто сегодня, правки по скриншотам шефа. Всё считается из того же снимка, что и «Projects».
  */
 import { cell } from './allTasks';
+import { trMark } from '../i18n';
 
 export const DECISIONS_MAX = 10;
 
@@ -135,11 +136,11 @@ export function recentDays(chart, n = 14, now = new Date()) {
 
 /** в) Просрочка по давности: корзины дней × «Кто» (claude / both / you; неизвестное — other) */
 export const AGE_BUCKETS = [
-  { key: 'today', label: 'Due today', min: 0, max: 0 },
-  { key: 'd1', label: '1–3 days late', min: 1, max: 3 },
-  { key: 'd4', label: '4–7 days late', min: 4, max: 7 },
-  { key: 'd8', label: '8–14 days late', min: 8, max: 14 },
-  { key: 'd15', label: '15+ days late', min: 15, max: Infinity },
+  { key: 'today', label: trMark('Due today'), min: 0, max: 0 },
+  { key: 'd1', label: trMark('1–3 days late'), min: 1, max: 3 },
+  { key: 'd4', label: trMark('4–7 days late'), min: 4, max: 7 },
+  { key: 'd8', label: trMark('8–14 days late'), min: 8, max: 14 },
+  { key: 'd15', label: trMark('15+ days late'), min: 15, max: Infinity },
 ];
 export const AGE_WHO = ['claude', 'both', 'you', 'other'];
 export function overdueByAge(due) {

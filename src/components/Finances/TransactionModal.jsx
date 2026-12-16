@@ -13,16 +13,17 @@ import { readAccountJson, writeAccount } from '../../utils/accountStorage';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { localDateStr } from '../../utils/localDate';
+import { tr, trMark, trOptions } from '../../i18n';
 
 const WALLET_OPTIONS = [
   { 
     value: 'card', 
-    label: 'Card', 
+    label: trMark('Card'), 
     icon: <CreditCard size={15} color="var(--text-main)" /> 
   },
   { 
     value: 'cash', 
-    label: 'Cash', 
+    label: trMark('Cash'), 
     icon: <Banknote size={15} color="var(--text-main)" /> 
   }
 ];
@@ -151,17 +152,17 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     
     const numAmount = Number(formData.amount);
     if (!numAmount || numAmount <= 0) {
-      alert("Amount must be greater than 0");
+      alert(tr('Amount must be greater than 0'));
       return;
     }
     if (!formData.categoryId) {
-      alert("Category is required");
+      alert(tr('Category is required'));
       return;
     }
 
     if (formData.recurrence && formData.recurrence !== 'none' && formData.recurrenceEndDate) {
       if (formData.recurrenceEndDate <= formData.date) {
-        alert("Recurrence end date must be after the transaction date");
+        alert(tr('Recurrence end date must be after the transaction date'));
         return;
       }
     }
@@ -219,20 +220,20 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
   const subcategories = [...(selectedCategory?.subcategories || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={transaction ? 'Edit Transaction' : 'New Transaction'}>
+    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={transaction ? tr('Edit Transaction') : tr('New Transaction')}>
       <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
         <GlassCard className="responsive-card" style={{ padding: '24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>
-                {transaction ? 'Edit Transaction' : 'New Transaction'}
+                {transaction ? tr('Edit Transaction') : tr('New Transaction')}
               </h2>
               <div style={{ display: 'flex', gap: '4px', background: 'var(--item-bg)', padding: '4px', borderRadius: '20px' }}>
                 <button type="button" onClick={() => handleTypeChange('expense')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'expense' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'expense' ? 600 : 500, fontSize: '13px', color: formData.type === 'expense' ? 'var(--text-coral)' : 'var(--text-main)', boxShadow: formData.type === 'expense' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
-                  Expense
+                  {tr('Expense')}
                 </button>
                 <button type="button" onClick={() => handleTypeChange('income')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'income' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'income' ? 600 : 500, fontSize: '13px', color: formData.type === 'income' ? 'var(--text-blue)' : 'var(--text-main)', boxShadow: formData.type === 'income' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
-                  Income
+                  {tr('Income')}
                 </button>
               </div>
             </div>
@@ -245,7 +246,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
             
             <div className="transaction-top-row">
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Amount</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Amount')}</label>
                 <input 
                   type="number" 
                   step="0.01" 
@@ -260,7 +261,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Date</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Date')}</label>
                 <CustomDatePicker 
                   value={formData.date} 
                   onChange={(val) => setFormData(prev => ({ ...prev, date: val }))} 
@@ -268,18 +269,18 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Wallet</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Wallet')}</label>
                 <CustomSelect 
                   value={formData.paymentMethod || 'card'}
                   onChange={(val) => setFormData(prev => ({ ...prev, paymentMethod: val }))}
-                  options={WALLET_OPTIONS}
+                  options={trOptions(WALLET_OPTIONS)}
                   innerStyle={{ padding: '12px 14px', fontSize: '13.5px' }}
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Category</label>
+              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Category')}</label>
 
               <div 
                 className="neu-input" 
@@ -313,7 +314,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                   </div>
 
                   <span style={{ fontWeight: 700, fontSize: '13.5px', color: selectedCategory ? 'var(--text-main)' : 'var(--text-muted)' }}>
-                    {selectedCategory ? selectedCategory.name : 'Select a category...'}
+                    {selectedCategory ? selectedCategory.name : tr('Select a category...')}
                   </span>
                 </div>
 
@@ -323,12 +324,12 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
               </div>
 
               {filteredCategories.length === 0 && (
-                <p style={{ fontSize: '12px', color: 'var(--text-coral)', marginTop: '8px' }}>Please create categories in Settings first.</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-coral)', marginTop: '8px' }}>{tr('Please create categories in Settings first.')}</p>
               )}
 
               {subcategories.length > 0 && (
                 <div style={{ marginTop: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Subcategory (Optional)</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Subcategory (Optional)')}</label>
                   <div 
                     className="neu-input" 
                     onClick={() => setIsSubcategoryPickerOpen(true)}
@@ -361,7 +362,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                       </div>
 
                       <span style={{ fontWeight: 600, fontSize: '13.5px', color: selectedSubcategory ? 'var(--text-main)' : 'var(--text-muted)' }}>
-                        {selectedSubcategory ? selectedSubcategory.name : 'None (No subcategory)'}
+                        {selectedSubcategory ? selectedSubcategory.name : tr('None (No subcategory)')}
                       </span>
                     </div>
 
@@ -375,15 +376,15 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
 
             <div className="responsive-grid-2" style={{ gap: '15px' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Counterparty</label>
-                <input type="text" name="counterparty" list="counterparty-list" className="neu-input" value={formData.counterparty || ''} onChange={handleChange} placeholder="e.g. Netflix" style={{ width: '100%', boxSizing: 'border-box' }} />
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Counterparty')}</label>
+                <input type="text" name="counterparty" list="counterparty-list" className="neu-input" value={formData.counterparty || ''} onChange={handleChange} placeholder={tr('e.g. Netflix')} style={{ width: '100%', boxSizing: 'border-box' }} />
                 <datalist id="counterparty-list">
                   {counterparties.map(c => <option key={c} value={c} />)}
                 </datalist>
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Person (Who)</label>
-                <input type="text" name="person" list="person-list" className="neu-input" value={formData.person || ''} onChange={handleChange} placeholder="e.g. John" style={{ width: '100%', boxSizing: 'border-box' }} />
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Person (Who)')}</label>
+                <input type="text" name="person" list="person-list" className="neu-input" value={formData.person || ''} onChange={handleChange} placeholder={tr('e.g. John')} style={{ width: '100%', boxSizing: 'border-box' }} />
                 <datalist id="person-list">
                   {persons.map(p => <option key={p} value={p} />)}
                 </datalist>
@@ -392,7 +393,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
 
             <div className="responsive-grid-2" style={{ gap: '20px' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Tags (Press Enter)</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Tags (Press Enter)')}</label>
                 <div className="neu-input" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '10px 16px', minHeight: '44px', alignItems: 'center' }}>
                   {formData.tags.map(tag => (
                     <span key={tag} style={{ background: 'var(--item-bg)', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -405,14 +406,14 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={handleAddTag}
-                    placeholder={formData.tags.length === 0 ? "Add tags..." : ""}
+                    placeholder={formData.tags.length === 0 ? tr('Add tags...') : ""}
                     style={{ border: 'none', background: 'transparent', outline: 'none', flex: 1, minWidth: '80px', color: 'var(--text-main)', fontSize: '14px' }}
                   />
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Attachment</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Attachment')}</label>
                 <FileUploader 
                   fileData={formData.file} 
                   onChange={(val) => setFormData(prev => ({ ...prev, file: uploads.track(val) }))} 
@@ -426,24 +427,24 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                 onClick={() => setIsCommentOpen(!isCommentOpen)}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: isCommentOpen ? '12px' : '0' }}
               >
-                <label style={{ fontSize: '14px', fontWeight: 600, cursor: 'pointer', margin: 0 }}>Comment / Note</label>
+                <label style={{ fontSize: '14px', fontWeight: 600, cursor: 'pointer', margin: 0 }}>{tr('Comment / Note')}</label>
                 {isCommentOpen ? <ChevronUp size={16} color="var(--text-muted)" /> : <ChevronDown size={16} color="var(--text-muted)" />}
               </div>
               {isCommentOpen && (
-                <textarea ref={commentRef} name="comment" value={formData.comment} onChange={handleChange} className="neu-textarea" placeholder="Add details..." rows="1" style={{ resize: 'none', overflow: 'hidden' }} />
+                <textarea ref={commentRef} name="comment" value={formData.comment} onChange={handleChange} className="neu-textarea" placeholder={tr('Add details...')} rows="1" style={{ resize: 'none', overflow: 'hidden' }} />
               )}
             </div>
 
             <div className={formData.recurrence !== 'none' ? 'responsive-grid-2' : ''} style={{ gap: '20px' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>Recurrence</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Recurrence')}</label>
                 <CustomSelect 
                   options={[
-                    { label: 'None', value: 'none' },
-                    { label: 'Daily', value: 'daily' },
-                    { label: 'Weekly', value: 'weekly' },
-                    { label: 'Monthly', value: 'monthly' },
-                    { label: 'Yearly', value: 'yearly' },
+                    { label: tr('None'), value: 'none' },
+                    { label: tr('Daily'), value: 'daily' },
+                    { label: tr('Weekly'), value: 'weekly' },
+                    { label: tr('Monthly'), value: 'monthly' },
+                    { label: tr('Yearly'), value: 'yearly' },
                   ]}
                   value={formData.recurrence || 'none'}
                   onChange={(val) => setFormData(prev => ({ ...prev, recurrence: val }))}
@@ -453,7 +454,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
               
               {formData.recurrence !== 'none' && (
                 <div className="fade-in">
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>End Date (Optional)</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('End Date (Optional)')}</label>
                   <CustomDatePicker 
                     value={formData.recurrenceEndDate || ''} 
                     onChange={(val) => setFormData(prev => ({ ...prev, recurrenceEndDate: val }))} 
@@ -464,9 +465,9 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px' }}>
-              <button type="button" className="pill-btn" onClick={onClose}>Cancel</button>
+              <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
               <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving}>
-                {isSaving ? 'Saving…' : transaction ? 'Save Changes' : 'Add Transaction'}
+                {isSaving ? tr('Saving…') : transaction ? tr('Save Changes') : tr('Add Transaction')}
               </button>
             </div>
           </form>
@@ -491,7 +492,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
               subcategoryId: ''
             }));
           }}
-          placeholder="Search..."
+          placeholder={tr('Search...')}
         />
       )}
 
@@ -503,7 +504,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
           title={selectedCategory?.name || ''}
           options={[
             ...subcategories,
-            { id: '', name: 'No subcategory', iconName: 'Tag' }
+            { id: '', name: tr('No subcategory'), iconName: 'Tag' }
           ]}
           selectedId={formData.subcategoryId}
           type={formData.type}
@@ -514,7 +515,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
               subcategoryId: subId
             }));
           }}
-          placeholder="Search..."
+          placeholder={tr('Search...')}
         />
       )}
     </div>

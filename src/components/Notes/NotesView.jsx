@@ -6,6 +6,7 @@ import { Plus, Search, FileText, Tag, X, Smile, Meh, Frown, Zap, Coffee, CloudRa
 import React from 'react';
 import DOMPurify from 'dompurify';
 import '../UI/UI.css';
+import { tr, trDate } from '../../i18n';
 
 const MOOD_ICONS = {
   happy: Smile,
@@ -70,15 +71,15 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
       <GlassCard className="welcome-card-header" style={{ padding: '24px 30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '0 0 8px 0', color: 'var(--text-main)' }}>My Notes</h1>
+            <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '0 0 8px 0', color: 'var(--text-main)' }}>{tr('My Notes')}</h1>
             <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
-              {notes.length} {notes.length === 1 ? 'note' : 'notes'} recorded
+              {tr(notes.length === 1 ? '{n} note recorded' : '{n} notes recorded', { n: notes.length })}
             </p>
           </div>
           
           <div style={{ position: 'relative' }}>
             <button className="pill-btn primary" onClick={() => setShowAddMenu(!showAddMenu)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Plus size={18} /> New Note
+              <Plus size={18} /> {tr('New Note')}
             </button>
             {showAddMenu && (
               <GlassCard style={{ position: 'absolute', top: '100%', right: 0, marginTop: '8px', zIndex: 100, display: 'flex', flexDirection: 'column', padding: '8px', gap: '4px', minWidth: '160px', background: 'var(--solid-card-bg)' }}>
@@ -88,7 +89,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                   onMouseEnter={(e) => e.currentTarget.style.background = 'var(--item-bg-hover)'}
                   onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
                 >
-                  <FileText size={16} /> Text Note
+                  <FileText size={16} /> {tr('Text Note')}
                 </button>
                 <button 
                   onClick={() => { onAddNote('drawing'); setShowAddMenu(false); }} 
@@ -96,7 +97,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                   onMouseEnter={(e) => e.currentTarget.style.background = 'var(--item-bg-hover)'}
                   onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
                 >
-                  <PenTool size={16} /> Canvas Note
+                  <PenTool size={16} /> {tr('Canvas Note')}
                 </button>
               </GlassCard>
             )}
@@ -111,7 +112,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
             <Search size={16} color="var(--text-muted)" />
             <input 
               type="text" 
-              placeholder="Search notes..." 
+              placeholder={tr('Search notes...')} 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -138,7 +139,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                 onClick={() => setSelectedDate('')} 
                 className="pill-btn" 
                 style={{ background: 'var(--item-bg-hover)', border: 'none', padding: '10px', display: 'flex', boxShadow: 'none' }}
-                title="Clear date"
+                title={tr('Clear date')}
               >
                 <X size={14} />
               </button>
@@ -151,9 +152,9 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
       {filteredNotes.length === 0 ? (
         <GlassCard style={{ padding: '40px', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
           <FileText size={48} color="var(--text-muted)" style={{ marginBottom: '16px' }} />
-          <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>No notes found</h3>
+          <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>{tr('No notes found')}</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', textAlign: 'center' }}>
-            {searchQuery ? "Try a different search term" : "Click 'New Note' to write your first thought!"}
+            {searchQuery ? tr('Try a different search term') : tr('Click \'New Note\' to write your first thought!')}
           </p>
         </GlassCard>
       ) : (
@@ -193,7 +194,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                     <button 
                       onClick={(e) => { e.stopPropagation(); onSaveNote({ ...note, pinned: !note.pinned }); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.pinned ? 'var(--text-coral)' : 'var(--text-muted)', padding: '4px', opacity: note.pinned ? 1 : 0.4 }}
-                      title={note.pinned ? "Unpin note" : "Pin note"}
+                      title={note.pinned ? tr('Unpin note') : tr('Pin note')}
                     >
                       <Pin size={16} fill={note.pinned ? 'currentColor' : 'none'} />
                     </button>
@@ -210,13 +211,13 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
 
                   {note.canvasImage && (
                     <div style={{ marginTop: '12px', borderRadius: '8px', overflow: 'hidden', background: 'var(--item-bg)' }}>
-                      <img src={note.canvasImage} alt="Canvas Sketch" style={{ width: '100%', display: 'block' }} />
+                      <img src={note.canvasImage} alt={tr('Canvas Sketch')} style={{ width: '100%', display: 'block' }} />
                     </div>
                   )}
 
                   {!note.title && !note.content && !note.canvasImage && (
                     <div style={{ fontSize: '14px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                      Empty note
+                      {tr('Empty note')}
                     </div>
                   )}
 
@@ -245,7 +246,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                       )}
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'right' }}>
-                      {new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {trDate(new Date(note.updatedAt), { month: 'short', day: 'numeric', year: 'numeric' })}
                     </div>
                   </div>
                 </GlassCard>

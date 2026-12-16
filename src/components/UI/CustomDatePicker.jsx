@@ -3,6 +3,7 @@ import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import GlassCard from './GlassCard';
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import './UI.css';
+import { tr, trDate, trMonth } from '../../i18n';
 
 const CustomDatePicker = ({ 
   value, 
@@ -13,7 +14,7 @@ const CustomDatePicker = ({
   timeValue = '', 
   onTimeChange = null, 
   alignRight = false,
-  placeholder = 'Select a date...',
+  placeholder = tr('Select a date...'),
   defaultMonth = '',
   clearable = true,
   showCalendarIcon = false,
@@ -82,7 +83,7 @@ const CustomDatePicker = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
 
-  const monthName = new Date(displayYear, displayMonth).toLocaleString('default', { month: 'long' });
+  const monthName = trMonth(new Date(displayYear, displayMonth), 'long', 'default');
 
   const goToPrevMonth = (e) => {
     e.preventDefault();
@@ -124,8 +125,8 @@ const CustomDatePicker = ({
   };
 
   const displayValue = value 
-    ? new Date(value + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + formatTimeRangeText()
-    : (formatTimeRangeText() ? `No date${formatTimeRangeText()}` : placeholder);
+    ? trDate(new Date(value + 'T12:00:00'), { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB') + formatTimeRangeText()
+    : (formatTimeRangeText() ? tr('No date') + formatTimeRangeText() : placeholder);
   const canClear = clearable && !!(value || formatTimeRangeText());
 
   const justFocusedRef = useRef(false);
@@ -269,7 +270,7 @@ const CustomDatePicker = ({
                   if (enableTime) { onStartTimeChange?.(''); onTimeChange?.(''); }
                 }}
                 style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px' }}
-                title="Reset date"
+                title={tr('Reset date')}
               >
                 <X size={14} />
               </span>
@@ -303,7 +304,7 @@ const CustomDatePicker = ({
           </div>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', textAlign: 'center', fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
-            {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => <div key={i} style={{color: 'var(--text-muted)'}}>{d}</div>)}
+            {[tr('Mo'), tr('Tu'), tr('We'), tr('Th'), tr('Fr'), tr('Sa'), tr('Su')].map((d, i) => <div key={i} style={{color: 'var(--text-muted)'}}>{d}</div>)}
           </div>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', textAlign: 'center', fontSize: '13px' }}>
@@ -362,7 +363,7 @@ const CustomDatePicker = ({
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                     <Clock size={12} style={{ color: 'var(--text-blue)' }} />
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>Start</span>
+                    <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>{tr('Start')}</span>
                   </div>
                   <input 
                     type="text" 
@@ -389,7 +390,7 @@ const CustomDatePicker = ({
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                     <Clock size={12} style={{ color: 'var(--text-coral)' }} />
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>Deadline</span>
+                    <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>{tr('Deadline')}</span>
                   </div>
                   <input 
                     type="text" 

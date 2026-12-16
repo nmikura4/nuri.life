@@ -1,6 +1,8 @@
+import { numberLocale } from '../../../i18n';
+
 /** Сумма для карточек финансов: число с одним знаком после точки и код валюты мелким шрифтом. */
 export const makeFormatMoney = (currency) => (val) => {
-  const num = new Intl.NumberFormat('en-US', {
+  const num = new Intl.NumberFormat(numberLocale(), {
     minimumFractionDigits: 0,
     maximumFractionDigits: 1
   }).format(Math.abs(val));

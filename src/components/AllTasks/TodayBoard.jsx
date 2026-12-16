@@ -8,6 +8,7 @@ import { decisions, dueTasks, doneToday, screenTasks, todayCounts } from '../../
 import { TodayKpis, DoneDaysChart, OverdueAgeChart } from './TodayCharts';
 import '../Tasks/TasksBoard.css';
 import './AllTasks.css';
+import { tr } from '../../i18n';
 
 const when = (at) => String(at || '').replace('T', ' ').slice(5, 16);
 
@@ -27,11 +28,11 @@ const Decision = ({ item, onSend }) => {
       </header>
       <p className="tb-pre td-question">{last.text}</p>
       {sent ? (
-        <p className="td-sent" role="status">Sent: «{sent.length > 80 ? `${sent.slice(0, 80)}…` : sent}» — Claude will see it in the question.</p>
+        <p className="td-sent" role="status">{tr('Sent: «{text}» — Claude will see it in the question.', { text: sent.length > 80 ? `${sent.slice(0, 80)}…` : sent })}</p>
       ) : (
         <>
           {options.length > 0 && (
-            <div className="td-options" role="group" aria-label="Options">
+            <div className="td-options" role="group" aria-label={tr('Options')}>
               {options.map(o => (
                 <button key={o.key} type="button" className="tb-btn td-option" disabled={busy} title={o.text}
                   onClick={() => send(`${o.key}) ${o.text}`.slice(0, 300))}>
@@ -41,11 +42,11 @@ const Decision = ({ item, onSend }) => {
             </div>
           )}
           <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
-            <textarea className="at-reply" rows={2} placeholder={options.length ? 'Or your own answer…' : 'Answer…'}
-              aria-label={`Answer ${taskLabel(task)}`} value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea className="at-reply" rows={2} placeholder={options.length ? tr('Or your own answer…') : tr('Answer…')}
+              aria-label={tr('Answer {task}', { task: taskLabel(task) })} value={text} onChange={(e) => setText(e.target.value)} />
             {error && <p className="at-error" role="alert">{error}</p>}
             <div className="tb-box-actions">
-              <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Send</button>
+              <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>{tr('Send')}</button>
             </div>
           </form>
         </>
@@ -71,7 +72,7 @@ const Rows = ({ tasks, threads, onSend, extra }) => {
   return (
     <div className="tb-panel tb-wrap">
       <table>
-        <thead><tr><th>№</th><th>Task</th><th>Status</th><th>Who</th><th>{extra ? extra.label : 'Due'}</th></tr></thead>
+        <thead><tr><th>№</th><th>{tr('Task')}</th><th>{tr('Status')}</th><th>{tr('Who')}</th><th>{extra ? extra.label : tr('Due')}</th></tr></thead>
         <tbody>
           {tasks.map(t => (
             <TaskRow key={t.id} task={extra ? { ...t, due: extra.value(t) } : t} thread={canAnswer(t) ? threads[t.num] : null}
@@ -103,16 +104,16 @@ const TodayBoard = ({ tasks = [], threads = {}, charts = null, meta = null, load
     <div className="main-content tb at td">
       <div className="tb-top">
         <header className="tb-header">
-          <h1>Tasks</h1>
+          <h1>{tr('Tasks')}</h1>
           {viewSwitch}
           <div className="tb-header-actions">
-            {synced && <span className="tb-muted at-synced" title="When the computer last sent the task list">Updated {synced}</span>}
+            {synced && <span className="tb-muted at-synced" title={tr('When the computer last sent the task list')}>{tr('Updated {when}', { when: synced })}</span>}
           </div>
         </header>
       </div>
 
       {loadError && <p className="at-error" role="alert">{loadError}</p>}
-      {loading && tasks.length === 0 && <p className="tb-empty">Loading…</p>}
+      {loading && tasks.length === 0 && <p className="tb-empty">{tr('Loading…')}</p>}
 
       {(!loading || tasks.length > 0) && (
         <>
@@ -122,28 +123,28 @@ const TodayBoard = ({ tasks = [], threads = {}, charts = null, meta = null, load
             <OverdueAgeChart due={due} />
           </div>
 
-          <Section id="td-sec-decisions" icon={<MessageCircle size={16} className="tb-ic" />} title="Waiting for your decision" count={queue.shown.length + queue.more}
-            empty={queue.toClose > 0 ? `No open questions from Claude. ${queue.toClose} accepted answers can be closed in Projects.` : 'No open questions from Claude.'}>
+          <Section id="td-sec-decisions" icon={<MessageCircle size={16} className="tb-ic" />} title={tr('Waiting for your decision')} count={queue.shown.length + queue.more}
+            empty={queue.toClose > 0 ? tr('No open questions from Claude. {n} accepted answers can be closed in Projects.', { n: queue.toClose }) : tr('No open questions from Claude.')}>
             <div className="td-cards">
               {queue.shown.map(item => <Decision key={item.task.id} item={item} onSend={onSend} />)}
             </div>
-            {queue.more > 0 && <p className="tb-note td-more">And {queue.more} older — in Projects (questions are marked with a bubble).</p>}
-            {queue.toClose > 0 && <p className="tb-note td-more">{queue.toClose} answered questions Claude has accepted — close them in Projects when you are happy.</p>}
+            {queue.more > 0 && <p className="tb-note td-more">{tr('And {n} older — in Projects (questions are marked with a bubble).', { n: queue.more })}</p>}
+            {queue.toClose > 0 && <p className="tb-note td-more">{tr('{n} answered questions Claude has accepted — close them in Projects when you are happy.', { n: queue.toClose })}</p>}
           </Section>
 
-          <Section id="td-sec-due" icon={<CalendarClock size={16} className="tb-ic" />} title="Due today or overdue" count={due.length}
-            empty="Nothing due today.">
+          <Section id="td-sec-due" icon={<CalendarClock size={16} className="tb-ic" />} title={tr('Due today or overdue')} count={due.length}
+            empty={tr('Nothing due today.')}>
             <Rows tasks={due.map(d => d.task)} threads={threads} onSend={onSend}
-              extra={{ label: 'Due', value: (t) => (overdue.get(t.id) ? `${t.due} · ${overdue.get(t.id)} d late` : `${t.due} · today`) }} />
+              extra={{ label: tr('Due'), value: (t) => (overdue.get(t.id) ? `${t.due} · ${tr('{n} d late', { n: overdue.get(t.id) })}` : `${t.due} · ${tr('today')}`) }} />
           </Section>
 
-          <Section id="td-sec-screens" icon={<Image size={16} className="tb-ic" />} title="My screenshot edits" count={screens.length}
-            empty="No open edits from screenshots.">
+          <Section id="td-sec-screens" icon={<Image size={16} className="tb-ic" />} title={tr('My screenshot edits')} count={screens.length}
+            empty={tr('No open edits from screenshots.')}>
             <Rows tasks={screens} threads={threads} onSend={onSend} />
           </Section>
 
-          <Section id="td-sec-done" icon={<CircleCheck size={16} className="tb-ic tb-ic-done" />} title="Done today" count={done.length}
-            empty="Nothing closed today yet.">
+          <Section id="td-sec-done" icon={<CircleCheck size={16} className="tb-ic tb-ic-done" />} title={tr('Done today')} count={done.length}
+            empty={tr('Nothing closed today yet.')}>
             <Rows tasks={done} threads={threads} onSend={onSend} />
           </Section>
         </>

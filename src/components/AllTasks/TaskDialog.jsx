@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { tr } from '../../i18n';
 
 /**
  * Окно задачи в виде «New Task» (Veyvo №942): одно на добавление и правку.
@@ -31,7 +32,7 @@ const TaskDialog = ({ title, onClose, children }) => {
       <div ref={box} className="at-dlg" role="dialog" aria-modal="true" aria-label={title}>
         <div className="at-dlg-head">
           <h2>{title}</h2>
-          <button type="button" className="at-dlg-x" aria-label="Close" onClick={onClose}><X size={18} /></button>
+          <button type="button" className="at-dlg-x" aria-label={tr('Close')} onClick={onClose}><X size={18} /></button>
         </div>
         {children}
       </div>

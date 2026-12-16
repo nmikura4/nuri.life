@@ -5,6 +5,7 @@ import { strokeWidthForSize } from './drawingScene';
 import {
   EXCALIDRAW_WIDTH_FACTOR, appendPoint, drawStroke, drawStrokeCached, eventPressure, loadStrokes, sceneBounds, serializeInk, strokeBounds, strokeHit,
 } from './inkScene';
+import { tr } from '../../i18n';
 
 // Холст-тетрадь (шеф 13.12) вместо Excalidraw: письмо пером без задержки.
 // Готовые штрихи лежат на нижнем холсте и перерисовываются только при сдвиге, масштабе, ластике и отмене;
@@ -554,7 +555,7 @@ const DrawingCanvas = ({ sceneJson, legacySceneJson, background, pattern, penSiz
       <canvas
         ref={liveRef}
         className={`ink-layer ink-input${tool === 'eraser' ? ' is-eraser' : ''}`}
-        aria-label="Drawing canvas"
+        aria-label={tr('Drawing canvas')}
         data-testid="ink-canvas"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -563,11 +564,11 @@ const DrawingCanvas = ({ sceneJson, legacySceneJson, background, pattern, penSiz
         onPointerLeave={onPointerLeave}
         onContextMenu={(e) => e.preventDefault()}
       />
-      <div className="ink-toolbar" role="toolbar" aria-label="Drawing tools">
-        <button type="button" className={`ink-btn${tool === 'pen' ? ' is-active' : ''}`} onClick={() => setTool('pen')} title="Pen" aria-pressed={tool === 'pen'}>
+      <div className="ink-toolbar" role="toolbar" aria-label={tr('Drawing tools')}>
+        <button type="button" className={`ink-btn${tool === 'pen' ? ' is-active' : ''}`} onClick={() => setTool('pen')} title={tr('Pen')} aria-pressed={tool === 'pen'}>
           <Pen size={18} />
         </button>
-        <button type="button" className={`ink-btn${tool === 'eraser' ? ' is-active' : ''}`} onClick={() => setTool('eraser')} title="Eraser" aria-pressed={tool === 'eraser'}>
+        <button type="button" className={`ink-btn${tool === 'eraser' ? ' is-active' : ''}`} onClick={() => setTool('eraser')} title={tr('Eraser')} aria-pressed={tool === 'eraser'}>
           <Eraser size={18} />
         </button>
         <span className="ink-sep" aria-hidden="true" />
@@ -579,14 +580,14 @@ const DrawingCanvas = ({ sceneJson, legacySceneJson, background, pattern, penSiz
             style={{ '--swatch': c }}
             onClick={() => pickColor(c)}
             title={c}
-            aria-label={`Color ${c}`}
+            aria-label={tr('Color {color}', { color: c })}
             aria-pressed={color === c}
           />
         ))}
         <span className="ink-sep" aria-hidden="true" />
-        <button type="button" className="ink-btn" onClick={undo} disabled={!counts.undo} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 size={18} /></button>
-        <button type="button" className="ink-btn" onClick={redo} disabled={!counts.redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Redo2 size={18} /></button>
-        <button type="button" className="ink-btn" onClick={clearAll} disabled={!counts.strokes} title="Clear" aria-label="Clear"><Trash2 size={18} /></button>
+        <button type="button" className="ink-btn" onClick={undo} disabled={!counts.undo} title={tr('Undo (Ctrl+Z)')} aria-label={tr('Undo')}><Undo2 size={18} /></button>
+        <button type="button" className="ink-btn" onClick={redo} disabled={!counts.redo} title={tr('Redo (Ctrl+Shift+Z)')} aria-label={tr('Redo')}><Redo2 size={18} /></button>
+        <button type="button" className="ink-btn" onClick={clearAll} disabled={!counts.strokes} title={tr('Clear')} aria-label={tr('Clear')}><Trash2 size={18} /></button>
       </div>
     </div>
   );

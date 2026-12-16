@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import GlassCard from '../../UI/GlassCard';
 import safeStorage from '../../../utils/safeStorage';
 import ChartTooltip from './ChartTooltip';
+import { tr, trMonth } from '../../../i18n';
 
 const PeriodButton = ({ value, label, trendsPeriod, isCollapsed, onChange }) => (
   <button
@@ -48,7 +49,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
     for (let i = count - 1; i >= 0; i--) {
       const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = d.toLocaleString('en-US', { month: 'short' });
+      const label = trMonth(d, 'short', 'en-US');
       monthsMap[key] = { name: label, Income: 0, Expenses: 0, sortKey: key };
     }
 
@@ -78,11 +79,11 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isCollapsed ? '0' : '20px', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <h3 style={{ fontSize: isCollapsed ? '13.5px' : '15px', fontWeight: 600, margin: 0, transition: 'font-size 0.2s ease' }}>
-            {trendsPeriod === 12 ? '1-Year Trends' : '6-Month Trends'}
+            {trendsPeriod === 12 ? tr('1-Year Trends') : tr('6-Month Trends')}
           </h3>
           <div style={{ display: 'flex', gap: '3px', background: 'var(--item-bg)', padding: isCollapsed ? '2px' : '3px', borderRadius: '16px' }}>
-            <PeriodButton value={6} label="6M" trendsPeriod={trendsPeriod} isCollapsed={isCollapsed} onChange={handlePeriodChange} />
-            <PeriodButton value={12} label="1Y" trendsPeriod={trendsPeriod} isCollapsed={isCollapsed} onChange={handlePeriodChange} />
+            <PeriodButton value={6} label={tr('6M')} trendsPeriod={trendsPeriod} isCollapsed={isCollapsed} onChange={handlePeriodChange} />
+            <PeriodButton value={12} label={tr('1Y')} trendsPeriod={trendsPeriod} isCollapsed={isCollapsed} onChange={handlePeriodChange} />
           </div>
         </div>
 
@@ -91,8 +92,8 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
           onClick={onToggleCollapsed}
           className="neu-icon-btn"
           style={{ width: isCollapsed ? '28px' : '32px', height: isCollapsed ? '28px' : '32px', borderRadius: '50%', color: 'var(--text-muted)' }}
-          title={isCollapsed ? "Expand chart" : "Collapse chart"}
-          aria-label={isCollapsed ? "Expand chart" : "Collapse chart"}
+          title={isCollapsed ? tr('Expand chart') : tr('Collapse chart')}
+          aria-label={isCollapsed ? tr('Expand chart') : tr('Collapse chart')}
         >
           {isCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={16} />}
         </button>
@@ -111,8 +112,8 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
               />
               <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }}
                 formatter={(name, item) => <span style={{ color: item.dataKey === 'Income' ? 'var(--text-blue)' : 'var(--text-coral)' }}>{name}</span>} />
-              <Bar dataKey="Income" fill="var(--accent-blue)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
-              <Bar dataKey="Expenses" fill="var(--accent-coral)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
+              <Bar dataKey="Income" name={tr('Income')} fill="var(--accent-blue)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
+              <Bar dataKey="Expenses" name={tr('Expenses')} fill="var(--accent-coral)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
             </BarChart>
           </ResponsiveContainer>
         </div>

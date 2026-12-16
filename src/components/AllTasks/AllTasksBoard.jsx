@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { useSubmit } from './useSubmit';
 import { ChevronRight, CircleCheck, CircleDashed, RefreshCw, Pause, Pencil, Plus, MessageCircle, Clock } from 'lucide-react';
 import {
-  ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
+  ADD_PROJECTS, PROJECT_LABELS, PROJECT_ORDER, WHO_LABELS, fileWord, PRIORITY_SECTIONS, filterTasks, groupSections, projectCounts, cell,
   priorityKey, taskLabel, canAnswer, editAction, closeAction, answerAction, closeThreadAction, addAction, ADD_STATUSES, actionState, describeAction,
 } from '../../utils/allTasks';
 import '../Tasks/TasksBoard.css';
@@ -11,15 +11,16 @@ import ProjectCharts from './ProjectCharts';
 import TaskDialog from './TaskDialog';
 import { IconText, SectionTitle, WhoCell } from './taskIcons';
 import { splitEmoji } from '../../utils/taskEmoji';
+import { tr } from '../../i18n';
 import { OWNER_SECTION, boldParts, parseSections, splitEntries } from '../../utils/taskText';
 
 const PAGE = 150; // строк на раздел до «Show more»: в файле Veyvo сотни закрытых задач
 
 const StatusIcon = ({ kind }) => {
-  if (kind === 'done') return <CircleCheck size={16} className="tb-ic tb-ic-done" aria-label="Done" />;
-  if (kind === 'progress') return <RefreshCw size={16} className="tb-ic tb-ic-progress" aria-label="In progress" />;
-  if (kind === 'paused') return <Pause size={16} className="tb-ic tb-ic-todo" aria-label="Paused" />;
-  return <CircleDashed size={16} className="tb-ic tb-ic-todo" aria-label="Not started" />;
+  if (kind === 'done') return <CircleCheck size={16} className="tb-ic tb-ic-done" aria-label={tr('Done')} />;
+  if (kind === 'progress') return <RefreshCw size={16} className="tb-ic tb-ic-progress" aria-label={tr('In progress')} />;
+  if (kind === 'paused') return <Pause size={16} className="tb-ic tb-ic-todo" aria-label={tr('Paused')} />;
+  return <CircleDashed size={16} className="tb-ic tb-ic-todo" aria-label={tr('Not started')} />;
 };
 
 const SKIP_IN_DETAILS = new Set(['№', 'Задача']);
@@ -41,14 +42,14 @@ const SectionsView = ({ sections, open }) => {
   const shown = open ? rest : rest.slice(0, 1);
   return (
     <div className="at-secs">
-      {owner && <div className="at-sec at-sec-owner"><span className="at-sec-label">{owner.label}</span><p className="tb-pre"><Rich text={owner.text} /></p></div>}
+      {owner && <div className="at-sec at-sec-owner"><span className="at-sec-label">{fileWord(owner.label)}</span><p className="tb-pre"><Rich text={owner.text} /></p></div>}
       {shown.map((s, i) => (
         <div key={i} className="at-sec">
-          {s.label && <span className="at-sec-label">{s.label}</span>}
+          {s.label && <span className="at-sec-label">{fileWord(s.label)}</span>}
           <p className={`tb-pre${open ? '' : ' at-clamp'}`}><Rich text={s.text} /></p>
         </div>
       ))}
-      {!open && rest.length > shown.length && <p className="at-more">+{rest.length - shown.length}: {rest.slice(shown.length).map(s => s.label || '…').join(', ')}</p>}
+      {!open && rest.length > shown.length && <p className="at-more">+{rest.length - shown.length}: {rest.slice(shown.length).map(s => fileWord(s.label) || '…').join(', ')}</p>}
     </div>
   );
 };
@@ -59,7 +60,7 @@ const EntriesView = ({ entries, open }) => {
   return (
     <div className="at-entries">
       {shown.map((e, i) => <p key={i} className={`tb-pre at-entry${open ? '' : ' at-clamp'}`}><Rich text={e} /></p>)}
-      {!open && entries.length > shown.length && <p className="at-more">+{entries.length - shown.length} earlier</p>}
+      {!open && entries.length > shown.length && <p className="at-more">+{tr('{n} earlier', { n: entries.length - shown.length })}</p>}
     </div>
   );
 };
@@ -75,7 +76,7 @@ const FoldRow = ({ label, value }) => {
   return (
     <div className={`tb-box-row at-fold${open ? ' is-open' : ''}`}>
       <button type="button" className="at-fold-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen(o => !o)}>
-        <b>{label}</b><ChevronRight size={14} className="at-fold-caret" aria-hidden="true" />
+        <b>{fileWord(label)}</b><ChevronRight size={14} className="at-fold-caret" aria-hidden="true" />
       </button>
       <div id={id} className="at-fold-body" onClick={() => { if (!open) setOpen(true); }}>
         {body}
@@ -88,7 +89,7 @@ const DialogActions = ({ error, busy, label, onCancel }) => (
   <>
     {error && <p className="at-error" role="alert">{error}</p>}
     <div className="at-dlg-actions">
-      <button type="button" className="tb-btn" onClick={onCancel}>Отмена</button>
+      <button type="button" className="tb-btn" onClick={onCancel}>{tr('Отмена')}</button>
       <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>{label}</button>
     </div>
   </>
@@ -104,29 +105,29 @@ const EditForm = ({ task, onSend, onDone }) => {
   const { error, busy, submit } = useSubmit(onSend);
   const set = (c) => (e) => setValues(v => ({ ...v, [c]: e.target.value }));
   return (
-    <TaskDialog title={`Правка ${taskLabel(task)}`} onClose={onDone}>
+    <TaskDialog title={tr('Правка {task}', { task: taskLabel(task) })} onClose={onDone}>
       <form className="at-dlg-form" onSubmit={(e) => { e.preventDefault(); submit(() => editAction(task, values, move), onDone); }}>
         {hasTitle && (
-          <label className="at-field at-dlg-title"><span>Задача</span>
-            <textarea rows={1} value={values['Задача']} onChange={set('Задача')} placeholder="Что нужно сделать?" /></label>
+          <label className="at-field at-dlg-title"><span>{tr('Задача')}</span>
+            <textarea rows={1} value={values['Задача']} onChange={set('Задача')} placeholder={tr('Что нужно сделать?')} /></label>
         )}
         <div className="at-dlg-grid">
           {here && (
             <label className="at-field at-dlg-m-wide">
-              <span>Раздел приоритета</span>
+              <span>{tr('Раздел приоритета')}</span>
               <select value={move} onChange={(e) => setMove(e.target.value)}>
-                {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
+                {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{fileWord(splitEmoji(v).text)}</option>)}
               </select>
             </label>
           )}
           {columns.map(c => (
             <label key={c} className={`at-field${isLong(values[c]) ? ' at-wide' : ''}`}>
-              <span>{c}</span>
+              <span>{fileWord(c)}</span>
               <textarea rows={isLong(values[c]) ? 3 : 1} value={values[c]} onChange={set(c)} />
             </label>
           ))}
         </div>
-        <DialogActions error={error} busy={busy} label="Сохранить" onCancel={onDone} />
+        <DialogActions error={error} busy={busy} label={tr('Сохранить')} onCancel={onDone} />
       </form>
     </TaskDialog>
   );
@@ -138,13 +139,13 @@ const CloseForm = ({ task, onSend, onDone }) => {
   return (
     <form className="at-form" onSubmit={(e) => { e.preventDefault(); submit(() => closeAction(task, result), onDone); }}>
       <label className="at-field">
-        <span>Result (optional)</span>
+        <span>{tr('Result (optional)')}</span>
         <textarea rows={2} value={result} onChange={(e) => setResult(e.target.value)} />
       </label>
       {error && <p className="at-error" role="alert">{error}</p>}
       <div className="tb-box-actions">
-        <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}><CircleCheck size={14} /> Close task</button>
-        <button type="button" className="tb-btn" onClick={onDone}>Cancel</button>
+        <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}><CircleCheck size={14} /> {tr('Close task')}</button>
+        <button type="button" className="tb-btn" onClick={onDone}>{tr('Cancel')}</button>
       </div>
     </form>
   );
@@ -161,7 +162,7 @@ const Thread = ({ task, thread, onSend }) => {
   const asked = String(messages[0]?.at || thread?.closed || '').slice(0, 10).split('-');
   const header = closedAt && (
     <button type="button" className="at-fold-btn at-thread-head" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(o => !o)}>
-      <span>Question from {asked.length === 3 ? `${asked[2]}.${asked[1]}` : '—'}, closed</span>
+      <span>{tr('Question from {date}, closed', { date: asked.length === 3 ? `${asked[2]}.${asked[1]}` : '—' })}</span>
       <ChevronRight size={14} className="at-fold-caret" aria-hidden="true" />
     </button>
   );
@@ -172,20 +173,20 @@ const Thread = ({ task, thread, onSend }) => {
       <div id={bodyId} className="at-thread-body">
         {messages.map((m, i) => (
           <div key={i} className={`at-msg at-msg-${m.from === 'owner' ? 'me' : 'them'}`}>
-            <small>{m.from === 'owner' ? 'You' : 'Claude'} · {String(m.at || '').replace('T', ' ').slice(0, 16)}</small>
+            <small>{m.from === 'owner' ? tr('You') : 'Claude'} · {String(m.at || '').replace('T', ' ').slice(0, 16)}</small>
             <p className="tb-pre">{m.text}</p>
           </div>
         ))}
-        {thread?.closed && <p className="tb-muted">Question closed {String(thread.closed).slice(0, 10)}</p>}
+        {thread?.closed && <p className="tb-muted">{tr('Question closed {date}', { date: String(thread.closed).slice(0, 10) })}</p>}
         <form onSubmit={(e) => { e.preventDefault(); submit(() => answerAction(task, text), () => setText('')); }}>
-          <textarea className="at-reply" rows={2} placeholder="Answer…" aria-label="Answer" value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea className="at-reply" rows={2} placeholder={tr('Answer…')} aria-label={tr('Answer')} value={text} onChange={(e) => setText(e.target.value)} />
           {error && <p className="at-error" role="alert">{error}</p>}
           <div className="tb-box-actions">
-            <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>Send</button>
+            <button type="submit" className="tb-btn tb-btn-primary" disabled={busy}>{tr('Send')}</button>
             {messages.length > 0 && (
               <button type="button" className="tb-btn" disabled={busy}
                 onClick={() => submit(() => closeThreadAction(task, !thread?.closed))}>
-                {thread?.closed ? 'Reopen question' : 'Close question'}
+                {thread?.closed ? tr('Reopen question') : tr('Close question')}
               </button>
             )}
           </div>
@@ -207,12 +208,12 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
         <td className="at-code">{taskLabel(task)}</td>
         <td className="tb-t">
           <span className="tb-caret"><ChevronRight size={13} /></span>
-          {task.title ? <IconText value={task.title} /> : 'Untitled'}
-          {openThread && <MessageCircle size={13} className="at-q" aria-label="Open question" />}
+          {task.title ? <IconText value={task.title} /> : tr('Untitled')}
+          {openThread && <MessageCircle size={13} className="at-q" aria-label={tr('Open question')} />}
           {task.pending && <Clock size={13} className="at-pending" aria-label={task.pendingNote} title={task.pendingNote} />}
         </td>
         <td className="tb-st"><StatusIcon kind={task.status} /></td>
-        <td className="at-who">{WHO_LABELS[task.who] ? <WhoCell who={task.who} label={WHO_LABELS[task.who]} /> : <span className="tb-muted">—</span>}</td>
+        <td className="at-who">{WHO_LABELS[task.who] ? <WhoCell who={task.who} label={tr(WHO_LABELS[task.who])} /> : <span className="tb-muted">—</span>}</td>
         <td className="tb-due">{task.due && task.due !== '-' && task.due !== '—' ? <span className="at-due" title={task.due}>{task.due}</span> : <span className="tb-muted">—</span>}</td>
       </tr>
       {expanded && (
@@ -226,14 +227,14 @@ export const TaskRow = ({ task, thread, expanded, onToggle, onSend }) => {
                   {task.pending && <p className="tb-note at-pending-note">{task.pendingNote}</p>}
                   {details.length ? details.map(([label, value]) => (shouldFold(label, value)
                     ? <FoldRow key={label} label={label} value={value} />
-                    : <div key={label} className="tb-box-row"><b>{label}</b><div><p className="tb-pre">{value}</p></div></div>
-                  )) : <p className="tb-muted">No details.</p>}
+                    : <div key={label} className="tb-box-row"><b>{fileWord(label)}</b><div><p className="tb-pre">{fileWord(value)}</p></div></div>
+                  )) : <p className="tb-muted">{tr('No details.')}</p>}
                   {task.editable ? (
                     <div className="tb-box-actions">
-                      <button type="button" className="tb-btn" onClick={() => setMode('edit')}><Pencil size={14} /> Edit</button>
-                      <button type="button" className="tb-btn" onClick={() => setMode('close')}><CircleCheck size={14} /> Close</button>
+                      <button type="button" className="tb-btn" onClick={() => setMode('edit')}><Pencil size={14} /> {tr('Edit')}</button>
+                      <button type="button" className="tb-btn" onClick={() => setMode('close')}><CircleCheck size={14} /> {tr('Close')}</button>
                     </div>
-                  ) : <p className="tb-note">{task.done ? 'Closed task — view only.' : `${task.project} tasks are view only for now.`}</p>}
+                  ) : <p className="tb-note">{task.done ? tr('Closed task — view only.') : tr('{project} tasks are view only for now.', { project: task.project })}</p>}
                   {canAnswer(task) && !task.done && <Thread task={task} thread={thread} onSend={onSend} />}
                 </>
               )}
@@ -256,42 +257,42 @@ const AddForm = ({ onSend, onDone }) => {
   const { error, busy, submit } = useSubmit(onSend);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
   return (
-    <TaskDialog title="Новая задача" onClose={onDone}>
+    <TaskDialog title={tr('Новая задача')} onClose={onDone}>
       <form className="at-dlg-form" onSubmit={(e) => { e.preventDefault(); submit(() => addAction(form), onDone); }}>
-        <label className="at-field at-dlg-title"><span>Задача</span>
-          <input value={form.title} onChange={set('title')} maxLength={200} placeholder="Что нужно сделать?" /></label>
+        <label className="at-field at-dlg-title"><span>{tr('Задача')}</span>
+          <input value={form.title} onChange={set('title')} maxLength={200} placeholder={tr('Что нужно сделать?')} /></label>
         <div className="at-dlg-grid">
-          <label className="at-field"><span>Проект</span>
+          <label className="at-field"><span>{tr('Проект')}</span>
             <select value={form.project} onChange={set('project')}>{ADD_PROJECTS.map(p => <option key={p}>{p}</option>)}</select></label>
-          <label className="at-field"><span>Срок</span><input type="date" value={form.due} onChange={set('due')} /></label>
-          <label className="at-field at-dlg-m-wide"><span>Раздел приоритета</span>
+          <label className="at-field"><span>{tr('Срок')}</span><input type="date" value={form.due} onChange={set('due')} /></label>
+          <label className="at-field at-dlg-m-wide"><span>{tr('Раздел приоритета')}</span>
             <select value={form.section} onChange={set('section')}>
-              {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{splitEmoji(v).text}</option>)}
+              {Object.entries(PRIORITY_SECTIONS).map(([k, v]) => <option key={k} value={k}>{fileWord(splitEmoji(v).text)}</option>)}
             </select></label>
           {veyvoFile && (
-            <label className="at-field at-dlg-m-wide"><span>Кто</span>
+            <label className="at-field at-dlg-m-wide"><span>{tr('Кто')}</span>
               <select value={form.who} onChange={set('who')}>
-                {Object.entries(ADD_WHO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {Object.entries(ADD_WHO).map(([k, v]) => <option key={k} value={k}>{fileWord(v)}</option>)}
               </select></label>
           )}
-          <label className="at-field"><span>Статус</span>
+          <label className="at-field"><span>{tr('Статус')}</span>
             <select value={form.status} onChange={set('status')}>
-              {Object.entries(ADD_STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {Object.entries(ADD_STATUSES).map(([k, v]) => <option key={k} value={k}>{fileWord(v)}</option>)}
             </select></label>
           {veyvoFile && (
-            <label className="at-field"><span>Критичность (0-100)</span>
+            <label className="at-field"><span>{tr('Критичность (0-100)')}</span>
               <input type="number" inputMode="numeric" min={0} max={100} step={1} value={form.critical} onChange={set('critical')} placeholder="—" /></label>
           )}
-          <label className="at-field at-wide"><span>Что входит</span>
-            <textarea rows={3} value={form.description} onChange={set('description')} maxLength={2000} placeholder="Что входит в задачу" /></label>
+          <label className="at-field at-wide"><span>{tr('Что входит')}</span>
+            <textarea rows={3} value={form.description} onChange={set('description')} maxLength={2000} placeholder={tr('Что входит в задачу')} /></label>
           {veyvoFile && (
-            <label className="at-field at-wide"><span>Что нужно от вас</span>
-              <textarea rows={2} value={form.need} onChange={set('need')} maxLength={2000} placeholder="Решение, доступ, проверка…" /></label>
+            <label className="at-field at-wide"><span>{tr('Что нужно от вас')}</span>
+              <textarea rows={2} value={form.need} onChange={set('need')} maxLength={2000} placeholder={tr('Решение, доступ, проверка…')} /></label>
           )}
-          <label className="at-field at-wide"><span>Комментарий</span>
+          <label className="at-field at-wide"><span>{tr('Комментарий')}</span>
             <textarea rows={2} value={form.comment} onChange={set('comment')} maxLength={2000} /></label>
         </div>
-        <DialogActions error={error} busy={busy} label="Добавить" onCancel={onDone} />
+        <DialogActions error={error} busy={busy} label={tr('Добавить')} onCancel={onDone} />
       </form>
     </TaskDialog>
   );
@@ -325,12 +326,12 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
     <div className="main-content tb at">
       <div className="tb-top">
         <header className="tb-header">
-          <h1>{viewSwitch ? 'Tasks' : 'All tasks'}</h1>
+          <h1>{viewSwitch ? tr('Tasks') : tr('All tasks')}</h1>
           {viewSwitch}
           <div className="tb-header-actions">
-            {synced && <span className="tb-muted at-synced" title="When the computer last sent the task list">Updated {synced}</span>}
+            {synced && <span className="tb-muted at-synced" title={tr('When the computer last sent the task list')}>{tr('Updated {when}', { when: synced })}</span>}
             <button type="button" className="tb-btn tb-btn-primary" onClick={() => setAdding(true)}>
-              <Plus size={15} /> New task
+              <Plus size={15} /> {tr('New task')}
             </button>
           </div>
         </header>
@@ -339,7 +340,7 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
       {adding && <AddForm onSend={onSend} onDone={() => setAdding(false)} />}
 
       {recent.length > 0 && (
-        <ul className="at-actions" aria-label="Recent changes">
+        <ul className="at-actions" aria-label={tr('Recent changes')}>
           {recent.map(a => {
             const st = actionState(a);
             return <li key={a.id} className={`at-act at-act-${st.tone}`}><b>{describeAction(a)}</b> — {st.text}</li>;
@@ -348,37 +349,37 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
       )}
 
       {loadError && <p className="at-error" role="alert">{loadError}</p>}
-      {meta?.problems?.length > 0 && <p className="at-error">Computer reports: {meta.problems.join('; ')}</p>}
-      {missing.length > 0 && <p className="tb-note">Still loading: {missing.join(', ')}</p>}
+      {meta?.problems?.length > 0 && <p className="at-error">{tr('Computer reports: {text}', { text: meta.problems.join('; ') })}</p>}
+      {missing.length > 0 && <p className="tb-note">{tr('Still loading: {list}', { list: missing.join(', ') })}</p>}
 
       <ProjectCharts charts={charts} />
 
-      <nav className="tb-toc" aria-label="Projects">
+      <nav className="tb-toc" aria-label={tr('Projects')}>
         <button type="button" className={project === '' ? 'on' : ''} aria-pressed={project === ''} onClick={() => setProject('')}>
-          All <span>{Object.values(counts).reduce((s, n) => s + n, 0)}</span>
+          {tr('All')} <span>{Object.values(counts).reduce((s, n) => s + n, 0)}</span>
         </button>
         {PROJECT_ORDER.filter(code => counts[code] || project === code).map(code => (
           <button type="button" key={code} className={project === code ? 'on' : ''} aria-pressed={project === code} onClick={() => setProject(code)}>
-            {PROJECT_LABELS[code]} <span>{counts[code] || 0}</span>
+            {fileWord(PROJECT_LABELS[code])} <span>{counts[code] || 0}</span>
           </button>
         ))}
       </nav>
 
       <div className="tb-bar">
-        <input className="tb-search" type="search" placeholder="Search or V-806…" aria-label="Search"
+        <input className="tb-search" type="search" placeholder={tr('Search or V-806…')} aria-label={tr('Search')}
           value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="tb-theme" role="group" aria-label="Show">
-          {[['open', 'Open'], ['shef', 'Waiting for you'], ['done', 'Done'], ['all', 'All']].map(([k, label]) => (
+        <div className="tb-theme" role="group" aria-label={tr('Show')}>
+          {[['open', tr('Open')], ['shef', tr('Waiting for you')], ['done', tr('Done')], ['all', tr('All')]].map(([k, label]) => (
             <button type="button" key={k} className={show === k ? 'on' : ''} aria-pressed={show === k} onClick={() => setShow(k)}>{label}</button>
           ))}
         </div>
       </div>
 
-      {loading && tasks.length === 0 && <p className="tb-empty">Loading…</p>}
+      {loading && tasks.length === 0 && <p className="tb-empty">{tr('Loading…')}</p>}
       {!loading && tasks.length === 0 && !loadError && (
-        <p className="tb-empty">No task list yet — the computer has not sent it.</p>
+        <p className="tb-empty">{tr('No task list yet — the computer has not sent it.')}</p>
       )}
-      {tasks.length > 0 && sections.length === 0 && <p className="tb-empty">Nothing found.</p>}
+      {tasks.length > 0 && sections.length === 0 && <p className="tb-empty">{tr('Nothing found.')}</p>}
 
       {sections.map(sec => {
         const limit = limits[sec.key] || PAGE;
@@ -387,7 +388,7 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
             <h2>{sec.project} · <SectionTitle title={sec.title} /> <span className="tb-cnt">{sec.tasks.length}</span></h2>
             <div className="tb-panel tb-wrap">
               <table>
-                <thead><tr><th>№</th><th>Task</th><th>Status</th><th>Who</th><th>Due</th></tr></thead>
+                <thead><tr><th>№</th><th>{tr('Task')}</th><th>{tr('Status')}</th><th>{tr('Who')}</th><th>{tr('Due')}</th></tr></thead>
                 <tbody>
                   {sec.tasks.slice(0, limit).map(t => (
                     <TaskRow key={t.id} task={t} thread={canAnswer(t) ? threads[t.num] : null}
@@ -398,7 +399,7 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
             </div>
             {sec.tasks.length > limit && (
               <button type="button" className="tb-btn at-more" onClick={() => setLimits(l => ({ ...l, [sec.key]: limit + PAGE }))}>
-                Show more ({sec.tasks.length - limit})
+                {tr('Show more ({n})', { n: sec.tasks.length - limit })}
               </button>
             )}
           </section>

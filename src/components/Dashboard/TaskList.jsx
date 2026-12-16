@@ -4,6 +4,7 @@ import MiaMark from '../UI/MiaMark';
 import Badge from '../UI/Badge';
 import { FileText } from 'lucide-react';
 import { formatDisplayDate } from '../../utils/recurrence';
+import { tr, trRecurrence, trValue } from '../../i18n';
 
 const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, statuses = [] }) => {
   const isDone = (task) => statuses.length > 0 && task.status === statuses[statuses.length - 1];
@@ -13,8 +14,8 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {tasks.length === 0 ? (
           <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '40px 20px', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
-            <p style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-main)' }}>No tasks found</p>
-            <p style={{ fontSize: '14px' }}>There are no active tasks for the selected date or query.</p>
+            <p style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-main)' }}>{tr('No tasks found')}</p>
+            <p style={{ fontSize: '14px' }}>{tr('There are no active tasks for the selected date or query.')}</p>
             {setSortBy && (
               <button 
                 onClick={() => {
@@ -35,7 +36,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                 onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--accent-coral)'; e.currentTarget.style.color = '#fff'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--accent-coral)'; }}
               >
-                View overdue tasks
+                {tr('View overdue tasks')}
               </button>
             )}
           </div>
@@ -105,7 +106,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                     return (
                       <div style={{ marginTop: '12px', width: '200px', maxWidth: '100%' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-                          <span>Subtasks</span>
+                          <span>{tr('Subtasks')}</span>
                           <span>{completed} / {total}</span>
                         </div>
                         <div style={{ height: '6px', background: 'var(--item-bg)', borderRadius: '3px', overflow: 'hidden', boxShadow: 'var(--shadow-inner)' }}>
@@ -128,9 +129,9 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                 {task.recurrence && task.recurrence !== 'none' && (
                   <div style={{ fontSize: '11px', color: 'var(--text-coral)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
-                    <span style={{ textTransform: 'capitalize' }}>
-                      {task.recurrence}
-                      {task.recurrenceEndDate ? ` (until ${formatDisplayDate(task.recurrenceEndDate)})` : ''}
+                    <span>
+                      {trRecurrence(task.recurrence)}
+                      {task.recurrenceEndDate ? ` (${tr('until {date}', { date: formatDisplayDate(task.recurrenceEndDate) })})` : ''}
                     </span>
                   </div>
                 )}
@@ -142,7 +143,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                       </div>
                     )}
                     {task.priority && (
-                      <Badge priority={task.priority}>{task.priority}</Badge>
+                      <Badge priority={task.priority}>{trValue(task.priority)}</Badge>
                     )}
                   </div>
                 )}

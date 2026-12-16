@@ -4,14 +4,28 @@
  * а сайт пишет просьбы об изменении в users/{uid}/taskActions — служба применяет их и ставит status done/error.
  */
 
+import { tr, trMark } from '../i18n';
+
 export const PROJECT_LABELS = { V: 'Veyvo', N: 'nuri.life', 'Л': 'Личное', Y: 'Yuvam', VG: 'Village' };
 export const PROJECT_ORDER = ['V', 'N', 'Л', 'Y', 'VG'];
-export const WHO_LABELS = { claude: 'Claude', both: 'Together', you: 'You' };
+export const WHO_LABELS = { claude: 'Claude', both: trMark('Together'), you: trMark('You') };
 export const PRIORITY_SECTIONS = {
   high: '🔴 Высокий приоритет',
   mid: '🟡 Средний приоритет',
   low: '🟢 Низкий приоритет',
 };
+/**
+ * Слова самого файла ЗАДАЧИ.md: столбцы, разделы, метки, готовые значения «Статус» и «Кто». На другом языке меняется
+ * только показ, в просьбы к компьютеру уходят исходные слова. Названия и тексты задач здесь не участвуют.
+ */
+const FILE_WORDS = new Set([
+  trMark('Задача'), trMark('Критичность'), trMark('Проект'), trMark('Кто'), trMark('Что нужно от вас'), trMark('Приоритет'),
+  trMark('Сложность'), trMark('Статус'), trMark('Срок'), trMark('Что входит'), trMark('Комментарий'), trMark('Когда'), trMark('Результат'),
+  trMark('Высокий приоритет'), trMark('Средний приоритет'), trMark('Низкий приоритет'), trMark('Готово'), trMark('Личное'),
+  trMark('Суть'), trMark('Сделано'), trMark('Осталось шефу'), trMark('Осталось Claude'),
+  trMark('⬜ Не начата'), trMark('🔄 В работе'), trMark('⏸ Пауза'), trMark('🤝 Вместе'), trMark('👤 Вы'),
+]);
+export const fileWord = (text) => (FILE_WORDS.has(text) ? tr(text) : text);
 export const LIMITS = { text: 20000, title: 200, description: 2000, answer: 4000, result: 2000 };
 
 /** Документы taskBoard → { tasks, threads, charts, meta }. Документы, которых нет в meta.chunks, — устаревшие, их не берём. */
@@ -109,9 +123,9 @@ export function editAction(task, values, move = '') {
   const here = priorityKey(task);
   const moving = move && here && move !== here ? move : '';
   if (!Object.keys(changed).length && !moving) return null;
-  if ('Задача' in changed && !changed['Задача'].trim()) throw new Error('Task title cannot be empty');
+  if ('Задача' in changed && !changed['Задача'].trim()) throw new Error(tr('Task title cannot be empty'));
   for (const [col, value] of Object.entries(changed)) {
-    if (value.length > LIMITS.text) throw new Error(`«${col}» is longer than ${LIMITS.text} characters`);
+    if (value.length > LIMITS.text) throw new Error(tr('«{column}» is longer than {max} characters', { column: fileWord(col), max: LIMITS.text }));
   }
   return { type: 'edit', taskId: task.id, cells: task.cells, values: changed, move: moving };
 }
@@ -120,8 +134,8 @@ export const closeAction = (task, result) => ({ type: 'close', taskId: task.id, 
 
 export function answerAction(task, text) {
   const t = text.trim();
-  if (!t) throw new Error('Write a message first');
-  if (t.length > LIMITS.answer) throw new Error(`Message is longer than ${LIMITS.answer} characters`);
+  if (!t) throw new Error(tr('Write a message first'));
+  if (t.length > LIMITS.answer) throw new Error(tr('Message is longer than {max} characters', { max: LIMITS.answer }));
   return { type: 'answer', taskId: task.id, text: t };
 }
 
@@ -136,14 +150,14 @@ export const ADD_STATUSES = { todo: '⬜ Не начата', progress: '🔄 В 
 export function addAction({ title, description = '', project = 'Veyvo', section = 'mid', who = 'claude', due,
   critical = '', status = 'todo', need = '', comment = '' }) {
   const t = String(title || '').trim();
-  if (!t) throw new Error('Task title is required');
-  if (t.length > LIMITS.title) throw new Error(`Title is longer than ${LIMITS.title} characters`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(due || ''))) throw new Error('Pick a due date');
-  if (!ADD_PROJECTS.includes(project)) throw new Error('New tasks can go to Veyvo, nuri.life or Yuvam only');
-  if (!PRIORITY_SECTIONS[section] || !WHO_LABELS[who]) throw new Error('Wrong priority or owner');
-  if (!ADD_STATUSES[status]) throw new Error('Wrong status');
+  if (!t) throw new Error(tr('Task title is required'));
+  if (t.length > LIMITS.title) throw new Error(tr('Title is longer than {max} characters', { max: LIMITS.title }));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(due || ''))) throw new Error(tr('Pick a due date'));
+  if (!ADD_PROJECTS.includes(project)) throw new Error(tr('New tasks can go to Veyvo, nuri.life or Yuvam only'));
+  if (!PRIORITY_SECTIONS[section] || !WHO_LABELS[who]) throw new Error(tr('Wrong priority or owner'));
+  if (!ADD_STATUSES[status]) throw new Error(tr('Wrong status'));
   const crit = String(critical ?? '').trim();
-  if (crit && !/^(100|[1-9]?\d)$/.test(crit)) throw new Error('Criticality is a whole number 0-100');
+  if (crit && !/^(100|[1-9]?\d)$/.test(crit)) throw new Error(tr('Criticality is a whole number 0-100'));
   const short = (v) => String(v ?? '').trim().slice(0, LIMITS.description);
   return { type: 'add', title: t, description: short(description), project, section, who, due,
     // статус задачи - отдельным полем: поле status у просьбы служебное (new/done/error), сайт ставит его сам
@@ -152,13 +166,13 @@ export function addAction({ title, description = '', project = 'Veyvo', section 
 
 /** Текст состояния просьбы для пользователя */
 export function actionState(action) {
-  if (action.status === 'done') return { tone: 'done', text: action.message || 'Applied' };
-  if (action.status === 'error') return { tone: 'error', text: action.message || 'Not applied' };
-  return { tone: 'wait', text: action.pending ? 'Not sent yet (offline)' : 'Waiting for the computer to apply it' };
+  if (action.status === 'done') return { tone: 'done', text: action.message || tr('Applied') };
+  if (action.status === 'error') return { tone: 'error', text: action.message || tr('Not applied') };
+  return { tone: 'wait', text: action.pending ? tr('Not sent yet (offline)') : tr('Waiting for the computer to apply it') };
 }
 
 export const describeAction = (a) => {
-  const what = { add: 'New task', edit: 'Edit', close: 'Close', answer: 'Answer', closeThread: 'Question', notes: 'Notes' }[a.type] || a.type;
+  const what = { add: tr('New task'), edit: tr('Edit##request'), close: tr('Close##request'), answer: tr('Answer'), closeThread: tr('Question'), notes: tr('Notes') }[a.type] || a.type;
   if (a.type === 'notes') return what;
   return a.type === 'add' ? `${what}: ${a.title || ''}` : `${what} ${a.taskId || ''}`;
 };
@@ -230,7 +244,7 @@ export function applyPending(tasks, actions) {
         section: code === 'N' ? 'nuri.life' : PRIORITY_SECTIONS[a.section] || '',
         head: [], cells: [], title: a.title || '', status: a.taskStatus || 'todo', prio: a.section || '', who: a.who || '',
         due: a.due || '', done: false, editable: false, waitsShef: false, order: Number.MAX_SAFE_INTEGER,
-        pending: true, pendingNote: 'New task - waiting for the computer to add it to ЗАДАЧИ.md',
+        pending: true, pendingNote: tr('New task - waiting for the computer to add it to ЗАДАЧИ.md'),
       });
       continue;
     }
@@ -239,10 +253,10 @@ export function applyPending(tasks, actions) {
     if (a.type === 'edit') {
       const section = a.move && PRIORITY_SECTIONS[a.move] ? PRIORITY_SECTIONS[a.move] : task.section;
       byId.set(task.id, { ...withCells(task, overlayCells(task, a.values), section), pending: true,
-        pendingNote: 'Edited - waiting for the computer to write it to ЗАДАЧИ.md' });
+        pendingNote: tr('Edited - waiting for the computer to write it to ЗАДАЧИ.md') });
     } else if (a.type === 'close') {
       byId.set(task.id, { ...task, status: 'done', done: true, editable: false, pending: true,
-        pendingNote: 'Closed - waiting for the computer to move it to «Готово»' });
+        pendingNote: tr('Closed - waiting for the computer to move it to «Готово»') });
     }
   }
   return [...tasks.map(t => byId.get(t.id)), ...added];

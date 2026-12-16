@@ -9,6 +9,7 @@ import { Activity, Plus, Check, Flame } from 'lucide-react';
 import '../UI/UI.css';
 import { calculateStreak } from '../../utils/habitStreak';
 import { useAlert } from '../../hooks/useAlert';
+import { tr, trDate } from '../../i18n';
 
 const COLORS = {
   default: 'var(--card-bg)',
@@ -82,7 +83,7 @@ const HabitsView = () => {
       return true;
     } catch (e) {
       console.error('Error saving habit: ', e);
-      showAlert("The habit was not saved: " + e.message);
+      showAlert(tr('The habit was not saved: ') + e.message);
       return false;
     }
   };
@@ -93,7 +94,7 @@ const HabitsView = () => {
       await deleteDoc(doc(db, "users", user.uid, "habits", id.toString()));
     } catch (e) {
       console.error('Error deleting habit: ', e);
-      showAlert("The habit was not deleted: " + e.message); // своё окно сообщений, как у сохранения (N52)
+      showAlert(tr('The habit was not deleted: ') + e.message); // своё окно сообщений, как у сохранения (N52)
     }
   };
 
@@ -105,7 +106,7 @@ const HabitsView = () => {
       await updateDoc(doc(db, "users", user.uid, "habits", habit.id.toString()), { [`logs.${dateStr}`]: !habit.logs?.[dateStr] });
     } catch (e) {
       console.error('Error saving habit mark: ', e);
-      showAlert("The mark was not saved: " + e.message);
+      showAlert(tr('The mark was not saved: ') + e.message);
     }
   };
 
@@ -116,9 +117,9 @@ const HabitsView = () => {
       {/* Header */}
       <GlassCard className="welcome-card-header" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-main)' }}>Habits Tracker</h1>
+          <h1 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-main)' }}>{tr('Habits Tracker')}</h1>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13px' }}>
-            Build good habits and track your daily progress.
+            {tr('Build good habits and track your daily progress.')}
           </p>
         </div>
         
@@ -128,10 +129,10 @@ const HabitsView = () => {
             onClick={() => setShowArchived(!showArchived)}
             style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 14px', fontSize: '13px' }}
           >
-            {showArchived ? 'Hide Archived' : 'Show Archived'}
+            {showArchived ? tr('Hide Archived') : tr('Show Archived')}
           </button>
           <button className="pill-btn primary" onClick={handleOpenNewHabit} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', fontSize: '13px' }}>
-            <Plus size={18} /> New Habit
+            <Plus size={18} /> {tr('New Habit')}
           </button>
         </div>
       </GlassCard>
@@ -142,9 +143,9 @@ const HabitsView = () => {
       {habits.filter(h => showArchived ? h.archived : !h.archived).length === 0 ? (
         <GlassCard style={{ padding: '40px', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
           <Activity size={48} color="var(--text-muted)" style={{ marginBottom: '16px' }} />
-          <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>No habits found</h3>
+          <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>{tr('No habits found')}</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', textAlign: 'center' }}>
-            {showArchived ? "You don't have any archived habits." : "Click 'New Habit' to start building streaks!"}
+            {showArchived ? tr('You don\'t have any archived habits.') : tr('Click \'New Habit\' to start building streaks!')}
           </p>
         </GlassCard>
       ) : (
@@ -190,7 +191,7 @@ const HabitsView = () => {
                   
                   return (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
-                      <span>30-Day Success Rate:</span>
+                      <span>{tr('30-Day Success Rate:')}</span>
                       <div style={{ flex: 1, height: '6px', background: 'var(--item-bg)', borderRadius: '3px', overflow: 'hidden' }}>
                         <div style={{ height: '100%', background: 'var(--accent-green)', width: `${successRate}%` }}></div>
                       </div>
@@ -208,8 +209,8 @@ const HabitsView = () => {
                   return (
                     <div style={{ marginTop: 'auto', marginBottom: '4px', width: '100%' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-                        <span>Weekly Progress</span>
-                        <span>{completedInCurrentWeek} / {maxTarget} {habit.frequency === 'weekly' ? 'time' : 'days'}</span>
+                        <span>{tr('Weekly Progress')}</span>
+                        <span>{tr(habit.frequency === 'weekly' ? '{done} / {n} time' : '{done} / {n} days', { done: completedInCurrentWeek, n: maxTarget })}</span>
                       </div>
                       <div style={{ height: '6px', background: 'var(--item-bg)', borderRadius: '3px', overflow: 'hidden', boxShadow: 'var(--shadow-inner)' }}>
                         <div style={{ height: '100%', background: 'var(--accent-blue)', width: `${progressPercent}%`, transition: 'width 0.3s ease', borderRadius: '3px' }}></div>
@@ -221,7 +222,7 @@ const HabitsView = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   {currentWeekDays.map(({ dateStr, dateObj }) => {
                     const isDone = habit.logs && habit.logs[dateStr];
-                    const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0);
+                    const dayName = trDate(dateObj, { weekday: 'short' }, 'en-US').charAt(0).toUpperCase();
                     return (
                       <div key={dateStr} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{dayName}</span>

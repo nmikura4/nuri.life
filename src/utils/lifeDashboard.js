@@ -2,6 +2,7 @@
 import { isTaskOnDate } from './recurrence';
 import { localDateStr } from './localDate';
 import { isTaskDone, sortBoardTasks } from './tasksBoard';
+import { tr, trMark } from '../i18n';
 
 /** Сколько цветов сфер в палитре (--sphere-1 … --sphere-8 в index.css) */
 export const SPHERE_COLORS = 8;
@@ -77,9 +78,9 @@ export const weekGrid = (tasks = [], projects = [], statuses = [], week = []) =>
   .filter(row => row.days.some(s => s !== 'none'));
 
 export const GOAL_HORIZONS = [
-  { key: 'short', label: 'Ближайшие', hint: '1–3 месяца' },
-  { key: 'mid', label: 'Средние', hint: '3–12 месяцев' },
-  { key: 'long', label: 'Долгие', hint: 'год и больше' },
+  { key: 'short', label: trMark('Ближайшие'), hint: trMark('1–3 месяца') },
+  { key: 'mid', label: trMark('Средние'), hint: trMark('3–12 месяцев') },
+  { key: 'long', label: trMark('Долгие'), hint: trMark('год и больше') },
 ];
 
 /** Цели по горизонтам: сначала невыполненные, внутри - по дате создания */
@@ -118,8 +119,8 @@ export const safePhotoUrl = (url) => {
 };
 
 export const greeting = (hour) => {
-  if (hour >= 5 && hour < 12) return 'Доброе утро';
-  if (hour >= 12 && hour < 18) return 'Добрый день';
-  if (hour >= 18 && hour < 23) return 'Добрый вечер';
-  return 'Доброй ночи';
+  if (hour >= 5 && hour < 12) return tr('Доброе утро');
+  if (hour >= 12 && hour < 18) return tr('Добрый день');
+  if (hour >= 18 && hour < 23) return tr('Добрый вечер');
+  return tr('Доброй ночи');
 };

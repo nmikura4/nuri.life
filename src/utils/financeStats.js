@@ -1,3 +1,5 @@
+import { tr } from '../i18n';
+
 /**
  * Итоги финансов (вынесено из FinancesDashboard.jsx).
  * Доходы/расходы и диаграмма — по транзакциям месяца; балансы карты и наличных — по всей истории плюс стартовые остатки.
@@ -14,7 +16,7 @@ export const computeFinanceStats = ({ transactions = [], allMonthTransactions, a
       income += amount;
     } else {
       expense += amount;
-      const catName = categories.find(c => c.id === t.categoryId)?.name || 'Uncategorized';
+      const catName = categories.find(c => c.id === t.categoryId)?.name || tr('Uncategorized');
       expenseByCategory[catName] = (expenseByCategory[catName] || 0) + amount;
       categorySpending[t.categoryId] = (categorySpending[t.categoryId] || 0) + amount;
     }
