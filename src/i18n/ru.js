@@ -236,8 +236,10 @@ export default {
     'Задач со временем выполнения пока нет. Время запишется, когда вы закроете следующую задачу.',
   'Helper edits': 'Правки помощника',
   'Designer edits': 'Правки дизайнера',
+  'Helper': 'Помощник',
+  'Designer': 'Дизайнер',
   'Veyvo task file (with nuri.life and personal tasks). “Planned” — open tasks due that day; “Done” — tasks closed that day; edits — commits of the helper and the designer. Counted on the computer, as on its task page.':
-    'По файлу задач Veyvo (вместе с nuri.life и личными). «Запланировано» - открытые задачи со сроком в этот день, «Готово» - закрытые в этот день, правки - коммиты помощника и дизайнера. Считает компьютер, как на своей странице задач.',
+    'По файлу задач Veyvo (вместе с nuri.life и личными). «Запланировано» - открытые задачи со сроком в этот день, «Сделано» - закрытые в этот день, правки - коммиты помощника и дизайнера. Считает компьютер, как на своей странице задач.',
   'No closed tasks with commits yet.': 'Закрытых задач с коммитами пока нет.',
   'Time spent on the task': 'Сколько времени ушло на задачу',
   'Closing time is the time of the task’s last commit (releases excluded). Click a bar to see its tasks.':
