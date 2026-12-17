@@ -339,13 +339,13 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               onClick={() => setViewMode('weekly')}
               style={{ 
               flex: 1,
-              background: viewMode === 'weekly' ? 'var(--card-bg)' : 'transparent', 
+              background: viewMode === 'weekly' ? 'var(--btn-solid-bg)' : 'transparent',
               border: 'none', 
               borderRadius: '20px', 
               padding: '6px 0', 
               fontSize: '13px', 
               fontWeight: viewMode === 'weekly' ? 700 : 600, 
-              color: viewMode === 'weekly' ? 'var(--text-main)' : 'var(--text-muted)',
+              color: viewMode === 'weekly' ? 'var(--btn-solid-fg)' : 'var(--text-muted)',
               boxShadow: viewMode === 'weekly' ? 'var(--shadow-soft)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s'
@@ -354,13 +354,13 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               onClick={() => setViewMode('monthly')}
               style={{ 
               flex: 1,
-              background: viewMode === 'monthly' ? 'var(--card-bg)' : 'transparent', 
+              background: viewMode === 'monthly' ? 'var(--btn-solid-bg)' : 'transparent',
               border: 'none', 
               borderRadius: '20px', 
               padding: '6px 0', 
               fontSize: '13px', 
               fontWeight: viewMode === 'monthly' ? 700 : 600, 
-              color: viewMode === 'monthly' ? 'var(--text-main)' : 'var(--text-muted)',
+              color: viewMode === 'monthly' ? 'var(--btn-solid-fg)' : 'var(--text-muted)',
               boxShadow: viewMode === 'monthly' ? 'var(--shadow-soft)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s'

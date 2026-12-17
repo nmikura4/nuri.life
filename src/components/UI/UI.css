@@ -80,7 +80,7 @@
 
 .modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  inset: 0; width: 100vw;
   background: var(--overlay);
   z-index: 1000;
   overflow-y: auto;
@@ -292,7 +292,13 @@
   background: var(--solid-card-bg); box-shadow: var(--shadow-modal); overflow-wrap: anywhere;
 }
 
-.ai-page { height: min(760px, calc(100dvh - 100px)); min-height: 360px; overflow: hidden; }
+body:has(.ai-page) { display: flow-root; min-height: 100dvh; }
+.app-container:has(.ai-page) {
+  height: calc(100dvh - var(--app-margin-top) - var(--app-margin-bottom));
+}
+.app-container:has(.ai-page) > .sidebar { max-height: 100%; }
+.app-content:has(> .ai-page) { align-self: stretch; min-height: 0; }
+.ai-page { flex: 1; min-height: 0; overflow: hidden; }
 .ai-chat { display: flex; flex-direction: column; height: 100%; }
 .ai-chat-header, .ai-chat-messages, .ai-chat-compose { padding: 16px; }
 .ai-chat-messages { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
@@ -301,21 +307,7 @@
 .ai-chat-popup { overflow: hidden; border-radius: inherit; }
 .ai-chat-btn { display: none; }
 @media (max-width: 900px) {
-  .app-container:has(> .ai-chat-btn):not(:has(.life-dashboard)) {
-    margin-bottom: calc(144px + env(safe-area-inset-bottom));
-  }
-  .ai-page { height: calc(100dvh - 152px - env(safe-area-inset-bottom)); }
   .ai-chat-header, .ai-chat-messages, .ai-chat-compose { padding: 12px; }
-  .ai-chat-btn {
-    position: fixed; z-index: 300; right: 14px; bottom: calc(82px + env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none;
-  }
-  .ai-chat-toggle { pointer-events: auto; box-shadow: var(--shadow-modal); }
-  .ai-chat-btn.menu-open .ai-chat-toggle { margin-right: 74px; }
-  .ai-chat-modal {
-    width: min(400px, calc(100vw - 28px)); height: min(600px, calc(100dvh - 160px - env(safe-area-inset-bottom)));
-    background: var(--solid-card-bg); pointer-events: auto; box-shadow: var(--shadow-modal);
-  }
   :is(input, select, textarea):is(.neu-input, .neu-select, .neu-textarea),
   .custom-select-trigger, .picker-trigger { font-size: 16px; }
   .picker-panel button, .custom-select-option { min-height: 36px; }
@@ -323,8 +315,8 @@
 @media (max-width: 600px) {
   .task-form-card .date-picker-panel.align-right { left: 0; right: auto; }
 }
-.ai-chat-modal .ai-input { flex: 1; min-width: 0; }
-.ai-chat-modal .ai-send { flex: 0 0 46px; padding: 0; }
+.ai-chat .ai-input { flex: 1; min-width: 0; }
+.ai-chat .ai-send { flex: 0 0 46px; padding: 0; }
 
 @keyframes modalScaleIn {
   from {
@@ -348,8 +340,13 @@
 .transaction-modal :is(.date-picker-panel, .custom-select-dropdown).top { top: calc(100% + 8px); bottom: auto; }
 .transaction-modal .date-picker-panel { left: auto; right: 0; }
 .finance-icon-action { min-width: 36px; min-height: 36px; align-items: center; justify-content: center; }
+.transaction-modal-header {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+}
 .finance-type-switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--item-bg); border: 1px solid var(--card-border); border-radius: var(--radius-control); }
 @media (max-width: 900px) {
+  .transaction-modal-header { align-items: flex-start; flex-wrap: nowrap; }
+  .transaction-modal-header > .finance-icon-action { flex: 0 0 auto; }
   .transaction-modal .date-picker-panel { left: 0; right: auto; width: min(300px, 100%); }
   .transaction-tag-input { font-size: 16px; }
 }

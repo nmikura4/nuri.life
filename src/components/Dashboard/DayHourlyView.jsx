@@ -599,9 +599,10 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             <div 
               style={{
                 position: 'absolute',
-                left: 0,
+                left: 'var(--hourly-time-col-width, 65px)',
                 right: 0,
                 top: `${currentTimelineTopPx}px`,
+                transform: 'translateY(-50%)',
                 zIndex: 25,
                 pointerEvents: 'none',
                 display: 'flex',
@@ -610,8 +611,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             >
               {/* Current time pill badge */}
               <div style={{
-                background: 'var(--l3)',
-                color: 'var(--l3t)',
+                background: 'var(--btn-solid-bg)',
+                color: 'var(--btn-solid-fg)',
                 fontSize: '9px',
                 fontWeight: 800,
                 padding: '2px 6px',

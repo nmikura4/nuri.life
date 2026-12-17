@@ -58,9 +58,6 @@ export default {
   'Dark': 'Тёмная',
   'Light theme': 'Светлая тема',
   'Dark theme': 'Тёмная тема',
-  'Switch to dark theme': 'Включить тёмную тему',
-  'Switch to light theme': 'Включить светлую тему',
-  'Toggle theme': 'Сменить тему',
   'Toggle Theme': 'Сменить тему',
 
   // Вход

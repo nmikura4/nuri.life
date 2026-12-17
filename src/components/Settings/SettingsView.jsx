@@ -106,7 +106,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
       
       {isOpen && (
         <div style={{ marginTop: '16px' }}>
-          <form className="settings-item" onSubmit={handleAdd} style={{ display: 'flex', gap: '12px', marginBottom: '16px' }}>
+          <form onSubmit={handleAdd} style={{ display: 'flex', gap: '12px', marginBottom: '16px' }}>
             <input 
               type="text" 
               className="neu-input" 
@@ -151,6 +151,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                       <span style={{ fontWeight: 600, fontSize: '14px' }}>{showItem(item)}{showItem(item) !== item && <small style={{ color: 'var(--text-muted)', fontWeight: 500 }}> · {item}</small>}</span>
                       <div style={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
                         <button 
+                          className="settings-move"
                           onClick={() => moveItem(index, 'up')}
                           disabled={index === 0}
                           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: index === 0 ? 'default' : 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -159,6 +160,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                           <ArrowUp size={15} />
                         </button>
                         <button 
+                          className="settings-move"
                           onClick={() => moveItem(index, 'down')}
                           disabled={index === items.length - 1}
                           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: index === items.length - 1 ? 'default' : 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}

@@ -80,10 +80,10 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   {(task.project || task.desc) && (
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '4px' }}>
                       {task.project && (
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-blue)', overflowWrap: 'anywhere' }}>#{task.project}</span>
+                        <span className="classic-task-project">#{task.project}</span>
                       )}
                       {task.desc && (
-                        <p style={{ fontSize: '13px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>
+                        <p style={{ minWidth: 0, fontSize: '13px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>
                           {task.desc}
                         </p>
                       )}

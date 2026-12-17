@@ -300,6 +300,15 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
   const filterRef = useRef(null);
   const filterBtnRef = useRef(null);
 
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const panel = filterRef.current;
+    const menu = document.querySelector('.sidebar-mobile');
+    if (!panel || !menu) return;
+    const overflow = panel.getBoundingClientRect().bottom - menu.getBoundingClientRect().top + 8;
+    if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'smooth' });
+  }, [filtersOpen]);
+
   // Панель фильтров закрывается кликом мимо неё и клавишей Escape
   useEffect(() => {
     if (!filtersOpen) return undefined;

@@ -132,6 +132,7 @@ const WelcomeCard = ({
               height: '24px',
               borderRadius: '50%',
               background: 'var(--solid-card-bg)',
+              border: '1px solid var(--control-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

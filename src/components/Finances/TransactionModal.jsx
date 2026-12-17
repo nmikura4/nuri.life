@@ -226,7 +226,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
     <FocusBox className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={!canEdit ? tr('View only') : transaction ? tr('Edit Transaction') : tr('New Transaction')}>
       <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
         <GlassCard className="responsive-card transaction-modal" style={{ padding: '24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="transaction-modal-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>
                 {!canEdit ? tr('View only') : transaction ? tr('Edit Transaction') : tr('New Transaction')}

@@ -101,11 +101,11 @@
 .td-charts .td-chart { margin: 0; }
 .td-plot { margin-top: 6px; }
 .td-plot svg { width: 100%; height: auto; display: block; overflow: visible; }
-.td-bar-done { fill: var(--c-done); }
+.td-bar-done { fill: var(--chart-done); }
 .td-bar-hlp { fill: var(--c-hlp); opacity: .85; }
 .td-bar-des { fill: var(--c-des); opacity: .85; }
-.td-plan-dot { fill: var(--solid-card-bg); stroke: var(--c-total); stroke-width: 1.6; }
-.td-lg-plan::before { background: var(--c-total); width: 8px; height: 8px; border-radius: 50%; }
+.td-plan-dot { fill: var(--solid-card-bg); stroke: var(--chart-plan); stroke-width: 1.6; }
+.td-lg-plan::before { background: var(--chart-plan); width: 8px; height: 8px; border-radius: 50%; }
 .td-hit { fill: transparent; }
 .td-day-today .td-hit { fill: var(--item-bg); }
 .td-ax-today { font-weight: 600; }

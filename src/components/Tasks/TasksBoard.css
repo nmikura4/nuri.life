@@ -91,15 +91,15 @@
 .tb-chart-head h2 { font-size: 18px; font-weight: 700; margin: 0; flex: 1; }
 .tb-legend { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 12px; color: var(--text-muted); }
 .tb-lg::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-.tb-lg-plan::before { background: var(--c-total); }
-.tb-lg-done::before { background: var(--c-done); }
+.tb-lg-plan::before { background: var(--chart-plan); }
+.tb-lg-done::before { background: var(--chart-done); }
 .tb-plot { position: relative; height: 230px; margin-top: 6px; }
 .tb-plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tb-ax { font-size: 11px; fill: var(--text-muted); }
 .tb-grid { stroke: var(--table-row-border); stroke-width: 1; }
 .tb-line { fill: none; stroke-width: 2.4; stroke-linecap: round; }
-.tb-line-plan { stroke: var(--c-total); }
-.tb-line-done { stroke: var(--c-done); }
+.tb-line-plan { stroke: var(--chart-plan); }
+.tb-line-done { stroke: var(--chart-done); }
 .tb-today-line { stroke: var(--c-total); stroke-width: 1; opacity: .35; }
 .tb-cursor { stroke: var(--text-muted); stroke-dasharray: 3 3; }
 .tb-tip {
@@ -223,6 +223,8 @@
   .tb-views { flex-basis: 100%; order: 1; }
   .tb-views button { flex: 1; padding-inline: 6px; }
   .tb-header-actions { margin-left: 0; }
+  .tb-toc button { gap: 4px; padding-inline: 6px; white-space: nowrap; }
+  .tb-toc button span { margin-left: 0; }
 }
 
 /* Сворачиваемые блоки графиков (как «Задачи по дням» и «Сделано по часам» в таблице задач Veyvo) */
