@@ -1,21 +1,21 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { collection, deleteField, doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { collection, deleteField, doc, onSnapshot, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { Check } from 'lucide-react';
 import { db } from '../../firebase';
 import { tr } from '../../i18n';
-import { decisionDate, decisionTextParts, sortDecisions } from '../../utils/decisions';
+import { canReturnDecision, decisionDate, decisionTextParts, sortDecisions } from '../../utils/decisions';
 import './DecisionsView.css';
 
 const EMPTY_GROUPS = { questions: [], todos: [], resolved: [] };
 
-function DecisionSection({ title, items, limit, renderItem, compact = false }) {
+function DecisionSection({ title, items, limit, renderItem, compact = false, showTotal = compact }) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
   const headingId = useId();
   const visible = expanded ? items : items.slice(0, limit);
   return (
     <section className="decisions-section" aria-labelledby={headingId}>
-      <h2 id={headingId}>{title} <small>{compact ? items.length : visible.length}</small></h2>
+      <h2 id={headingId}>{title} <small>{showTotal ? items.length : visible.length}</small></h2>
       <div className="decisions-list" id={listId}>{visible.map(renderItem)}</div>
       {items.length > limit && (
         <button type="button" className={compact ? 'decisions-more' : 'decisions-button decisions-expand'}
@@ -145,14 +145,12 @@ function OwnerDecisions({ uid }) {
     setView(previous => ({ ...previous, drafts: new Map(previous.drafts).set(id, draft) }));
   }
 
-  async function writeAnswer(id, answer) {
+  async function write(id, save) {
     if (writing.current.has(id)) return;
     writing.current.add(id);
     setOperations(previous => new Map(previous).set(id, { pending: true }));
     try {
-      await updateDoc(doc(db, 'users', uid, 'decisions', id), {
-        answer: answer ? { ...answer, at: serverTimestamp() } : deleteField(),
-      });
+      await save(doc(db, 'users', uid, 'decisions', id));
       setView(previous => {
         const drafts = new Map(previous.drafts);
         drafts.delete(id);
@@ -170,6 +168,15 @@ function OwnerDecisions({ uid }) {
     }
   }
 
+  const writeAnswer = (id, answer) => write(id, ref => updateDoc(ref, { answer: { ...answer, at: serverTimestamp() } }));
+
+  // Ответ могли забрать, пока экран показывал прежнее: проверяем по базе в той же транзакции
+  const returnItem = (id) => write(id, ref => runTransaction(db, async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (!canReturnDecision(snapshot.data())) throw new Error('already taken');
+    transaction.update(ref, { answer: deleteField() });
+  }));
+
   const { status, groups: { questions, todos, resolved }, drafts } = view;
   return (
     <div className="decisions-page">
@@ -185,10 +192,10 @@ function OwnerDecisions({ uid }) {
             renderItem={(item, index) => <DecisionQuestion key={item.id} item={item} index={index} draft={drafts.get(item.id)}
               setDraft={setDraft} {...operations.get(item.id)} onAnswer={writeAnswer} />} />
         ) : <p className="decisions-section">{tr('Nothing to decide right now')}</p>}
-        {!!todos.length && <DecisionSection title={tr('To do##decisions')} items={todos} limit={5}
+        {!!todos.length && <DecisionSection title={tr('To do##decisions')} items={todos} limit={5} showTotal
           renderItem={item => <DecisionTodo key={item.id} item={item} {...operations.get(item.id)} onAnswer={writeAnswer} />} />}
         {!!resolved.length && <DecisionSection title={tr('Resolved##decisions')} items={resolved} limit={3} compact
-          renderItem={item => <ResolvedDecision key={item.id} item={item} {...operations.get(item.id)} onReturn={writeAnswer} />} />}
+          renderItem={item => <ResolvedDecision key={item.id} item={item} {...operations.get(item.id)} onReturn={returnItem} />} />}
       </>}
     </div>
   );

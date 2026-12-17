@@ -11,6 +11,13 @@ function compareTime(a, b) {
   return a.seconds - b.seconds || a.nanoseconds - b.nanoseconds;
 }
 
+export function canReturnDecision(data) {
+  if (data?.answer == null) return false;
+  if (data.takenAt == null) return true;
+  const answered = timestamp(data.answer.at), taken = timestamp(data.takenAt);
+  return !!answered && !!taken && compareTime(taken, answered) < 0;
+}
+
 function parseDecision(id, data) {
   if (!data || data.closed === true || !['question', 'todo'].includes(data.kind) || !string(data.title).trim()) return null;
   const { kind, title } = data;
@@ -29,8 +36,7 @@ function parseDecision(id, data) {
     order: Number.isFinite(data.order) ? data.order : Infinity,
     createdAt: timestamp(data.createdAt),
     revision: JSON.stringify([title, text, rawOptions.map(string)]),
-    canReturn: !!answer && (data.takenAt == null ||
-      (!!answer.at && !!timestamp(data.takenAt) && compareTime(data.takenAt, answer.at) < 0)),
+    canReturn: canReturnDecision(data),
   };
 }
 

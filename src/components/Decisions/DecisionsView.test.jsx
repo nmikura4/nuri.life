@@ -7,7 +7,7 @@ import DecisionsView from './DecisionsView';
 import { setLanguage } from '../../i18n';
 
 const firebase = vi.hoisted(() => ({
-  onSnapshot: vi.fn(), updateDoc: vi.fn(), unsubscribe: vi.fn(),
+  onSnapshot: vi.fn(), updateDoc: vi.fn(), stored: vi.fn(), transactionUpdate: vi.fn(), unsubscribe: vi.fn(),
   user: { uid: 'test-owner' },
 }));
 
@@ -17,6 +17,9 @@ vi.mock('firebase/firestore', () => ({
   doc: (_, ...path) => path.join('/'),
   onSnapshot: firebase.onSnapshot,
   updateDoc: firebase.updateDoc,
+  runTransaction: (_, run) => run({
+    get: async ref => ({ data: () => firebase.stored(ref) }), update: firebase.transactionUpdate,
+  }),
   serverTimestamp: () => 'timestamp sentinel',
   deleteField: () => 'delete sentinel',
 }));
@@ -43,6 +46,8 @@ beforeEach(() => {
   setLanguage('en');
   firebase.onSnapshot.mockReset().mockReturnValue(firebase.unsubscribe);
   firebase.updateDoc.mockReset().mockResolvedValue(undefined);
+  firebase.stored.mockReset();
+  firebase.transactionUpdate.mockReset();
   firebase.user = owner;
 });
 
@@ -122,17 +127,28 @@ describe('DecisionsView', () => {
     expect(screen.queryByText('Question D')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Return to open' })).toHaveLength(2);
     emit([result('A', 60, at(61)), ...items.slice(1)]);
+    firebase.stored.mockReturnValue(items[1]);
     fireEvent.click(screen.getByRole('button', { name: 'Return to open' }));
-    await waitFor(() => expect(firebase.updateDoc).toHaveBeenCalledWith('users/test-owner/decisions/B', { answer: 'delete sentinel' }));
+    await waitFor(() => expect(firebase.transactionUpdate).toHaveBeenCalledWith('users/test-owner/decisions/B', { answer: 'delete sentinel' }));
     emit([result('A', 60, at(61)), question('B', 0), ...items.slice(2)]);
     expect(screen.getByRole('article', { name: 'Question B' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Return to open' })).toBeNull();
+  });
+
+  it('does not return an answer that was taken while the screen was out of date', async () => {
+    const item = question('A', 0, { answer: { option: 'Yes', at: at(60) } });
+    show([item]);
+    firebase.stored.mockReturnValue({ ...item, takenAt: at(61) });
+    fireEvent.click(screen.getByRole('button', { name: 'Return to open' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Could not return the item.');
+    expect(firebase.transactionUpdate).not.toHaveBeenCalled();
   });
 
   it('expands todos, only links https, and marks a todo done with one write', async () => {
     show([todo('A', 1, { project: 'Garden', text: 'See https://example.test/details. javascript:alert(1)' }),
       ...[2, 3, 4, 5, 6].map(n => todo(n, n))]);
     expect(screen.queryByText('Todo 6')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'To do 6' })).toBeTruthy();
     const row = within(screen.getByRole('article', { name: 'Todo A' }));
     const link = row.getByRole('link');
     expect([link.href, link.target, link.rel]).toEqual(['https://example.test/details', '_blank', 'noopener noreferrer']);
