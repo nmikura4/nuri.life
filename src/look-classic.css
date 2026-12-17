@@ -136,7 +136,9 @@ body.look-classic.dark-theme .ql-toolbar.ql-snow .ql-fill { fill: var(--text-mai
 /* Общие компоненты (UI.css в main) */
 body.look-classic .pill-badge { box-shadow: var(--shadow-inner); }
 body.look-classic .pill-badge.status-done { color: var(--text-ok, #7f9585); }
-body.look-classic .pill-badge.priority-high { background: var(--accent-pink); box-shadow: 3px 3px 6px rgba(160, 142, 114, 0.35); }
+body.look-classic .pill-badge.priority-high {
+  background: var(--accent-pink); color: var(--text-main); box-shadow: 3px 3px 6px rgba(160, 142, 114, 0.35);
+}
 body.look-classic.dark-theme .pill-badge.priority-high { background: var(--l3); color: var(--l3t); box-shadow: none; }
 body.look-classic .modal-overlay {
   background: var(--overlay, rgba(110, 100, 86, 0.16)); -webkit-backdrop-filter: blur(10px);
@@ -592,7 +594,6 @@ body.look-classic .notes-search { border: 0; box-shadow: var(--shadow-inner); }
 body.look-classic.dark-theme .note-text-card { --text-muted: var(--muted); }
 
 body.look-classic .ai-chat { border-radius: 32px; }
-body.look-classic .ai-chat-popup { border-radius: 24px; }
 body.look-classic :is(.ai-chat-header, .ai-chat-messages, .ai-chat-compose) { padding: 20px; }
 body.look-classic .ai-chat-message { border-color: transparent; box-shadow: var(--shadow-soft); }
 body.look-classic .ai-input.neu-input { padding: 14px 20px; border-radius: 24px; }
@@ -684,17 +685,16 @@ body.look-classic .sidebar-divider { margin-block: 5px; }
   body.look-classic .app-container:not(:has(.life-dashboard)) .sidebar-mobile .neu-btn {
     width: clamp(36px, 10vw, 48px); height: clamp(36px, 10vw, 48px); min-height: 36px;
   }
-  body.look-classic .ai-chat-btn {
-    position: fixed; z-index: 999; right: 20px; bottom: calc(90px + env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; align-items: flex-end; pointer-events: none;
+}
+@media (max-width: 650px) {
+  body.look-classic .app-container:not(:has(.life-dashboard)) > .sidebar-mobile {
+    left: 0; right: 0; bottom: 0; transform: none;
+    width: 100%; max-width: 100%; border-radius: 24px 24px 0 0;
+    padding: 8px 15px calc(20px + env(safe-area-inset-bottom));
+    justify-content: space-around; gap: 0;
   }
-  body.look-classic .ai-chat-toggle.pill-btn {
-    pointer-events: auto; width: 60px; height: 60px; padding: 0; border-radius: 50%;
-    background: var(--primary-gradient); box-shadow: var(--shadow-card);
-  }
-  body.look-classic .ai-chat-btn.menu-open .ai-chat-toggle { transform: translateX(-80px); }
-  body.look-classic .ai-chat-modal {
-    width: min(400px, calc(100vw - 40px)); height: min(600px, calc(100dvh - 172px)); pointer-events: auto;
+  body.look-classic .app-container:not(:has(.life-dashboard)) .sidebar-mobile .neu-btn {
+    width: 40px; height: 40px;
   }
 }
 @media (max-width: 600px) {
@@ -702,17 +702,9 @@ body.look-classic .sidebar-divider { margin-block: 5px; }
   body.look-classic .settings-tabs .pill-btn { padding-inline: 6px; }
   body.look-classic .responsive-card.task-modal-card,
   body.look-classic .transaction-modal.responsive-card { border-radius: 24px 24px 18px 18px; }
-  body.look-classic .ai-chat-modal {
-    position: fixed; inset: 15px 12px calc(85px + env(safe-area-inset-bottom));
-    width: auto; height: auto; border-radius: 24px;
-  }
 }
 @media (max-width: 480px) {
   body.look-classic .app-container:not(:has(.life-dashboard)) { padding: 8px 8px calc(90px + env(safe-area-inset-bottom)); }
-  body.look-classic .app-container:not(:has(.life-dashboard)) > .sidebar-mobile {
-    padding: 8px 10px calc(20px + env(safe-area-inset-bottom));
-  }
-  body.look-classic .app-container:not(:has(.life-dashboard)) .sidebar-mobile .neu-btn { width: 40px; height: 40px; }
 }
 
 /* Вход и экран ошибки */
@@ -759,6 +751,14 @@ body.look-classic .tb-card-split b { overflow-wrap: anywhere; }
   body.look-classic.tb-body .tb * { font-family: inherit; }
   body.look-classic .tb-theme button { min-height: 36px; }
   body.look-classic .tb-row > td { height: 36px; }
+}
+@media (max-width: 650px) {
+  body.look-classic .tb-header:has(> .tb-views) > h1 { flex-basis: 100%; line-height: inherit; }
+  body.look-classic .tb-header > .tb-views { flex-basis: auto; order: 0; }
+  body.look-classic .tb-views button { flex: none; padding-inline: 11px; font-size: 13px; }
+  body.look-classic .tb-header:has(> .tb-info) > .tb-header-actions { flex-basis: 100%; margin-left: 0; }
+  body.look-classic .tb-header-actions .tb-theme button { min-width: 36px; }
+  body.look-classic :is(.tb-btn, .tb-toc button) { font-weight: 400; }
 }
 @media (min-width: 901px) {
   body.look-classic .tb-top { margin-inline: -12px; }

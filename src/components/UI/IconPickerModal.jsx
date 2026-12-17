@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Search } from 'lucide-react';
 import FocusBox from './FocusBox';
 import GlassCard from './GlassCard';
@@ -28,7 +29,7 @@ const IconPickerModal = ({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <FocusBox 
       className="modal-overlay" 
       onClick={onClose}
@@ -189,7 +190,8 @@ const IconPickerModal = ({
           </div>
         </GlassCard>
       </div>
-    </FocusBox>
+    </FocusBox>,
+    document.body
   );
 };
 
