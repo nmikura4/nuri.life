@@ -15,7 +15,7 @@
   --item-bg: var(--h-surface); --item-bg-hover: var(--h-panel);
   --table-row-border: var(--h-line); --table-row-zebra: var(--h-surface);
   --text-main: var(--h-ink); --text-muted: var(--h-muted);
-  --accent-blue: var(--h-muted); --accent-blue-wave: var(--h-bg); --accent-coral: var(--h-late);
+  --accent-blue: var(--h-muted); --accent-coral: var(--h-late);
   --accent-peach: var(--warning-ink); --accent-pink: var(--l3); --accent-cream: var(--h-raised);
   --accent-yellow: var(--warning-ink); --accent-green: var(--h-good);
   --text-blue: var(--h-muted); --text-coral: var(--h-late); --text-green: var(--h-good); --text-ok: var(--h-good);
@@ -24,8 +24,6 @@
   --shadow-color: color-mix(in srgb, var(--h-ink) 28%, transparent);
   --card-edge: 0 0 0 1px var(--card-border); --shadow-card: none; --shadow-soft: none; --shadow-inner: none; --shadow-modal: var(--h-shadow);
   --text-primary: var(--h-ink); --text-secondary: var(--h-muted);
-  --error-text: var(--h-late); --error-card: var(--h-surface); --error-line: var(--h-edge);
-  --error-soft: var(--h-panel); --error-shadow: var(--shadow-modal); --error-btn: var(--btn-solid-bg);
   --overlay: rgb(20 26 30 / .55); --check-bg: var(--h-surface); --ring-track: var(--h-line);
   --photo-bg: #26303a; --photo-ink: #fff;
   --photo-gradient: linear-gradient(180deg, rgb(0 0 0 / .05), rgb(0 0 0 / .68) 72%);
