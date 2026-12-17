@@ -159,6 +159,8 @@ function App() {
                 projects={projects}
                 statuses={statuses}
                 dashboard={dashboard}
+                theme={theme}
+                onThemeChange={handleThemeChange}
                 onToggleTask={actions.handleToggleTaskStatus}
                 onEditTask={openTaskForEdit}
                 onAddTask={handleOpenNewTask}
