@@ -238,7 +238,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fbf9f4;
+  background: var(--h-raised);
   border: 2px solid var(--accent-blue);
   cursor: pointer;
 }
@@ -247,7 +247,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fbf9f4;
+  background: var(--h-raised);
   border: 2px solid var(--accent-blue);
   cursor: pointer;
 }
