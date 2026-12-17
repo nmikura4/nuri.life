@@ -3,28 +3,28 @@ service cloud.firestore {
   match /databases/{database}/documents {
     
     // Global categories, settings, transactions are no longer used but if they are read, we can block them
-    // Users collection rules: only the user can read/write their own data
+    // Users collection rules: only the owner of the program can read/write, and only their own data (isOwner, N75)
     match /users/{userId} {
       // User document itself
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
       
       // All subcollections inside the user's document (tasks, notes, habits, transactions, categories, settings),
       // except the two task-sync collections below
       match /{coll}/{rest=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId
+        allow read, write: if isOwner(userId)
           && !(coll in ['taskBoard', 'taskActions']);
       }
 
       // «All tasks»: snapshot written only by the sync service on the owner's computer (admin key)
       match /taskBoard/{docId} {
-        allow read: if request.auth != null && request.auth.uid == userId;
+        allow read: if isOwner(userId);
       }
 
       // «All tasks»: change requests from the site; the sync service applies them and sets status.
       // The site may only create a new request, never change or delete one.
       match /taskActions/{actionId} {
-        allow read: if request.auth != null && request.auth.uid == userId;
-        allow create: if request.auth != null && request.auth.uid == userId
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
           && validAction(request.resource.data);
       }
 
@@ -68,6 +68,13 @@ service cloud.firestore {
       match /taskBoard/{docId} {
         allow get: if isMia(userId) && !(docId in ['notes', 'rules']) && !(resource.data.get('part', '') in ['notes', 'rules']);
       }
+    }
+
+    // N75: the program belongs to one person. Any other account, even a signed-in one, has no space of its own here:
+    // it can neither read nor write anything, under its own uid included. The owner is named by the SHA-256 of the uid.
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId
+        && hashing.sha256(userId).toHexString().lower() == '7711563f0ca5ead905113f32df18f19baa9bd661adf21a64e20b78568475112f';
     }
 
     function isMia(userId) {

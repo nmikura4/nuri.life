@@ -65,9 +65,6 @@ export default {
 
   // Вход
   'Sign In': 'Войти',
-  'Sign Up': 'Создать аккаунт',
-  'Create a new account': 'Создать новый аккаунт',
-  'Already have an account? Sign In': 'Уже есть аккаунт? Войти',
   'Email': 'Почта',
   'Password': 'Пароль',
   'Enter Password': 'Введите пароль',
@@ -75,9 +72,8 @@ export default {
   'Forget password?': 'Забыли пароль?',
   'Please wait...': 'Подождите…',
   'or sign in with': 'или войти через',
-  'This email is already in use.': 'Аккаунт с этой почтой уже есть.',
+  'This account has no access.': 'У этого аккаунта нет доступа.',
   'Invalid email or password.': 'Неверная почта или пароль.',
-  'Password is too weak (minimum 6 characters).': 'Слишком простой пароль: нужно не меньше 6 символов.',
   'Authentication failed: ': 'Не удалось войти: ',
   'Google sign-in error: ': 'Не удалось войти через Google: ',
   'Please enter your email to reset password.': 'Введите почту, чтобы сбросить пароль.',
