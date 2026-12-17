@@ -9,6 +9,7 @@ import CustomDatePicker from '../UI/CustomDatePicker';
 import { X, Edit2, ChevronDown, ChevronUp, Tag as TagIcon } from 'lucide-react';
 import { useConfirm } from '../../hooks/useConfirm';
 import FileUploader from '../UI/FileUploader';
+import { useAccess } from '../../context/AccessContext';
 import { formatDisplayDate } from '../../utils/recurrence';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
@@ -209,6 +210,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
   useEscapeKey(onClose);
   const overlayRef = useRef(null);
   useKeyboardInset(overlayRef, isOpen);
+  const access = useAccess('tasks');
   const confirm = useConfirm();
   const defaultStatus = initialStatus || (statuses.length > 0 ? statuses[0] : 'todo');
 
@@ -408,12 +410,12 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
   return (
     <>
-      <FocusBox ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
+      <FocusBox ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={!access.canEdit ? tr('View only') : task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
         <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
           <GlassCard className="responsive-card task-form-card" style={{ padding: '16px 24px 24px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(var(--visible-h, 100dvh) - 30px))', overflowY: 'auto', overscrollBehavior: 'contain' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h2 style={{ fontSize: '22px', fontWeight: 700, margin: 0 }}>
-                {task ? tr('Edit Task') : tr('New Task')}
+                {!access.canEdit ? tr('View only') : task ? tr('Edit Task') : tr('New Task')}
               </h2>
               <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
                 <X size={22} />
@@ -654,13 +656,15 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
               </div>
 
               <div className="task-form-actions">
-                {task && (
+                {task && access.canDelete && (
                   <button type="button" className="pill-btn danger" onClick={async () => { if (await confirm(tr('Are you sure you want to delete this task? This action cannot be undone.'))) { onDelete(task.id); onClose(); } }} style={{ marginRight: 'auto' }}>
                     {tr('Delete')}
                   </button>
                 )}
-                <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
-                <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Task')}</button>
+                <button type="button" className="pill-btn" onClick={onClose}>{access.canEdit ? tr('Cancel') : tr('Close')}</button>
+                {access.canEdit
+                  ? <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Task')}</button>
+                  : null}
               </div>
             </form>
           </GlassCard>

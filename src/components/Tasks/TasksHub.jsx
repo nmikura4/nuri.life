@@ -17,9 +17,9 @@ export const TasksViewSwitch = ({ view, onChange }) => (
 const TasksHub = ({ user, ...boardProps }) => {
   const [params, setParams] = useSearchParams();
   // по умолчанию свои задачи (N66, шеф 16.12; раньше был Today, Veyvo №942). Старая ссылка ?view=mine тоже работает
-  const view = ['projects', 'today', 'notes'].includes(params.get('view')) ? params.get('view') : 'mine';
+  const view = !user?.guest && ['projects', 'today', 'notes'].includes(params.get('view')) ? params.get('view') : 'mine';
   const onChange = (v) => setParams(v === 'mine' ? {} : { view: v }, { replace: true });
-  const viewSwitch = <TasksViewSwitch view={view} onChange={onChange} />;
+  const viewSwitch = user?.guest ? null : <TasksViewSwitch view={view} onChange={onChange} />;
   return view !== 'mine'
     ? <AllTasksView user={user} viewSwitch={viewSwitch} mode={view} />
     : <TasksBoardView {...boardProps} viewSwitch={viewSwitch} />;

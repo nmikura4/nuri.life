@@ -11,6 +11,7 @@ import {
 } from '../../utils/tasksBoard';
 import './TasksBoard.css';
 import { tr, trDate, trMark, trRecurrence, trValue } from '../../i18n';
+import { useAccess } from '../../context/AccessContext';
 
 const FILTERS_KEY = 'tasks_board_filters';
 const MONTH_KEY = 'tasks_board_month';
@@ -290,6 +291,7 @@ const TaskRow = ({ task, statuses, expanded, onToggleExpand, onToggleStatus, onE
 
 /* ---------- Страница ---------- */
 const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects = [], theme, onThemeChange, onEditTask, onToggleStatus, onAddTask, viewSwitch = null }) => {
+  const access = useAccess('tasks');
   const [filters, setFiltersState] = useState(loadFilters);
   const [expanded, setExpanded] = useState(() => new Set());
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -386,8 +388,8 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
                 <button type="button" className={theme === 'dark' ? 'on' : ''} title={tr('Dark')} aria-label={tr('Dark theme')} onClick={() => onThemeChange('dark')}><Moon size={14} /></button>
               </div>
             )}
-            <Link to="/tasks/classic" className="tb-btn" title={tr('The previous task page')}><History size={14} /> {tr('Classic view')}</Link>
-            <button type="button" className="tb-btn tb-btn-primary" onClick={onAddTask}><Plus size={15} /> {tr('New task')}</button>
+            {!access.isGuest && <Link to="/tasks/classic" className="tb-btn" title={tr('The previous task page')}><History size={14} /> {tr('Classic view')}</Link>}
+            {access.canEdit && <button type="button" className="tb-btn tb-btn-primary" onClick={onAddTask}><Plus size={15} /> {tr('New task')}</button>}
           </div>
         </header>
         <div className="tb-stats">

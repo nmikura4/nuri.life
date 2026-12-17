@@ -8,6 +8,7 @@ import { isTaskOnDate } from '../../utils/recurrence';
 import { localDateStr } from '../../utils/localDate';
 import { addDays, formatWeekRange, rescheduleFields } from './calendarLayout';
 import { tr, trDate, trMark } from '../../i18n';
+import { useAccess } from '../../context/AccessContext';
 
 const WEEKDAYS = [
   { full: trMark('Пн'), short: trMark('П##Пн') },
@@ -27,6 +28,7 @@ const VIEW_MODES = [
 ];
 
 const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onRescheduleTask, startHour = 0, endHour = 23 }) => {
+  const { canEdit } = useAccess('tasks');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState('week');
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -299,7 +301,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                       {day.getDate()}
                     </span>
                     
-                    <button 
+                    {canEdit && <button 
                       onClick={(e) => {
                         e.stopPropagation();
                         onAddTask(dateStr);
@@ -309,7 +311,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                       title={tr('Add task')}
                     >
                       <Plus size={14} />
-                    </button>
+                    </button>}
                   </div>
                   
                   <div className="calendar-tasks-list custom-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '3px', overflowY: 'auto', flex: 1, minWidth: 0 }}>

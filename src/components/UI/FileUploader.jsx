@@ -4,8 +4,10 @@ import { storage, auth } from '../../firebase';
 import { Paperclip, X, Download, FileText, Loader2 } from 'lucide-react';
 import './UI.css';
 import { tr } from '../../i18n';
+import { useAccess } from '../../context/AccessContext';
 
 const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'general' }) => {
+  const { isGuest } = useAccess();
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
@@ -118,13 +120,15 @@ const FileUploader = ({ fileData, onChange, onUploadStateChange, folder = 'gener
            <a href={fileData.url} target="_blank" rel="noopener noreferrer" style={{ padding: '6px', color: 'var(--text-muted)', display: 'flex', borderRadius: '8px', transition: 'all 0.2s' }} title={tr('Download file')}>
              <Download size={16} />
            </a>
-           <button type="button" onClick={handleRemove} style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px', display: 'flex', borderRadius: '8px', transition: 'all 0.2s' }} title={tr('Remove file')}>
+           {!isGuest && <button type="button" onClick={handleRemove} style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px', display: 'flex', borderRadius: '8px', transition: 'all 0.2s' }} title={tr('Remove file')}>
              <X size={16} />
-           </button>
+           </button>}
         </div>
       </div>
     );
   }
+
+  if (isGuest) return <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>{tr('Only the owner can attach files.')}</p>; // N75
 
   return (
     <div className="neu-input" style={{ display: 'flex', alignItems: 'center', minHeight: '44px', padding: '0 16px', position: 'relative', borderRadius: '12px' }}>

@@ -12,6 +12,7 @@ import { writeRecurring } from '../../utils/financeRecurring';
 
 import { FinanceContext } from './financeContext';
 import { tr } from '../../i18n';
+import { copySource } from '../../utils/access';
 
 const FinancesView = ({ user }) => {
   const confirm = useConfirm();
@@ -48,7 +49,7 @@ const FinancesView = ({ user }) => {
     });
 
     // Load global finance settings
-    const unsubSettings = onSnapshot(doc(db, "users", user.uid, "settings", "global"), (docSnap) => {
+    const unsubSettings = onSnapshot(user.guest ? doc(db, "users", user.uid, "shared", "finances") : doc(db, "users", user.uid, "settings", "global"), (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
         if (data.currency) setCurrency(data.currency);
@@ -175,7 +176,7 @@ const FinancesView = ({ user }) => {
     openEditTransaction: (tx) => { setEditingTransaction(tx); setIsModalOpen(true); },
     handleDeleteTransaction,
     handleSaveTransaction,
-    processRecurring: (due, today) => writeRecurring(db, user.uid, due, today)
+    processRecurring: (due, today) => writeRecurring(db, user.uid, due.map(t => copySource(user, t)), today)
   };
 
   return (

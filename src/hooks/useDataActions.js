@@ -7,6 +7,7 @@ import { useAlert } from './useAlert';
 import { calculateNextDeadline, seriesDay } from '../utils/recurrence';
 import { statusKind } from '../utils/tasksBoard';
 import { tr } from '../i18n';
+import { canEdit, copySource } from '../utils/access';
 
 /**
  * Запись задач, заметок и списков настроек (проекты, приоритеты, статусы) в Firestore.
@@ -15,9 +16,17 @@ import { tr } from '../i18n';
 export function useDataActions({ user, tasks, notes, projects, priorities, statuses, syncSettings }) {
   const showAlert = useAlert();
 
+  // Приглашённый с просмотром (N75) видит понятное сообщение, а не отказ базы
+  const viewOnly = (section) => {
+    if (canEdit(user, section)) return false;
+    showAlert(tr('You can only view this section.'));
+    return true;
+  };
+
   // Обратные связи (N47): добавить новые и снять убранные одной пачкой, меняя только поле связей у другой записи.
   // Ошибка пачки - ошибка сохранения (окно остаётся открытым, повтор безопасен).
   const syncBackLinks = async (id, linkedIds, others, otherCol, backField) => {
+    if (!canEdit(user, otherCol)) return; // приглашённому другой раздел закрыт или только для просмотра (N75)
     const { add, remove } = linkChanges(id, linkedIds, others, backField);
     if (add.length === 0 && remove.length === 0) return;
     const batch = writeBatch(db);
@@ -29,6 +38,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   // Сохранение задачи/заметки возвращает true после записи в Firestore, false при ошибке (ошибка показана).
   // Окно закрывается только после true, иначе введённое теряется молча (N37, внешний аудит 13.12 B01/B13).
   const handleSaveTask = async (taskData) => {
+    if (viewOnly('tasks')) return false;
     if (!user) return false;
     try {
       const id = taskData.id || crypto.randomUUID();
@@ -74,6 +84,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
 
   // N60: календарь - только время и день (updateDoc: не затирает правку из другой вкладки, не воскрешает удалённую)
   const handleRescheduleTask = async (id, fields) => {
+    if (viewOnly('tasks')) return false;
     if (!user) return false;
     try {
       await updateDoc(doc(db, "users", user.uid, "tasks", id.toString()), fields);
@@ -86,6 +97,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   };
 
   const handleReorderTasks = async (reorderedTasks) => {
+    if (viewOnly('tasks')) return false;
     if (!user) return;
     try {
       const batch = writeBatch(db);
@@ -101,6 +113,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   };
 
   const handleSaveNote = async (noteData) => {
+    if (viewOnly('notes')) return false;
     if (!user) return false;
     try {
       const id = noteData.id || crypto.randomUUID();
@@ -134,6 +147,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   };
 
   const updateTaskStatus = async (id, newStatus) => {
+    if (viewOnly('tasks')) return false;
     const task = tasks.find(t => t.id === id || t.id.toString() === id.toString());
     if (!task || task.status === newStatus) return;
 
@@ -160,7 +174,7 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
       if (nextDeadline && (!task.recurrenceEndDate || nextDeadline <= task.recurrenceEndDate)) {
         const newId = crypto.randomUUID();
         await setDoc(doc(db, "users", user?.uid, "tasks", newId.toString()), {
-          ...task,
+          ...copySource(user, task),
           id: newId,
           status: statuses[0] || 'todo',
           completedAt: null,
@@ -234,7 +248,8 @@ export function useDataActions({ user, tasks, notes, projects, priorities, statu
   };
 
   return {
-    handleSaveTask, handleDeleteTask, handleReorderTasks, handleRescheduleTask,
+    handleSaveTask, handleDeleteTask,
+    handleReorderTasks, handleRescheduleTask,
     handleSaveNote, handleDeleteNote,
     updateTaskStatus, handleToggleTaskStatus,
     handleRenameProject, handleDeleteProject,

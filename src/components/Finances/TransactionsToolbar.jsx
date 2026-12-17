@@ -3,6 +3,7 @@ import { Plus, Download, CreditCard, Banknote } from 'lucide-react';
 import CustomMonthPicker from '../UI/CustomMonthPicker';
 import CustomSelect from '../UI/CustomSelect';
 import { tr, trMark, trOptions } from '../../i18n';
+import { useAccess } from '../../context/AccessContext';
 
 const FILTER_OPTIONS = [
   { value: 'all', label: trMark('All Types') },
@@ -14,6 +15,7 @@ const FILTER_OPTIONS = [
 
 const TransactionsToolbar = () => {
   const { transactions, categories, selectedMonth, setSelectedMonth, filterType, setFilterType, openNewTransaction } = useFinance();
+  const { canEdit } = useAccess('finances');
 
   const handleExportCSV = () => {
     if (!transactions || transactions.length === 0) {
@@ -50,7 +52,7 @@ const TransactionsToolbar = () => {
   return (
     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', width: '100%' }}>
       
-      <button 
+      {canEdit && <button 
         onClick={openNewTransaction} 
         className="pill-btn primary" 
         style={{ 
@@ -65,7 +67,7 @@ const TransactionsToolbar = () => {
         }}
       >
         <Plus size={18} /> {tr('New')}
-      </button>
+      </button>}
 
       <div style={{ flexShrink: 0, minWidth: '130px' }}>
         <CustomSelect 

@@ -6,6 +6,7 @@ import CustomSelect from '../UI/CustomSelect';
 import '../UI/UI.css';
 import FinanceCategoriesManager from './FinanceCategoriesManager';
 import DashboardSettings from './DashboardSettings';
+import PeopleSettings from './PeopleSettings';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useAlert } from '../../hooks/useAlert';
 import { collection, getDocs, getDoc, doc, writeBatch } from 'firebase/firestore';
@@ -266,6 +267,12 @@ const SettingsView = ({
             >
               {tr('Finances')}
             </button>
+            <button 
+              onClick={() => setActiveSettingsTab('people')}
+              style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'people' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'people' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'people' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
+            >
+              {tr('People')}
+            </button>
           </div>
         </div>
         
@@ -473,6 +480,8 @@ const SettingsView = ({
         {activeSettingsTab === 'finances' && (
           <FinanceCategoriesManager user={user} />
         )}
+
+        {activeSettingsTab === 'people' && <PeopleSettings user={user} />}
       </GlassCard>
     </div>
   );

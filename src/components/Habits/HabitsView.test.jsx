@@ -17,8 +17,7 @@ vi.mock('firebase/firestore', () => ({
   updateDoc: (...a) => updateDoc(...a),
   deleteDoc: (...a) => deleteDoc(...a),
 }));
-vi.mock('firebase/auth', () => ({ onAuthStateChanged: (_a, cb) => { cb({ uid: 'u1' }); return () => {}; } }));
-vi.mock('../../firebase', () => ({ db: {}, auth: { currentUser: { uid: 'u1' } } }));
+vi.mock('../../firebase', () => ({ db: {} }));
 vi.mock('./HabitsHeatmap', () => ({ default: () => null }));
 vi.mock('./HabitModal', () => ({
   default: ({ isOpen, onDelete }) => isOpen ? <button onClick={() => onDelete('h1')}>delete-habit</button> : null,
@@ -28,7 +27,8 @@ import HabitsView from './HabitsView';
 import { AlertContext } from '../../hooks/useAlert';
 
 const showAlert = vi.fn();
-const renderView = () => render(<AlertContext.Provider value={showAlert}><HabitsView /></AlertContext.Provider>);
+const USER = { uid: 'u1' };
+const renderView = () => render(<AlertContext.Provider value={showAlert}><HabitsView user={USER} /></AlertContext.Provider>);
 const dayButtons = () => {
   // кнопки дней недели - круглые; в тесте берём первую
   const buttons = screen.getAllByRole('button').filter(b => b.style.borderRadius === '50%');
