@@ -453,6 +453,17 @@ body.dark-theme .note-text-card { --text-muted: color-mix(in srgb, var(--h-muted
 .ink-swatch.is-active { box-shadow: inset 0 0 0 2px var(--h-edge), 0 0 0 1px var(--text-blue); }
 .ink-sep { flex: 0 0 auto; width: 1px; height: 22px; margin: 0 4px; background: var(--control-border); }
 .drawing-canvas-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--solid-card-bg);color:var(--text-muted);font-size:14px}
+.habit-day { width: 36px; height: 36px; }
+.habit-card { overflow-wrap: anywhere; padding-inline: 16px; }
+.habit-week { display: grid; grid-template-columns: repeat(7, minmax(36px, 1fr)); }
+@media (max-width: 380px) {
+  .habit-card.glass-panel { padding-inline: 12px; }
+}
+:root, body.dark-theme {
+  --habit-heat-low: color-mix(in srgb, var(--text-blue) 30%, var(--item-bg));
+  --habit-heat-mid: color-mix(in srgb, var(--text-blue) 60%, var(--item-bg));
+  --habit-heat-high: color-mix(in srgb, var(--text-blue) 80%, var(--item-bg));
+}
 /* Цвета сфер главной (N59): номер 1..8 выбирается в настройках, по умолчанию - по порядку проекта */
 :root{--sphere-1:#5f9a7c;--sphere-2:#c99a45;--sphere-3:#6f8cc9;--sphere-4:#9a7cc4;--sphere-5:#d27565;--sphere-6:#4f9c9c;--sphere-7:#c26f93;--sphere-8:#7d8696}
 body.dark-theme{--sphere-1:#79c39d;--sphere-2:#e2b65e;--sphere-3:#8eaaeb;--sphere-4:#b79be3;--sphere-5:#ec8f7f;--sphere-6:#6cc0c0;--sphere-7:#e08db1;--sphere-8:#a3adbd}

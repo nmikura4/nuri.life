@@ -137,7 +137,7 @@ const HabitsView = ({ user }) => {
 
       {/* Grid */}
       {habits.filter(h => showArchived ? h.archived : !h.archived).length === 0 ? (
-        <GlassCard style={{ padding: '40px', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
+        <GlassCard style={{ padding: '40px', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           <Activity size={48} color="var(--text-muted)" style={{ marginBottom: '16px' }} />
           <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>{tr('No habits found')}</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', textAlign: 'center' }}>
@@ -152,9 +152,10 @@ const HabitsView = ({ user }) => {
 
             return (
               <GlassCard 
-                key={habit.id} 
+                key={habit.id}
+                className="habit-card"
                 style={{ 
-                  padding: '20px', 
+                  paddingBlock: '20px',
                   background: bgColor,
                   display: 'flex',
                   flexDirection: 'column',
@@ -215,7 +216,7 @@ const HabitsView = ({ user }) => {
                   );
                 })()}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div className="habit-week">
                   {currentWeekDays.map(({ dateStr, dateObj }) => {
                     const isDone = habit.logs && habit.logs[dateStr];
                     const dayName = trDate(dateObj, { weekday: 'short' }).charAt(0).toUpperCase();
@@ -225,14 +226,12 @@ const HabitsView = ({ user }) => {
                         <button
                           onClick={() => handleToggleLog(habit, dateStr)}
                           disabled={!canEdit}
+                          className="habit-day"
                           style={{
-                            width: '32px',
-                            height: '32px',
                             borderRadius: '50%',
-                            border: 'none',
+                            border: '1px solid var(--control-border)',
                             background: isDone ? 'var(--btn-solid-bg)' : 'var(--item-bg)',
                             color: isDone ? 'var(--btn-solid-fg)' : 'transparent',
-                            boxShadow: isDone ? 'var(--shadow-soft)' : 'var(--shadow-inner)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
