@@ -318,7 +318,9 @@ body.look-classic .tb-tag { background: var(--head); }
 body.look-classic .tb-status-btn { border: none; padding: 2px; border-radius: 50%; }
 body.look-classic .tb-status-btn:hover { background: var(--soft); }
 body.look-classic .tb-pill { background: var(--head); color: var(--muted); }
-body.look-classic .tb-pill.today { color: var(--btn-solid-fg); }
+body.look-classic .tb-pill.soon { background: var(--l2); color: var(--l2t); }
+body.look-classic .tb-pill.late { background: var(--l3); color: var(--l3t); }
+body.look-classic .tb-pill.today { background: var(--btn-solid-bg); color: var(--btn-solid-fg); }
 body.look-classic .tb-muted { color: var(--muted); }
 body.look-classic .tb-dot { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
 body.look-classic .tb-dot-high { background: #9c7c5e; color: #9c7c5e; }
@@ -427,7 +429,6 @@ body.look-classic.dark-theme .at-sec-owner .at-sec-label { color: #f0a47c; }
 body.look-classic .at-entry + .at-entry { border-top: 1px dashed var(--line); }
 body.look-classic .at-more { color: var(--muted); }
 body.look-classic .at-thread-head { color: var(--muted); }
-body.look-classic .bn-file > summary { padding: 2px 0; }
 body.look-classic .bn-md code { background: var(--soft); border: 1px solid var(--line); }
 body.look-classic .bn-md blockquote { border-left: 3px solid var(--line); color: var(--muted); }
 body.look-classic .bn .bn-table th,
@@ -750,11 +751,30 @@ body.look-classic .error-page .pill-btn:not(.primary) {
 }
 
 body.look-classic.tb-body { --chart-plan: var(--c-total); --chart-done: var(--c-done); }
-body.look-classic.tb-body :is(.tb, .at-dlg) * { font-family: inherit; }
+body.look-classic.tb-body .at-dlg * { font-family: inherit; }
 body.look-classic.tb-body .tb-info summary { font-family: Georgia, serif; }
 body.look-classic .tb-top { border-bottom: 0; }
 body.look-classic .tb-card-split b { overflow-wrap: anywhere; }
-body.look-classic .tb-views button, body.look-classic .tb-theme button { min-height: 36px; }
+@media (max-width: 900px) {
+  body.look-classic.tb-body .tb * { font-family: inherit; }
+  body.look-classic .tb-theme button { min-height: 36px; }
+  body.look-classic .tb-row > td { height: 36px; }
+}
+@media (min-width: 901px) {
+  body.look-classic .tb-top { margin-inline: -12px; }
+  body.look-classic .tb-header h1 { line-height: inherit; }
+  body.look-classic .tb-theme button { min-height: 0; line-height: normal; }
+  body.look-classic .tb-info summary { width: 22px; height: 22px; }
+  body.look-classic .tb-btn,
+  body.look-classic .tb-toc button { min-height: 0; font-weight: 400; line-height: revert; }
+  body.look-classic .tb-search { min-height: 0; line-height: normal; }
+  body.look-classic .tb-status-btn { min-width: 0; min-height: 0; display: inline-flex; }
+  body.look-classic .tb-fold { width: 28px; height: 28px; }
+  body.look-classic .at-dlg-actions .tb-btn { font-weight: 500; }
+  body.look-classic .td-option { min-height: 34px; }
+  body.look-classic .bn-file > summary { min-height: 0; padding: 2px 0; }
+  body.look-classic .bn-edit { min-height: 50vh; }
+}
 
 /* Решения используют поверхности и контрастный текст из прежней палитры */
 body.look-classic .decisions-page {

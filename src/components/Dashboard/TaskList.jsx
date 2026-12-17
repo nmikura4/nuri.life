@@ -10,7 +10,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
   const isDone = (task) => statuses.length > 0 && task.status === statuses[statuses.length - 1];
 
   return (
-    <GlassCard className="responsive-card" style={{ padding: '30px', flex: 1, minHeight: '300px' }}>
+    <GlassCard className="responsive-card dashboard-task-list" style={{ padding: '30px', flex: 1, minHeight: '300px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {tasks.length === 0 ? (
           <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '40px 20px', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>

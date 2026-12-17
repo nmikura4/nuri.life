@@ -206,7 +206,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
               <X size={12} style={{ marginRight: '2px' }} /> {tr('Clear')}
             </button>
           )}
-          <button onClick={onToggleCalendar} className="neu-btn" style={{ flexShrink: 0, height: '34px', padding: '0 12px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600 }}>
+          <button onClick={onToggleCalendar} className="neu-btn" style={{ flexShrink: 0, width: 'max-content', height: '34px', padding: '0 12px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, whiteSpace: 'nowrap' }}>
             <Eye size={14} style={{ flexShrink: 0 }} /> {tr('View')}
           </button>
         </div>
@@ -366,7 +366,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               transition: 'all 0.2s'
             }}>{tr('Monthly##view')}</button>
           </div>
-          <button onClick={onToggleCalendar} className="neu-btn" style={{ flexShrink: 0, height: '36px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}>
+          <button onClick={onToggleCalendar} className="neu-btn" style={{ flexShrink: 0, width: 'max-content', height: '36px', padding: '0 14px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap' }}>
             <Eye size={14} style={{ flexShrink: 0 }} /> {tr('View')}
           </button>
         </div>
