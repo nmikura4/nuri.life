@@ -6,15 +6,19 @@ import { tr } from '../i18n';
 import { canView } from '../utils/access';
 
 const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
-  const [tooltipDismissed, setTooltipDismissed] = useState(false);
-  const restoreTooltip = () => setTooltipDismissed(false);
+  const [tooltipDismissed, setTooltipDismissed] = useState(undefined);
   const tooltipProps = {
-    'data-tooltip-dismissed': tooltipDismissed ? '' : undefined,
-    onMouseLeave: restoreTooltip,
-    onBlur: restoreTooltip,
+    'data-tooltip-dismissed': tooltipDismissed,
+    onMouseLeave: () => {
+      if (tooltipDismissed === 'all') setTooltipDismissed('focus');
+    },
+    onBlur: (event) => {
+      const nextFocus = event.relatedTarget ?? event.target.ownerDocument.activeElement;
+      if (nextFocus !== event.target) setTooltipDismissed(undefined);
+    },
   };
   const handleClick = (event) => {
-    setTooltipDismissed(true);
+    setTooltipDismissed('all');
     onClick?.(event);
   };
 

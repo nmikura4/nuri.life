@@ -206,7 +206,8 @@
   z-index: 9999;
 }
 
-.sidebar-tooltip-container:not([data-tooltip-dismissed]):is(:hover, :focus-visible) .sidebar-tooltip {
+.sidebar-tooltip-container:not([data-tooltip-dismissed="all"]):hover .sidebar-tooltip,
+.sidebar-tooltip-container:not([data-tooltip-dismissed]):focus-visible .sidebar-tooltip {
   opacity: 1;
   visibility: visible;
   transform: translateY(-50%) translateX(0);
@@ -218,7 +219,7 @@
   transform: translateY(-50%) translateX(0);
 }
 
-.sidebar-tooltip-container[data-tooltip-dismissed] .sidebar-tooltip {
+.sidebar-tooltip-container[data-tooltip-dismissed="all"] .sidebar-tooltip {
   transition: none;
 }
 

@@ -14,7 +14,7 @@ describe('Sidebar', () => {
   it.each([
     ['link', 'Settings'],
     ['button', 'Logout'],
-  ])('%s (%s) скрывает подсказку до ухода мыши или смены фокуса', (role, label) => {
+  ])('%s (%s) после нажатия скрывает подсказку по фокусу до его смены', (role, label) => {
     render(
       <MemoryRouter>
         <style>{uiCss}</style>
@@ -31,14 +31,19 @@ describe('Sidebar', () => {
     act(() => control.focus());
     expect(visibility()).toBe('visible');
 
+    fireEvent.mouseLeave(control, { relatedTarget: dashboard });
+    expect(visibility()).toBe('visible');
+
     fireEvent.click(control);
     expect(document.activeElement).toBe(control);
     expect(visibility()).toBe('hidden');
 
     fireEvent.mouseLeave(control, { relatedTarget: dashboard });
-    expect(visibility()).toBe('visible');
+    expect(document.activeElement).toBe(control);
+    expect(visibility()).toBe('hidden');
 
-    fireEvent.click(control);
+    fireEvent.blur(control, { relatedTarget: null });
+    expect(document.activeElement).toBe(control);
     expect(visibility()).toBe('hidden');
 
     act(() => dashboard.focus());
