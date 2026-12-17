@@ -39,11 +39,17 @@ const Select = ({ label, minWidth, ...props }) => (
   </label>
 );
 
+const LEGEND = [
+  ['done', trMark('Сделано'), 'tb-lg-done'],
+  ['planned', trMark('Planned'), 'tb-lg-plan'],
+  ['helper', trMark('Helper'), 'pc-lg-hlp'],
+  ['designer', trMark('Designer'), 'pc-lg-des'],
+];
 const LINES = [
-  ['planned', 'tb-line-plan', trMark('Planned for the day'), 'tb-lg-plan'],
-  ['done', 'tb-line-done', trMark('Done that day'), 'tb-lg-done'],
-  ['helper', 'pc-line-hlp', trMark('Helper edits'), 'pc-lg-hlp'],
-  ['designer', 'pc-line-des', trMark('Designer edits'), 'pc-lg-des'],
+  ['planned', 'tb-line-plan'],
+  ['done', 'tb-line-done'],
+  ['helper', 'pc-line-hlp'],
+  ['designer', 'pc-line-des'],
 ];
 
 const DayChart = ({ chart }) => {
@@ -85,7 +91,7 @@ const DayChart = ({ chart }) => {
         <Fold open={open} onToggle={() => setOpen(!open)} />
         <h2>{tr('Tasks by day')}</h2>
         {open && <>
-          <div className="tb-legend">{LINES.map(([k, , label, cls]) => <span key={k} className={`tb-lg ${cls}`}>{tr(label)}</span>)}</div>
+          <div className="tb-legend">{LEGEND.map(([k, label, cls]) => <span key={k} className={`tb-lg ${cls}`}>{tr(label)}</span>)}</div>
           <Select label={tr('Month')} minWidth={150} value={shown}
             onChange={(v) => { setMonth(v); safeStorage.setItem(MONTH_KEY, v); }}
             options={months.map(m => ({ value: m, label: `${tr(MONTHS[Number(m.slice(5, 7)) - 1])} ${m.slice(0, 4)}` }))} />
