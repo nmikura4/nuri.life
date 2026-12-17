@@ -15,10 +15,10 @@ const PeriodButton = ({ value, label, trendsPeriod, isCollapsed, onChange }) => 
       borderRadius: '12px',
       border: 'none',
       cursor: 'pointer',
-      background: trendsPeriod === value ? 'var(--btn-solid-bg)' : 'transparent',
+      background: trendsPeriod === value ? 'var(--trends-period-bg, var(--btn-solid-bg))' : 'transparent',
       fontWeight: trendsPeriod === value ? 700 : 500,
       fontSize: isCollapsed ? '11px' : '12px',
-      color: trendsPeriod === value ? 'var(--btn-solid-fg)' : 'var(--text-muted)',
+      color: trendsPeriod === value ? 'var(--trends-period-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
       boxShadow: trendsPeriod === value ? 'var(--shadow-soft)' : 'none',
       transition: 'all 0.2s ease'
     }}
@@ -67,7 +67,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
   }, [allTransactions, trendsPeriod]);
 
   return (
-    <GlassCard style={{ 
+    <GlassCard className="finance-trends" style={{
       padding: isCollapsed ? (isSmallScreen ? '6px 14px' : '8px 24px') : (isSmallScreen ? '16px' : '24px'), 
       display: 'flex', 
       flexDirection: 'column', 

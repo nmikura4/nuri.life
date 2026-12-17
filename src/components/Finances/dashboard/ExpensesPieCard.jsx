@@ -9,7 +9,7 @@ const COLORS = [
   'var(--sphere-4)', 'var(--sphere-8)', 'var(--sphere-6)', 'var(--sphere-7)',
   'var(--c-hlp)', 'var(--warning-ink)', 'var(--c-des)', 'var(--text-coral)',
   'var(--text-green)', 'var(--text-blue)'
-];
+].map((color, index) => `var(--expense-color-${index + 1}, ${color})`);
 
 const renderActiveShape = (props) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
@@ -84,7 +84,7 @@ const ExpensesPieCard = ({ chartData, totalChartExpense, formatMoney, isSmallScr
   );
 
   return (
-    <GlassCard style={{ padding: isSmallScreen ? '16px 12px' : '20px', minHeight: '300px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+    <GlassCard className="finance-expenses" style={{ padding: isSmallScreen ? '16px 12px' : '20px', minHeight: '300px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
       <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px', padding: isSmallScreen ? '0 6px' : '0' }}>{tr('Expenses by Category')}</h3>
       {chartData.length > 0 ? (
         <div style={{ flex: 1, width: '100%', minHeight: isSmallScreen ? '260px' : '250px', minWidth: 0 }}>

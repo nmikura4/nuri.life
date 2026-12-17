@@ -81,6 +81,11 @@ const WelcomeCard = ({
       zIndex: 10
     }}>
       
+      <svg aria-hidden="true" className="welcome-waves" style={{ display: 'var(--welcome-waves-display, none)' }} viewBox="0 0 500 200" preserveAspectRatio="none">
+        <path d="M0,100 C150,200 350,0 500,100 L500,200 L0,200 Z" fill="var(--accent-blue-wave)" opacity="0.4" />
+        <path d="M0,150 C200,50 300,250 500,150 L500,200 L0,200 Z" fill="var(--accent-blue)" opacity="0.3" />
+      </svg>
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
@@ -111,6 +116,7 @@ const WelcomeCard = ({
           
           <button 
             onClick={() => onThemeChange(theme === 'light' ? 'dark' : 'light')}
+            className="welcome-theme-toggle"
             aria-label={tr('Toggle Theme')}
             style={{
               width: '56px',
@@ -140,7 +146,7 @@ const WelcomeCard = ({
               left: theme === 'dark' ? 'calc(100% - 28px)' : '4px',
               transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
             }}>
-              {theme === 'dark' ? <Moon size={14} color="var(--text-blue)" /> : <Sun size={14} color="var(--warning-ink)" />}
+              {theme === 'dark' ? <Moon size={14} color="var(--text-blue)" /> : <Sun size={14} color="var(--welcome-sun, var(--warning-ink))" />}
             </div>
           </button>
         </div>
@@ -191,8 +197,8 @@ const WelcomeCard = ({
               style={{ 
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '6px 12px', border: 'none', borderRadius: '12px', cursor: 'pointer',
-                background: viewMode === 'list' ? 'var(--btn-solid-bg)' : 'transparent',
-                color: viewMode === 'list' ? 'var(--btn-solid-fg)' : 'var(--text-muted)',
+                background: viewMode === 'list' ? 'var(--welcome-view-bg, var(--btn-solid-bg))' : 'transparent',
+                color: viewMode === 'list' ? 'var(--welcome-view-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
                 boxShadow: viewMode === 'list' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>
@@ -203,8 +209,8 @@ const WelcomeCard = ({
               style={{ 
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '6px 12px', border: 'none', borderRadius: '12px', cursor: 'pointer',
-                background: viewMode === 'kanban' ? 'var(--btn-solid-bg)' : 'transparent',
-                color: viewMode === 'kanban' ? 'var(--btn-solid-fg)' : 'var(--text-muted)',
+                background: viewMode === 'kanban' ? 'var(--welcome-view-bg, var(--btn-solid-bg))' : 'transparent',
+                color: viewMode === 'kanban' ? 'var(--welcome-view-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
                 boxShadow: viewMode === 'kanban' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>

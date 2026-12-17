@@ -226,10 +226,10 @@ const HabitsView = ({ user }) => {
                         <button
                           onClick={() => handleToggleLog(habit, dateStr)}
                           disabled={!canEdit}
-                          className="habit-day"
+                          className={isDone ? 'habit-day is-done' : 'habit-day'}
                           style={{
                             borderRadius: '50%',
-                            border: '1px solid var(--control-border)',
+                            border: 'var(--habit-day-border, 1px solid var(--control-border))',
                             background: isDone ? 'var(--btn-solid-bg)' : 'var(--item-bg)',
                             color: isDone ? 'var(--btn-solid-fg)' : 'transparent',
                             display: 'flex',

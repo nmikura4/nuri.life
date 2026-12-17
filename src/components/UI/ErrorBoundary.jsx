@@ -34,18 +34,18 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="standalone-page">
+        <div className="standalone-page error-page">
           <div className="standalone-card" style={{ maxWidth: '480px', textAlign: 'center' }}>
             <div style={{
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'var(--l3)',
+              background: 'var(--error-icon-bg, var(--l3))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 20px auto',
-              color: 'var(--l3t)'
+              color: 'var(--error-icon-ink, var(--l3t))'
             }}>
               <AlertTriangle size={32} />
             </div>
@@ -53,7 +53,7 @@ class ErrorBoundary extends React.Component {
             <h2 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '10px' }}>
               {tr('Something went wrong')}
             </h2>
-            <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '24px', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '14px', color: 'var(--error-muted, var(--text-muted))', marginBottom: '24px', lineHeight: 1.5 }}>
               {tr('An error occurred while loading the page. Try refreshing the page or clearing the app cache.')}
             </p>
 

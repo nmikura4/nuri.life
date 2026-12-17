@@ -38,7 +38,7 @@ const ChatInterface = ({ isPopup = false }) => {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ 
-            background: 'var(--btn-solid-bg)',
+            background: 'var(--chat-avatar-bg, var(--btn-solid-bg))',
             padding: '10px', 
             borderRadius: '50%',
             color: 'var(--btn-solid-fg)',
@@ -75,7 +75,7 @@ const ChatInterface = ({ isPopup = false }) => {
               {tr('Tell me your ideas, goals, or problems. I can help you figure things out and even create tasks or notes for you.')}
             </p>
             {!apiKey && (
-              <div style={{ marginTop: '20px', background: 'var(--l3)', padding: '8px 16px', borderRadius: 'var(--radius-row)', color: 'var(--l3t)', fontSize: '12px', fontWeight: 600 }}>
+              <div style={{ marginTop: '20px', background: 'var(--chat-notice-bg, var(--l3))', padding: '8px 16px', borderRadius: 'var(--chat-notice-radius, var(--radius-row))', color: 'var(--chat-notice-ink, var(--l3t))', fontSize: '12px', fontWeight: 600 }}>
                 {tr('Please set your Gemini API Key in Settings first.')}
               </div>
             )}
@@ -92,7 +92,7 @@ const ChatInterface = ({ isPopup = false }) => {
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                background: msg.role === 'user' ? 'var(--h-panel)' : 'var(--item-bg)',
+                background: msg.role === 'user' ? 'var(--chat-user-bg, var(--h-panel))' : 'var(--chat-reply-bg, var(--item-bg))',
                 color: 'var(--text-main)',
                 display: 'flex',
                 alignItems: 'center',

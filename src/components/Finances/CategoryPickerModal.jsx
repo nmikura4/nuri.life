@@ -39,7 +39,7 @@ const CategoryPickerModal = ({
 
   return (
     <FocusBox 
-      className="modal-overlay"
+      className="modal-overlay category-picker-overlay"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -56,7 +56,7 @@ const CategoryPickerModal = ({
         }}
       >
         <GlassCard 
-          className="responsive-card" 
+          className="responsive-card category-picker-modal"
           style={{ 
             padding: '16px 20px', 
             position: 'relative', 

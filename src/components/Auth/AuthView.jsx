@@ -75,7 +75,7 @@ const AuthView = () => {
   };
 
   return (
-    <div className="standalone-page">
+    <div className="standalone-page auth-page">
       <div className="standalone-card">
         <div style={{ textAlign: 'center', marginBottom: '30px' }}>
           <h1 style={{ 
@@ -90,7 +90,7 @@ const AuthView = () => {
 
         {error && (
           <div style={{
-            color: 'var(--text-coral)',
+            color: 'var(--auth-error, var(--text-coral))',
             padding: '10px',
             fontSize: '14px',
             textAlign: 'center',
@@ -172,8 +172,8 @@ const AuthView = () => {
           <button
             type="submit"
             disabled={loading}
-            className="pill-btn primary"
-            style={{ width: '100%', padding: '12px 16px', fontSize: '16px', marginTop: '10px' }}
+            className="pill-btn primary auth-submit"
+            style={{ width: '100%', padding: 'var(--auth-submit-padding, 12px 16px)', fontSize: '16px', marginTop: '10px' }}
             onMouseOver={(e) => !loading && (e.currentTarget.style.transform = 'translateY(-2px)')}
             onMouseOut={(e) => !loading && (e.currentTarget.style.transform = 'translateY(0)')}
             onMouseDown={(e) => !loading && (e.currentTarget.style.transform = 'translateY(2px)')}

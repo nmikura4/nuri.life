@@ -339,13 +339,13 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               onClick={() => setViewMode('weekly')}
               style={{ 
               flex: 1,
-              background: viewMode === 'weekly' ? 'var(--btn-solid-bg)' : 'transparent',
+              background: viewMode === 'weekly' ? 'var(--widget-view-bg, var(--btn-solid-bg))' : 'transparent',
               border: 'none', 
               borderRadius: '20px', 
               padding: '6px 0', 
               fontSize: '13px', 
               fontWeight: viewMode === 'weekly' ? 700 : 600, 
-              color: viewMode === 'weekly' ? 'var(--btn-solid-fg)' : 'var(--text-muted)',
+              color: viewMode === 'weekly' ? 'var(--widget-view-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
               boxShadow: viewMode === 'weekly' ? 'var(--shadow-soft)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s'
@@ -354,13 +354,13 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               onClick={() => setViewMode('monthly')}
               style={{ 
               flex: 1,
-              background: viewMode === 'monthly' ? 'var(--btn-solid-bg)' : 'transparent',
+              background: viewMode === 'monthly' ? 'var(--widget-view-bg, var(--btn-solid-bg))' : 'transparent',
               border: 'none', 
               borderRadius: '20px', 
               padding: '6px 0', 
               fontSize: '13px', 
               fontWeight: viewMode === 'monthly' ? 700 : 600, 
-              color: viewMode === 'monthly' ? 'var(--btn-solid-fg)' : 'var(--text-muted)',
+              color: viewMode === 'monthly' ? 'var(--widget-view-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
               boxShadow: viewMode === 'monthly' ? 'var(--shadow-soft)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s'
@@ -495,7 +495,7 @@ export const PomodoroWidget = () => {
     <GlassCard className="responsive-card dashboard-widget-card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '260px', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>{tr('Focus Timer')}</h3>
-        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--text-coral)' : 'var(--accent-green)', background: 'var(--h-panel)', padding: '3px 8px', borderRadius: '10px' }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--text-coral)' : 'var(--accent-green)', background: mode === 'work' ? 'var(--pomodoro-work-chip, var(--h-panel))' : 'var(--pomodoro-rest-chip, var(--h-panel))', padding: '3px 8px', borderRadius: '10px' }}>
           {mode === 'work' ? tr('WORK') : tr('BREAK')}
         </span>
       </div>
@@ -510,7 +510,7 @@ export const PomodoroWidget = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '12px' }}>
-          <button onClick={toggleTimer} className="pill-btn primary" style={{ width: '38px', height: '38px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--btn-solid-bg)' }}>
+          <button onClick={toggleTimer} className="pill-btn primary" style={{ width: '38px', height: '38px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: mode === 'work' ? 'var(--pomodoro-work, var(--btn-solid-bg))' : 'var(--pomodoro-rest, var(--btn-solid-bg))' }}>
             {isRunning ? <Pause size={18} /> : <Play size={18} />}
           </button>
           <button onClick={resetTimer} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }}>

@@ -268,7 +268,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                   className="calendar-day-cell" 
                   onClick={() => handleSelectDay(day)}
                   style={{ 
-                    background: isToday ? 'var(--h-panel)' : 'var(--item-bg)',
+                    background: isToday ? 'var(--calendar-today-bg, var(--h-panel))' : 'var(--item-bg)',
                     border: isToday ? '2px solid var(--accent-blue)' : '2px solid transparent',
                     borderRadius: '12px', 
                     padding: '8px',

@@ -280,7 +280,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                   minHeight: `${SLOT_HEIGHT * 4}px`,
                   borderTop: '1px solid var(--card-border)',
                   position: 'relative',
-                  background: isCurrentHour ? 'var(--h-panel)' : 'transparent'
+                  background: isCurrentHour ? 'var(--calendar-hour-bg, var(--h-panel))' : 'transparent'
                 }}
               >
                 {/* Hour / 15-min Time Marks Column */}
