@@ -665,7 +665,7 @@ body.look-classic .sidebar-divider { margin-block: 5px; }
   }
   body.look-classic .app-container:has(.ai-page) { padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
   body.look-classic .glass-panel:not(.app-container:has(.life-dashboard) > .sidebar) {
-    background: var(--solid-card-bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+    background: var(--solid-card-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   body.look-classic .modal-overlay, body.look-classic .modal-overlay.at-dlg-back {
     -webkit-backdrop-filter: none; backdrop-filter: none;
