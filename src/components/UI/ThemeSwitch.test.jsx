@@ -50,12 +50,12 @@ describe('ThemeSwitch', () => {
 
     fireEvent.click(getSwitch());
     expect(isSwitching()).toBe(true);
-    act(() => vi.advanceTimersByTime(300));
+    act(() => vi.advanceTimersByTime(500));
 
     fireEvent.click(getSwitch());
-    act(() => vi.advanceTimersByTime(300));
+    act(() => vi.advanceTimersByTime(800));
     expect(isSwitching()).toBe(true);
-    act(() => vi.advanceTimersByTime(250));
+    act(() => vi.advanceTimersByTime(50));
     expect(isSwitching()).toBe(false);
   });
 

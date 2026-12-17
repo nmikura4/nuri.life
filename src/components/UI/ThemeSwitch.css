@@ -142,6 +142,16 @@
   inherits: false;
   initial-value: transparent;
 }
+@property --h-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --h-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 
 body:has(.app-container > .theme-switch--corner) {
   --theme-page-halo: var(--h-raised);
@@ -155,8 +165,8 @@ body:has(.app-container > .theme-switch--corner) {
 
 @media (prefers-reduced-motion: no-preference) {
   .theme-switching {
-    --theme-switch-duration: 500ms;
-    --theme-switch-easing: cubic-bezier(.2, .75, .25, 1);
+    --theme-switch-duration: 650ms;
+    --theme-switch-easing: cubic-bezier(.4, 0, .4, 1);
   }
   .theme-switching :is(.theme-switch__rim, .theme-switch__groove, .theme-switch__focus) {
     transition: stroke var(--theme-switch-duration) var(--theme-switch-easing);
@@ -173,9 +183,7 @@ body:has(.app-container > .theme-switch--corner) {
       box-shadow var(--theme-switch-duration) var(--theme-switch-easing);
   }
   .theme-switching .theme-switch__knob {
-    transition:
-      color var(--theme-switch-duration) var(--theme-switch-easing),
-      box-shadow var(--theme-switch-duration) var(--theme-switch-easing);
+    transition: box-shadow var(--theme-switch-duration) var(--theme-switch-easing);
   }
   .theme-switching .theme-switch__capsule::before {
     transition: background-color var(--theme-switch-duration) var(--theme-switch-easing);
@@ -186,7 +194,13 @@ body:has(.app-container > .theme-switch--corner) {
       stroke-dashoffset var(--theme-switch-duration) var(--theme-switch-easing);
   }
   body.theme-switching {
+    --text-main: var(--h-ink);
+    --text-muted: var(--h-muted);
+    --text-primary: var(--h-ink);
+    --text-secondary: var(--h-muted);
     transition:
+      --h-ink var(--theme-switch-duration) var(--theme-switch-easing),
+      --h-muted var(--theme-switch-duration) var(--theme-switch-easing),
       background-color var(--theme-switch-duration) var(--theme-switch-easing),
       --theme-page-halo var(--theme-switch-duration) var(--theme-switch-easing);
   }

@@ -3,22 +3,22 @@ import { tr } from '../../i18n';
 import './ThemeSwitch.css';
 
 const transitionClass = 'theme-switching';
-let stopActiveTransition;
+let activeTimer;
 
 function startThemeTransition() {
-  stopActiveTransition?.();
+  window.clearTimeout(activeTimer);
   document.body.classList.add(transitionClass);
 
-  // Оставляем время на отрисовку первого кадра перед началом перехода CSS.
-  const timer = window.setTimeout(() => stop(), 550);
+  // 650 мс перехода и 200 мс запаса на первый кадр.
+  const timer = window.setTimeout(() => stop(), 850);
   function stop() {
-    if (stopActiveTransition !== stop) return;
+    if (activeTimer !== timer) return;
     window.clearTimeout(timer);
     document.body.classList.remove(transitionClass);
-    stopActiveTransition = undefined;
+    activeTimer = undefined;
   }
 
-  stopActiveTransition = stop;
+  activeTimer = timer;
   return stop;
 }
 
