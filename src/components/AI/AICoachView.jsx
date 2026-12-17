@@ -3,7 +3,7 @@ import GlassCard from '../UI/GlassCard';
 
 const AICoachView = () => {
   return (
-    <GlassCard style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', padding: '0', overflow: 'hidden' }}>
+    <GlassCard className="ai-page">
       <ChatInterface isPopup={false} />
     </GlassCard>
   );

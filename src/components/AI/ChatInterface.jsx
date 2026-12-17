@@ -27,17 +27,9 @@ const ChatInterface = ({ isPopup = false }) => {
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      height: '100%',
-      background: 'transparent',
-      borderRadius: isPopup ? 'inherit' : 'var(--radius-card)',
-      overflow: 'hidden',
-    }}>
+    <div className={isPopup ? 'ai-chat ai-chat-popup' : 'ai-chat'}>
       {/* Header */}
-      <div style={{
-        padding: '20px',
+      <div className="ai-chat-header" style={{
         background: 'var(--item-bg)',
         borderBottom: '1px solid var(--card-border)',
         display: 'flex',
@@ -46,14 +38,13 @@ const ChatInterface = ({ isPopup = false }) => {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ 
-            background: 'var(--primary-gradient)', 
+            background: 'var(--btn-solid-bg)',
             padding: '10px', 
             borderRadius: '50%',
             color: 'var(--btn-solid-fg)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: 'var(--shadow-soft)'
+            justifyContent: 'center'
           }}>
             <Bot size={24} />
           </div>
@@ -75,23 +66,16 @@ const ChatInterface = ({ isPopup = false }) => {
       </div>
 
       {/* Messages */}
-      <div style={{
-        flex: 1,
-        overflowY: 'auto',
-        padding: '20px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '20px'
-      }}>
+      <div className="ai-chat-messages">
         {messages.length === 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', textAlign: 'center' }}>
-            <Bot size={48} style={{ opacity: 0.5, marginBottom: '16px' }} />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, color: 'var(--text-muted)', textAlign: 'center' }}>
+            <Bot size={48} style={{ marginBottom: '16px' }} />
             <h4 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>{tr('Let\'s talk!')}</h4>
             <p style={{ fontSize: '14px', maxWidth: '250px' }}>
               {tr('Tell me your ideas, goals, or problems. I can help you figure things out and even create tasks or notes for you.')}
             </p>
             {!apiKey && (
-              <div style={{ marginTop: '20px', background: 'var(--btn-danger-bg)', padding: '8px 16px', borderRadius: '16px', color: 'var(--btn-danger-fg)', fontSize: '12px', fontWeight: 600 }}>
+              <div style={{ marginTop: '20px', background: 'var(--l3)', padding: '8px 16px', borderRadius: 'var(--radius-row)', color: 'var(--l3t)', fontSize: '12px', fontWeight: 600 }}>
                 {tr('Please set your Gemini API Key in Settings first.')}
               </div>
             )}
@@ -108,7 +92,7 @@ const ChatInterface = ({ isPopup = false }) => {
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                background: msg.role === 'user' ? 'var(--item-bg)' : 'var(--accent-blue-wave)',
+                background: msg.role === 'user' ? 'var(--h-panel)' : 'var(--item-bg)',
                 color: 'var(--text-main)',
                 display: 'flex',
                 alignItems: 'center',
@@ -118,14 +102,12 @@ const ChatInterface = ({ isPopup = false }) => {
               }}>
                 {msg.role === 'user' ? <User size={16} /> : <Bot size={16} />}
               </div>
-              <div style={{
+              <div className="ai-chat-message" style={{
                 background: msg.role === 'user' ? 'var(--item-bg-hover)' : 'var(--solid-card-bg)',
                 padding: '12px 16px',
                 borderRadius: '16px',
                 borderTopRightRadius: msg.role === 'user' ? '4px' : '16px',
                 borderTopLeftRadius: msg.role === 'model' ? '4px' : '16px',
-                boxShadow: 'var(--shadow-soft)',
-                maxWidth: '80%',
                 fontSize: '14px',
                 lineHeight: '1.5',
                 color: 'var(--text-main)',
@@ -161,7 +143,7 @@ const ChatInterface = ({ isPopup = false }) => {
               width: '32px',
               height: '32px',
               borderRadius: '50%',
-              background: 'var(--accent-blue-wave)',
+              background: 'var(--item-bg)',
               color: 'var(--text-main)',
               display: 'flex',
               alignItems: 'center',
@@ -175,7 +157,7 @@ const ChatInterface = ({ isPopup = false }) => {
               padding: '12px 16px',
               borderRadius: '16px',
               borderTopLeftRadius: '4px',
-              boxShadow: 'var(--shadow-soft)',
+              border: '1px solid var(--card-border)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
@@ -191,7 +173,7 @@ const ChatInterface = ({ isPopup = false }) => {
       </div>
 
       {/* Input */}
-      <div style={{ padding: '20px', borderTop: '1px solid var(--card-border)', background: 'var(--item-bg)' }}>
+      <div className="ai-chat-compose" style={{ borderTop: '1px solid var(--card-border)', background: 'var(--item-bg)' }}>
         <form onSubmit={handleSend} style={{ display: 'flex', gap: '12px' }}>
           <input 
             type="text" 
