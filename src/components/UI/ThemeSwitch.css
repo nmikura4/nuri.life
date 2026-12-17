@@ -22,8 +22,9 @@
   .theme-switch--corner {
     position: absolute;
     display: block;
-    top: -33px;
-    right: -33px;
+    /* Центры дуги и угла рамки совпадают, зазор под капсулой - 2 px. */
+    top: -35px;
+    right: -35px;
     width: 110px;
     height: 110px;
   }
@@ -48,8 +49,10 @@
   stroke-width: 36;
   pointer-events: stroke;
 }
+/* В зоне нажатия сохраняем все 36 px у верхнего края окна. */
+.theme-switch--corner .theme-switch__hit { transform: translate(-2px, 2px); }
 .theme-switch:focus-visible { outline: none; }
-.theme-switch__focus { stroke: var(--text-main); stroke-width: 30; opacity: 0; }
+.theme-switch__focus { stroke: var(--h-muted); stroke-width: 30; opacity: 0; }
 .theme-switch:focus-visible .theme-switch__focus { opacity: 1; }
 .theme-switch__rim { stroke: var(--theme-switch-rim); stroke-width: 22; }
 .theme-switch__groove {
@@ -69,16 +72,18 @@
 
 .theme-switch__stage { filter: drop-shadow(3px 5px 5px var(--theme-switch-shadow)); }
 .theme-switch__capsule {
+  --theme-capsule-highlight: var(--theme-switch-highlight);
+  --theme-capsule-glass: var(--theme-switch-glass);
   position: absolute;
   top: 0;
   left: 0;
-  width: 34px;
-  height: 24px;
+  width: 42px;
+  height: 28px;
   border: 1px solid var(--theme-switch-edge);
   border-radius: 999px;
   background:
-    radial-gradient(ellipse at 15% 4%, var(--theme-switch-highlight), transparent 57%),
-    var(--theme-switch-glass);
+    radial-gradient(ellipse at 15% 4%, var(--theme-capsule-highlight), transparent 57%),
+    var(--theme-capsule-glass);
   box-shadow: inset 0 -2px 5px var(--theme-switch-edge);
   offset-path: path("M24 18 H60");
   offset-distance: 0%;
@@ -92,7 +97,7 @@
 .theme-switch__capsule::before {
   content: "";
   position: absolute;
-  inset: 4px 2px 4px 17px;
+  inset: 4px 2px 4px 22px;
   border-radius: 50%;
   background-color: var(--theme-switch-glow);
   filter: blur(4px);
@@ -103,15 +108,25 @@
   left: 1px;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   color: var(--h-ink);
-  background: linear-gradient(145deg, var(--theme-switch-highlight), var(--theme-switch-glass) 72%);
+  background: linear-gradient(145deg, var(--theme-capsule-highlight), var(--theme-capsule-glass) 72%);
   box-shadow: inset 0 0 0 1px var(--theme-switch-edge), 1px 2px 4px var(--theme-switch-shadow);
 }
 
 /* Цвета градиентов интерполируются на самих поверхностях. */
+@property --theme-capsule-highlight {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --theme-capsule-glass {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 @property --theme-page-halo {
   syntax: "<color>";
   inherits: false;
@@ -143,8 +158,24 @@ body:has(.app-container > .theme-switch--corner) {
     --theme-switch-duration: 500ms;
     --theme-switch-easing: cubic-bezier(.2, .75, .25, 1);
   }
+  .theme-switching :is(.theme-switch__rim, .theme-switch__groove, .theme-switch__focus) {
+    transition: stroke var(--theme-switch-duration) var(--theme-switch-easing);
+  }
+  .theme-switching .theme-switch__stage {
+    transition: filter var(--theme-switch-duration) var(--theme-switch-easing);
+  }
   .theme-switching .theme-switch__capsule {
-    transition: offset-distance var(--theme-switch-duration) var(--theme-switch-easing);
+    transition:
+      offset-distance var(--theme-switch-duration) var(--theme-switch-easing),
+      --theme-capsule-highlight var(--theme-switch-duration) var(--theme-switch-easing),
+      --theme-capsule-glass var(--theme-switch-duration) var(--theme-switch-easing),
+      border-color var(--theme-switch-duration) var(--theme-switch-easing),
+      box-shadow var(--theme-switch-duration) var(--theme-switch-easing);
+  }
+  .theme-switching .theme-switch__knob {
+    transition:
+      color var(--theme-switch-duration) var(--theme-switch-easing),
+      box-shadow var(--theme-switch-duration) var(--theme-switch-easing);
   }
   .theme-switching .theme-switch__capsule::before {
     transition: background-color var(--theme-switch-duration) var(--theme-switch-easing);
