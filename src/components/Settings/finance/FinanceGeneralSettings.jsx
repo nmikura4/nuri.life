@@ -28,7 +28,7 @@ const BalanceInput = ({ Icon, label, labelColor, value, onChange, onSave, curren
         onChange={(e) => onChange(e.target.value)}
         onBlur={onSave}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSave(); } }}
-        style={{ width: '100%', padding: '8px 48px 8px 14px', fontSize: '14px', boxSizing: 'border-box' }}
+        style={{ width: '100%', padding: '8px 48px 8px 14px', boxSizing: 'border-box' }}
       />
       <span style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', pointerEvents: 'none' }}>
         {currency}
@@ -39,7 +39,7 @@ const BalanceInput = ({ Icon, label, labelColor, value, onChange, onSave, curren
 
 /** Валюта и начальные остатки карты и наличных. `fs` — результат useFinanceSettings. */
 const FinanceGeneralSettings = ({ fs }) => (
-  <div style={{ background: 'var(--item-bg)', padding: '20px', borderRadius: '20px', boxShadow: 'var(--shadow-soft)' }}>
+  <div className="settings-panel">
     <div className="responsive-grid-2">
       {/* Currency Settings */}
       <div>
@@ -61,7 +61,7 @@ const FinanceGeneralSettings = ({ fs }) => (
         <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 14px 0' }}>{tr('Starting balance in accounts before tracking')}</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '340px' }}>
           <BalanceInput Icon={CreditCard} label={tr('Card')} labelColor="var(--text-blue)" value={fs.initialCardBalanceInput} onChange={fs.setInitialCardBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
-          <BalanceInput Icon={Banknote} label={tr('Cash')} labelColor="var(--text-ok, #10b981)" value={fs.initialCashBalanceInput} onChange={fs.setInitialCashBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
+          <BalanceInput Icon={Banknote} label={tr('Cash')} labelColor="var(--text-ok)" value={fs.initialCashBalanceInput} onChange={fs.setInitialCashBalanceInput} onSave={fs.handleSaveInitialBalances} currency={fs.currency} />
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2px' }}>
             <button 

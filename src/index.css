@@ -464,6 +464,24 @@ body.dark-theme .note-text-card { --text-muted: color-mix(in srgb, var(--h-muted
   --habit-heat-mid: color-mix(in srgb, var(--text-blue) 60%, var(--item-bg));
   --habit-heat-high: color-mix(in srgb, var(--text-blue) 80%, var(--item-bg));
 }
+.settings-panel {
+  min-width: 0; padding: clamp(14px, 2.5vw, 24px); overflow-wrap: anywhere;
+  background: var(--card-fill); border: 1px solid var(--card-border); border-radius: var(--radius-card);
+}
+.settings-tabs {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  background: var(--item-bg); border: 1px solid var(--card-border); border-radius: var(--radius-control);
+}
+.settings-tabs .pill-btn { border-color: transparent; }
+.settings-item { min-width: 0; border: 1px solid var(--card-border); }
+.settings-item button, .settings-collapse, .icon-picker-clear {
+  min-width: 36px; min-height: 36px; align-items: center; justify-content: center;
+}
+.settings-item button:disabled { background: var(--h-panel); color: var(--text-muted); border-radius: 8px; }
+@media (max-width: 600px) {
+  .settings-category-edit { flex-wrap: wrap; }
+  .settings-category-edit input[type="text"] { min-width: 116px; }
+}
 /* Цвета сфер главной (N59): номер 1..8 выбирается в настройках, по умолчанию - по порядку проекта */
 :root{--sphere-1:#5f9a7c;--sphere-2:#c99a45;--sphere-3:#6f8cc9;--sphere-4:#9a7cc4;--sphere-5:#d27565;--sphere-6:#4f9c9c;--sphere-7:#c26f93;--sphere-8:#7d8696}
 body.dark-theme{--sphere-1:#79c39d;--sphere-2:#e2b65e;--sphere-3:#8eaaeb;--sphere-4:#b79be3;--sphere-5:#ec8f7f;--sphere-6:#6cc0c0;--sphere-7:#e08db1;--sphere-8:#a3adbd}

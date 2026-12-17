@@ -3,7 +3,6 @@ import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import { SPHERE_COLORS, sphereColorIndex, safePhotoUrl } from '../../utils/lifeDashboard';
 import { tr } from '../../i18n';
 
-const box = { background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' };
 const label = { display: 'block', fontSize: '14px', fontWeight: 600, marginBottom: '8px' };
 const hint = { fontSize: '12px', color: 'var(--text-muted)', margin: '6px 0 0' };
 
@@ -33,7 +32,7 @@ const DashboardSettings = ({ projects = [], dashboard = {}, onSave }) => {
   const setColor = (project, n) => onSave({ sphereColors: { ...(dashboard.sphereColors || {}), [project]: n } });
 
   return (
-    <div style={box}>
+    <div className="settings-panel">
       <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('Главная страница')}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
         <div>
@@ -72,7 +71,7 @@ const DashboardSettings = ({ projects = [], dashboard = {}, onSave }) => {
                           key={n} type="button" role="radio" aria-checked={current === n} aria-label={tr('Цвет {n}', { n })}
                           onClick={() => setColor(p, n)}
                           style={{
-                            width: '26px', height: '26px', borderRadius: '50%', cursor: 'pointer', padding: 0,
+                            width: '36px', height: '36px', borderRadius: '50%', cursor: 'pointer', padding: 0,
                             background: `var(--sphere-${n})`,
                             border: current === n ? '3px solid var(--text-main)' : '3px solid transparent',
                             boxShadow: current === n ? '0 0 0 2px var(--solid-card-bg) inset' : 'none',

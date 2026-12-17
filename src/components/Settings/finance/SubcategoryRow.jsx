@@ -6,11 +6,11 @@ import { tr } from '../../../i18n';
 /** Подкатегория: значок и название или поля правки; перетаскивается внутри своей категории. */
 const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
   <div 
+    className="settings-item"
     {...ed.subcatDragProps(sub, cat)}
     style={{ 
       display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
       background: ed.draggingSubcatId === sub.id ? 'var(--item-bg)' : 'var(--solid-card-bg)', 
-      opacity: ed.draggingSubcatId === sub.id ? 0.5 : 1,
       borderTop: ed.dragOverSubcatTargetId === sub.id ? '2px solid var(--accent-blue)' : '2px solid transparent',
       padding: '6px 12px', borderRadius: '10px', boxShadow: 'var(--shadow-soft)',
       transition: 'all 0.2s ease', cursor: 'grab'
@@ -37,7 +37,7 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
             value={ed.editSubcatName}
             onChange={(e) => ed.setEditSubcatName(e.target.value)}
             className="neu-input"
-            style={{ flex: 1, padding: '6px 12px', minHeight: '32px' }}
+            style={{ flex: 1, padding: '6px 12px' }}
           />
           <button onClick={() => ed.saveEditSubcat(cat, sub.id)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer' }}>
             <Check size={18} />

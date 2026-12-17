@@ -20,7 +20,7 @@ const LANGUAGE_NAMES = { ru: 'Русский', en: 'English' };
 
 /** Язык интерфейса (N69). Пока не выбран - русский */
 const LanguageSettings = ({ onChange }) => (
-  <div style={{ background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
+  <div className="settings-panel">
     <h2 id="settings-language" style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>Язык / Language</h2>
     <div role="group" aria-labelledby="settings-language" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
       {Object.entries(LANGUAGE_NAMES).map(([code, name]) => (
@@ -93,13 +93,13 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
   };
 
   return (
-    <div style={{ background: 'var(--item-bg)', padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-soft)' }}>
+    <div className="settings-panel">
       <div 
         onClick={() => setIsOpen(!isOpen)} 
         style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
       >
         <h2 style={{ fontSize: '18px', fontWeight: 600 }}>{title}</h2>
-        <button style={{ background: 'none', border: 'none', color: 'var(--text-main)', display: 'flex', alignItems: 'center' }}>
+        <button className="settings-collapse" style={{ background: 'none', border: 'none', color: 'var(--text-main)', display: 'flex', alignItems: 'center' }}>
           {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
       </div>
@@ -127,8 +127,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
               items.map((item, index) => (
                 <div className="settings-item" key={item} style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  background: 'var(--item-bg-hover)', padding: '8px 14px', borderRadius: '12px',
-                  boxShadow: 'var(--shadow-inner)'
+                  background: 'var(--item-bg-hover)', padding: '8px 10px', borderRadius: 'var(--radius-row)'
                 }}>
                   {editingItem === item ? (
                     <FocusBox onKeyDown={(e) => { if (e.key === 'Escape') cancelEdit(); }} style={{ display: 'flex', gap: '8px', flex: 1, marginRight: '12px', alignItems: 'center' }}>
@@ -138,7 +137,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                         onChange={(e) => setEditValue(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(item); }}
                         className="neu-input"
-                        style={{ flex: 1, padding: '6px 12px', minHeight: '32px', fontSize: '14px' }}
+                        style={{ flex: 1, padding: '6px 12px' }}
                       />
                       <button onClick={() => saveEdit(item)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}>
                         <Check size={18} />
@@ -154,7 +153,7 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                         <button 
                           onClick={() => moveItem(index, 'up')}
                           disabled={index === 0}
-                          style={{ background: 'none', border: 'none', color: index === 0 ? 'transparent' : 'var(--text-muted)', cursor: index === 0 ? 'default' : 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: index === 0 ? 'default' : 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           title={tr('Move up')}
                         >
                           <ArrowUp size={15} />
@@ -162,21 +161,21 @@ export const ListManager = ({ title, items, setItems, onRename, onDelete, placeh
                         <button 
                           onClick={() => moveItem(index, 'down')}
                           disabled={index === items.length - 1}
-                          style={{ background: 'none', border: 'none', color: index === items.length - 1 ? 'transparent' : 'var(--text-muted)', cursor: index === items.length - 1 ? 'default' : 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: index === items.length - 1 ? 'default' : 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           title={tr('Move down')}
                         >
                           <ArrowDown size={15} />
                         </button>
                         <button 
                           onClick={() => startEdit(item)}
-                          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           title={tr('Edit')}
                         >
                           <Edit2 size={15} />
                         </button>
                         <button 
                           onClick={async () => { if (await confirm(tr('Delete "{name}"?', { name: showItem(item) }))) onDelete(item); }}
-                          style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px', minWidth: '30px', minHeight: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                           title={tr('Delete')}
                         >
                           <Trash2 size={15} />
@@ -248,28 +247,28 @@ const SettingsView = ({
       <GlassCard className="responsive-card" style={{ padding: 'clamp(20px, 3.5vw, 40px)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
           <h1 style={{ fontSize: '26px', fontWeight: 700 }}>{tr('Settings')}</h1>
-          <div style={{ display: 'flex', gap: '6px', background: 'var(--item-bg)', padding: '4px', borderRadius: '20px', boxShadow: 'var(--shadow-inner)', flexWrap: 'wrap' }}>
+          <div className="settings-tabs">
             <button 
               onClick={() => setActiveSettingsTab('general')}
-              style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'general' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'general' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'general' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
+              className={activeSettingsTab === 'general' ? 'pill-btn primary' : 'pill-btn'}
             >
               {tr('General')}
             </button>
             <button 
               onClick={() => setActiveSettingsTab('tasks')}
-              style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'tasks' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'tasks' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'tasks' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
+              className={activeSettingsTab === 'tasks' ? 'pill-btn primary' : 'pill-btn'}
             >
               {tr('Tasks')}
             </button>
             <button 
               onClick={() => setActiveSettingsTab('finances')}
-              style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'finances' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'finances' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'finances' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
+              className={activeSettingsTab === 'finances' ? 'pill-btn primary' : 'pill-btn'}
             >
               {tr('Finances')}
             </button>
             <button 
               onClick={() => setActiveSettingsTab('people')}
-              style={{ padding: '7px 14px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: activeSettingsTab === 'people' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: activeSettingsTab === 'people' ? 600 : 400, color: 'var(--text-main)', boxShadow: activeSettingsTab === 'people' ? 'var(--shadow-card)' : 'none', transition: 'all 0.3s ease', fontSize: '13px' }}
+              className={activeSettingsTab === 'people' ? 'pill-btn primary' : 'pill-btn'}
             >
               {tr('People')}
             </button>
@@ -282,7 +281,7 @@ const SettingsView = ({
 
             {onSaveDashboard && <DashboardSettings projects={projects} dashboard={dashboard} onSave={onSaveDashboard} />}
 
-            <div style={{ background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
+            <div className="settings-panel">
               <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('Profile Avatar')}</h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                 {avatarUrl ? (
@@ -304,7 +303,7 @@ const SettingsView = ({
               </div>
             </div>
 
-            <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
+            <div className="settings-panel">
               <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('AI Coach Integration')}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <label style={{ fontSize: '14px', fontWeight: 600 }}>Google Gemini API Key</label>
@@ -319,7 +318,7 @@ const SettingsView = ({
               </div>
             </div>
 
-            <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
+            <div className="settings-panel">
               <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('Data Management')}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>{tr('Export your tasks, notes, habits, finances, categories, settings and AI chat (the AI key, attached files and links to them are not included; importing keeps the attachments already in your account).')}</p>
@@ -362,7 +361,7 @@ const SettingsView = ({
                 </p>
                 <label
                   className="pill-btn"
-                  style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px', opacity: importing ? 0.6 : 1, pointerEvents: importing ? 'none' : 'auto' }}
+                  style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: importing ? 'none' : 'auto' }}
                 >
                   <ArrowUp size={18} /> {importing ? tr('Importing…') : tr('Import Data (JSON)')}
                   <input
@@ -418,7 +417,7 @@ const SettingsView = ({
 
         {activeSettingsTab === 'tasks' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
-            <div style={{ background: 'var(--item-bg)', padding: '20px 30px', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' }}>
+            <div className="settings-panel">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
                 <Clock size={20} color="var(--text-blue)" />
                 <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>{tr('Calendar Display Hours')}</h2>

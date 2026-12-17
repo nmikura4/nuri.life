@@ -8,7 +8,7 @@ import { tr } from '../../../i18n';
 // Шапка категории в режиме правки: значок, название, бюджет (у расходов)
 const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
   <FocusBox style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+    <div className="settings-category-edit" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
       <button 
         type="button"
         onClick={() => openIconPicker({
@@ -27,7 +27,7 @@ const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
         value={ed.editCatName}
         onChange={(e) => ed.setEditCatName(e.target.value)}
         className="neu-input"
-        style={{ flex: 1, padding: '6px 10px', minHeight: '32px', fontSize: '14px' }}
+        style={{ flex: 1, padding: '6px 10px' }}
       />
       {cat.type === 'expense' && (
         <input 
@@ -36,7 +36,7 @@ const CategoryEditRow = ({ cat, ed, openIconPicker }) => (
           onChange={(e) => ed.setEditCatBudget(e.target.value)}
           className="neu-input"
           placeholder={tr('Budget')}
-          style={{ width: '115px', padding: '6px 12px', minHeight: '32px', fontSize: '14px', boxSizing: 'border-box' }}
+          style={{ width: '115px', padding: '6px 12px', boxSizing: 'border-box' }}
         />
       )}
       <button onClick={() => ed.saveEdit(cat)} style={{ background: 'none', border: 'none', color: 'var(--text-blue)', cursor: 'pointer', padding: '4px' }}>
@@ -102,7 +102,7 @@ const NewSubcategoryForm = ({ cat, ed, openIconPicker }) => (
         placeholder={tr('Add subcategory...')} 
         value={ed.newSubcatName[cat.id] || ''}
         onChange={(e) => ed.setNewSubcatName(p => ({ ...p, [cat.id]: e.target.value }))}
-        style={{ flex: 1, padding: '8px 12px', minHeight: '32px', fontSize: '14px' }}
+        style={{ flex: 1, padding: '8px 12px' }}
       />
       <button type="submit" className="pill-btn primary" style={{ padding: '6px 12px', fontSize: '13px' }}>
         {tr('Add')}
@@ -119,7 +119,6 @@ const CategoryItem = ({ cat, list, ed, openIconPicker }) => (
     style={{
       display: 'flex', flexDirection: 'column',
       background: ed.draggingCatId === cat.id ? 'var(--card-bg)' : 'var(--item-bg-hover)',
-      opacity: ed.draggingCatId === cat.id ? 0.5 : 1,
       borderTop: ed.dragOverCatTargetId === cat.id ? '2px solid var(--accent-blue)' : '2px solid transparent',
       padding: '8px 14px', borderRadius: '12px',
       boxShadow: 'var(--shadow-inner)',
@@ -131,7 +130,7 @@ const CategoryItem = ({ cat, list, ed, openIconPicker }) => (
       : <CategoryHeader cat={cat} ed={ed} />}
 
     {ed.expandedCats[cat.id] && !ed.editingCatId && (
-      <div style={{ marginTop: '10px', paddingLeft: '32px', borderLeft: '2px solid var(--card-border)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ marginTop: '10px', paddingLeft: '8px', borderLeft: '2px solid var(--card-border)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {(cat.subcategories || []).sort((a, b) => (a.order || 0) - (b.order || 0)).map(sub => (
           <SubcategoryRow key={sub.id} sub={sub} cat={cat} ed={ed} openIconPicker={openIconPicker} />
         ))}
