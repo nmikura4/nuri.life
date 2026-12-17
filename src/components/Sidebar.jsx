@@ -94,6 +94,7 @@ const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
         {canView(user, 'tasks') && <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />}
         {canView(user, 'finances') && <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />}
         {canView(user, 'notes') && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />}
+        {!isOwner && canView(user, 'habits') && <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" />}
         
         <div ref={menuRef} style={{ position: 'relative', flex: 1, display: 'flex', justifyContent: 'center' }}>
           <TooltipButton label={tr('More')} icon={Menu} onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)} color={isMoreMenuOpen ? "var(--accent-blue)" : "currentColor"} />
@@ -116,10 +117,10 @@ const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
               zIndex: 101,
               animation: 'slideUp 0.2s ease'
             }}>
-              {canView(user, 'habits') && <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" onClick={() => setIsMoreMenuOpen(false)} />}
+              {isOwner && <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" onClick={() => setIsMoreMenuOpen(false)} />}
               {isOwner && <TooltipButton label={tr('AI Coach')} icon={Brain} to="/ai" onClick={() => setIsMoreMenuOpen(false)} />}
               {isOwner && <TooltipButton label={tr('Settings')} icon={Settings} to="/settings" onClick={() => setIsMoreMenuOpen(false)} />}
-              <div style={{ width: '100%', height: '1px', background: 'var(--card-border)', margin: '5px 0' }}></div>
+              {isOwner && <div style={{ width: '100%', height: '1px', background: 'var(--card-border)', margin: '5px 0' }}></div>}
               <TooltipButton label={tr('Logout')} icon={LogOut} onClick={() => { setIsMoreMenuOpen(false); onLogout(); }} color="var(--accent-coral)" />
             </div>
           )}

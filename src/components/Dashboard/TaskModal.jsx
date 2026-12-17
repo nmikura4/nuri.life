@@ -410,12 +410,12 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
 
   return (
     <>
-      <FocusBox ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
+      <FocusBox ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={!access.canEdit ? tr('View only') : task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
         <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
           <GlassCard className="responsive-card task-form-card" style={{ padding: '16px 24px 24px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(var(--visible-h, 100dvh) - 30px))', overflowY: 'auto', overscrollBehavior: 'contain' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h2 style={{ fontSize: '22px', fontWeight: 700, margin: 0 }}>
-                {task ? tr('Edit Task') : tr('New Task')}
+                {!access.canEdit ? tr('View only') : task ? tr('Edit Task') : tr('New Task')}
               </h2>
               <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
                 <X size={22} />
@@ -661,10 +661,10 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                     {tr('Delete')}
                   </button>
                 )}
-                <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
+                <button type="button" className="pill-btn" onClick={onClose}>{access.canEdit ? tr('Cancel') : tr('Close')}</button>
                 {access.canEdit
                   ? <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Task')}</button>
-                  : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
+                  : null}
               </div>
             </form>
           </GlassCard>

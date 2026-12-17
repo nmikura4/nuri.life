@@ -418,7 +418,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   }
 
   return (
-    <FocusBox className="modal-overlay" onClick={handleSoftClose} role="dialog" aria-modal="true" aria-label={note ? tr('Edit Note') : tr('New Note')} style={{ zIndex }}>
+    <FocusBox className="modal-overlay" onClick={handleSoftClose} role="dialog" aria-modal="true" aria-label={!access.canEdit ? tr('View only') : note ? tr('Edit Note') : tr('New Note')} style={{ zIndex }}>
       <GlassCard 
         style={{ 
           margin: 'auto',
@@ -443,7 +443,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-            {note ? tr('Edit Note') : tr('New Note')}
+            {!access.canEdit ? tr('View only') : note ? tr('Edit Note') : tr('New Note')}
           </h2>
           <button 
             onClick={handleSoftClose} 
@@ -599,10 +599,10 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             </button>
           )}
           <div style={{ display: 'flex', gap: '10px' }}>
-            <button type="button" onClick={handleCancel} className="pill-btn">{tr('Cancel')}</button>
+            <button type="button" onClick={handleCancel} className="pill-btn">{access.canEdit ? tr('Cancel') : tr('Close')}</button>
             {access.canEdit
               ? <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save')}</button>
-              : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
+              : null}
           </div>
         </div>
       </GlassCard>

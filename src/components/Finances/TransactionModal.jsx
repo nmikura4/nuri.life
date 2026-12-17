@@ -223,13 +223,13 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
   const subcategories = [...(selectedCategory?.subcategories || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
 
   return (
-    <FocusBox className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={transaction ? tr('Edit Transaction') : tr('New Transaction')}>
+    <FocusBox className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={!canEdit ? tr('View only') : transaction ? tr('Edit Transaction') : tr('New Transaction')}>
       <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
         <GlassCard className="responsive-card" style={{ padding: '24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>
-                {transaction ? tr('Edit Transaction') : tr('New Transaction')}
+                {!canEdit ? tr('View only') : transaction ? tr('Edit Transaction') : tr('New Transaction')}
               </h2>
               <div style={{ display: 'flex', gap: '4px', background: 'var(--item-bg)', padding: '4px', borderRadius: '20px' }}>
                 <button type="button" onClick={() => handleTypeChange('expense')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'expense' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'expense' ? 600 : 500, fontSize: '13px', color: formData.type === 'expense' ? 'var(--text-coral)' : 'var(--text-main)', boxShadow: formData.type === 'expense' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
@@ -467,10 +467,10 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px' }}>
-              <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
+              <button type="button" className="pill-btn" onClick={onClose}>{canEdit ? tr('Cancel') : tr('Close')}</button>
               {canEdit ? <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving}>
                 {isSaving ? tr('Saving…') : transaction ? tr('Save Changes') : tr('Add Transaction')}
-              </button> : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
+              </button> : null}
             </div>
           </form>
         </GlassCard>
