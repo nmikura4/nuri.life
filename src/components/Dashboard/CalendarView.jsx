@@ -163,7 +163,9 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
             padding: '4px', 
             borderRadius: '24px', 
             boxShadow: 'var(--shadow-inner)',
-            gap: '4px'
+            gap: '4px',
+            flexWrap: 'wrap',
+            border: '1px solid var(--card-border)'
           }}>
             {VIEW_MODES.map(({ id, label, Icon }) => (
               <button 
@@ -198,11 +200,10 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <input
             type="date"
-            className="calendar-date-picker"
+            className="calendar-date-picker neu-input"
             aria-label={tr('Перейти к дате')}
             value={localDateStr(viewMode === 'month' ? currentDate : selectedDate)}
             onChange={(e) => handlePickDate(e.target.value)}
-            style={{ height: '38px', padding: '0 10px', borderRadius: '19px', border: '1px solid var(--card-border)', background: 'var(--item-bg)', color: 'var(--text-main)', boxShadow: 'var(--shadow-inner)', font: 'inherit', fontSize: '13px' }}
           />
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <button onClick={handlePrev} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }} aria-label={viewMode === 'week' ? tr('Предыдущая неделя') : viewMode === 'day' ? tr('Предыдущий день') : tr('Предыдущий месяц')}>
@@ -244,7 +245,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
         />
       ) : (
         <GlassCard className="calendar-grid-card" style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <div className="calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px', marginBottom: '10px', textAlign: 'center', fontWeight: 600, color: 'var(--text-muted)' }}>
+          <div className="calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '8px', marginBottom: '10px', textAlign: 'center', fontWeight: 600, color: 'var(--text-muted)' }}>
             {WEEKDAYS.map((d, i) => (
               <div key={i}>
                 <span className="weekday-full">{tr(d.full)}</span>
@@ -253,7 +254,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
             ))}
           </div>
           
-          <div className="calendar-month-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px', flex: 1, gridAutoRows: 'minmax(110px, 1fr)' }}>
+          <div className="calendar-month-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '8px', flex: 1, gridAutoRows: 'minmax(110px, 1fr)' }}>
             {days.map((day, idx) => {
               if (!day) return <div key={`empty-${idx}`} className="calendar-cell-empty" style={{ background: 'var(--item-bg)', opacity: 0.3, borderRadius: '12px' }}></div>;
               
@@ -267,7 +268,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                   className="calendar-day-cell" 
                   onClick={() => handleSelectDay(day)}
                   style={{ 
-                    background: isToday ? 'rgba(164, 201, 229, 0.15)' : 'var(--item-bg)', 
+                    background: isToday ? 'var(--h-panel)' : 'var(--item-bg)',
                     border: isToday ? '2px solid var(--accent-blue)' : '2px solid transparent',
                     borderRadius: '12px', 
                     padding: '8px',
@@ -307,7 +308,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                         onAddTask(dateStr);
                       }} 
                       className="calendar-add-task-btn" 
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px', opacity: 0.6 }} 
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px' }}
                       title={tr('Add task')}
                     >
                       <Plus size={14} />
@@ -335,7 +336,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                           textOverflow: 'ellipsis',
                           boxShadow: 'var(--shadow-inner)',
                           textDecoration: task.status === doneStatus ? 'line-through' : 'none',
-                          opacity: task.status === doneStatus ? 0.6 : 1,
+                          color: task.status === doneStatus ? 'var(--text-muted)' : 'var(--text-main)',
                           borderLeft: `3px solid ${task.priority === 'high' ? 'var(--accent-coral)' : task.priority === 'medium' ? 'var(--accent-peach)' : 'var(--accent-blue)'}`,
                           display: 'flex',
                           alignItems: 'center',
@@ -343,9 +344,9 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
                         }}
                       >
                         {task.startTime && task.deadlineTime ? (
-                          <span style={{ fontSize: '10px', opacity: 0.8, fontWeight: 700, flexShrink: 0 }}>{task.startTime}-{task.deadlineTime}</span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700, flexShrink: 0 }}>{task.startTime}-{task.deadlineTime}</span>
                         ) : (task.startTime || task.deadlineTime) ? (
-                          <span style={{ fontSize: '10px', opacity: 0.8, fontWeight: 700, flexShrink: 0 }}>{task.startTime || task.deadlineTime}</span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700, flexShrink: 0 }}>{task.startTime || task.deadlineTime}</span>
                         ) : null}
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><MiaMark item={task} before />{task.title}</span>
                       </div>

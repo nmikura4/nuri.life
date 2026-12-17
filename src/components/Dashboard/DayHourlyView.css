@@ -1,16 +1,15 @@
 /* Вид «День» (N58): фон карточек по теме и раскладка узких и коротких карточек */
 .day-card {
-  --day-card-bg: linear-gradient(135deg, rgba(238, 229, 213, 0.92), rgba(225, 213, 193, 0.78));
-  --day-card-border: rgba(196, 178, 150, 0.6);
-  background: var(--day-card-bg);
-  border: 1px solid var(--day-card-border);
+  background: var(--solid-card-bg);
+  border: 1px solid var(--card-border);
   border-left: 4px solid var(--tone);
 }
-body.dark-theme .day-card {
-  --day-card-bg: color-mix(in srgb, var(--tone) 24%, var(--solid-card-bg));
-  --day-card-border: var(--card-border);
-}
 .day-card.is-done { background: var(--item-bg); }
+.quarter-slot-bg { transition: background .15s ease; }
+.quarter-slot-bg:hover { background: var(--item-bg-hover); }
+@media (max-width: 900px) {
+  .all-day-task-chip { min-height: 36px; }
+}
 
 .day-event {
   container-type: inline-size;

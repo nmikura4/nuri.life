@@ -8,12 +8,14 @@
   padding: 10px;
   border-radius: 24px;
   min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
 .wk-scroll {
   overflow: auto;
+  min-width: 0;
   max-height: calc(100dvh - 150px);
   min-height: 360px;
   border-radius: 18px;
@@ -72,9 +74,7 @@
 .wk-day-name { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); }
 .wk-day-date { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .wk-day-head.is-today { background: var(--btn-solid-bg); color: var(--btn-solid-fg); }
-.wk-day-head.is-today .wk-day-name { color: var(--btn-solid-fg); opacity: 0.8; }
-body.dark-theme .wk-day-head.is-today .wk-day-name { opacity: 1; }
-body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
+.wk-day-head.is-today .wk-day-name { color: var(--btn-solid-fg); }
 
 /* Задачи без времени */
 .wk-allday-label {
@@ -117,7 +117,7 @@ body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.wk-chip.is-done { opacity: 0.55; text-decoration: line-through; }
+.wk-chip.is-done { background: var(--item-bg); color: var(--text-muted); text-decoration: line-through; }
 
 /* Шкала часов: sticky слева */
 .wk-hours {
@@ -174,7 +174,7 @@ body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
   transition: transform 0.15s ease;
 }
 .wk-event:hover { transform: translateY(-1px); z-index: 3; }
-.wk-event.is-done { opacity: 0.55; }
+.wk-event.is-done { background: var(--item-bg); color: var(--text-muted); }
 .wk-event.is-done .wk-event-title { text-decoration: line-through; }
 .wk-event-title {
   max-width: 100%;
@@ -190,7 +190,7 @@ body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
 /* Пересекаются - колонки узкие: название одной строкой с многоточием, а не по буквам */
 .wk-event.is-narrow .wk-event-title { display: block; white-space: nowrap; text-overflow: ellipsis; }
 .wk-event.is-narrow .wk-event-project { display: none; }
-.wk-event-time { font-size: 10.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wk-event-time { font-size: 10.5px; font-weight: 600; color: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wk-event-project {
   max-width: 100%;
   margin-top: auto;
@@ -222,7 +222,6 @@ body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
   right: 0;
   height: 0;
   border-top: 1.5px dashed var(--text-main);
-  opacity: 0.85;
 }
 .wk-now-label {
   position: sticky;
@@ -232,8 +231,8 @@ body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
   margin-top: -1px;
   padding: 2px 7px;
   border-radius: 8px;
-  background: var(--btn-danger-bg);
-  color: var(--btn-solid-fg);
+  background: var(--l3);
+  color: var(--l3t);
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -253,6 +252,7 @@ body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
   .week-schedule-card { --wk-time-col: 44px; --wk-day-min: 108px; --wk-gap: 4px; padding: 6px; border-radius: 18px; }
   .wk-scroll { max-height: calc(100dvh - 200px); }
   .wk-day-date { font-size: 13px; }
+  .wk-chip { min-height: 36px; }
   .wk-hour-label { font-size: 10px; right: 4px; }
   .wk-now-label { font-size: 10px; padding: 2px 4px; }
 }

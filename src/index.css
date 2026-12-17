@@ -29,7 +29,7 @@
   --error-text: var(--h-late); --error-card: var(--h-surface); --error-line: var(--h-edge);
   --error-soft: var(--h-panel); --error-shadow: var(--shadow-modal); --error-btn: var(--btn-solid-bg);
   --overlay: rgb(20 26 30 / .55); --check-bg: var(--h-surface); --ring-track: var(--h-line);
-  --highlight-color: var(--h-edge); --quarter-op: .9;
+  --highlight-color: var(--h-edge);
   --photo-bg: #26303a; --photo-ink: #fff;
   --photo-gradient: linear-gradient(180deg, rgb(0 0 0 / .05), rgb(0 0 0 / .68) 72%);
   --photo-text-shadow: 0 1px 8px rgb(0 0 0 / .4);
@@ -194,9 +194,6 @@ html body:has(.app-container) { background: radial-gradient(ellipse at 8% 0%, va
 ::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
 .custom-scroll::-webkit-scrollbar-track,
 .hourly-timeline-card::-webkit-scrollbar-track{margin:24px 0}
-.quarter-slot-bg{transition:background .15s ease,box-shadow .15s ease}
-.quarter-slot-bg:hover{background:rgba(160, 145, 120, 0.14)!important;box-shadow:inset 0 0 0 1px rgba(160, 145, 120, 0.2)}
-body.dark-theme .quarter-slot-bg:hover{background:rgba(255, 255, 255, 0.07)!important;box-shadow:inset 0 0 0 1px rgba(255, 255, 255, 0.1)}
 .bg-blobs{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;overflow:hidden}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.6}
 .blob-1{width:400px;height:400px;background:var(--accent-peach);top:-100px;left:-100px}
@@ -260,6 +257,8 @@ body.dark-theme .ql-toolbar.ql-snow .ql-stroke { stroke: var(--text-main) !impor
 body.dark-theme .ql-toolbar.ql-snow .ql-fill { fill: var(--text-main) !important; }
 
 /* Calendar responsive styles */
+.calendar-date-picker.neu-input { width: auto; max-width: 100%; }
+.calendar-add-task-btn { min-width: 36px; min-height: 36px; }
 .weekday-full { display: inline; }
 .weekday-short { display: none; }
 
