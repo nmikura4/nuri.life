@@ -9,6 +9,7 @@ import 'react-quill-new/dist/quill.snow.css';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useAlert } from '../../hooks/useAlert';
 import FileUploader from '../UI/FileUploader';
+import { useAccess } from '../../context/AccessContext';
 import safeStorage from '../../utils/safeStorage';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
@@ -59,6 +60,7 @@ const isEmptyHtml = (html) => !String(html || '').replace(/<(?!img|iframe|video)
 
 const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [], onOpenTask, zIndex }) => {
   const confirm = useConfirm();
+  const access = useAccess('notes');
   const [formData, setFormData] = useState({
     title: '',
     content: '',
@@ -288,14 +290,14 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
   // Если запись не прошла - окно остаётся открытым с текстом (как у Save).
   const handleSoftClose = () => {
     if (savingRef.current) return;
-    if (isDirty) handleSave();
-    else onClose();
+    if (isDirty && access.canEdit) handleSave();
+    else { if (!access.canEdit) dropDraft(); onClose(); }
   };
   useEffect(() => { closeRef.current = handleSoftClose; });
 
   // Cancel - выбросить правки, но только после вопроса
   const handleCancel = async () => {
-    if (isDirty && !(await askConfirm(tr('Discard your changes to this note?')))) return;
+    if (isDirty && access.canEdit && !(await askConfirm(tr('Discard your changes to this note?')))) return;
     dropDraft();
     onClose();
   };
@@ -385,7 +387,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             </label>
 
             <div className="drawing-modal-actions">
-              {note && (
+              {note && access.canDelete && (
                 <button 
                   type="button" 
                   onClick={async () => {
@@ -400,7 +402,9 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 </button>
               )}
               <button type="button" onClick={onClose} className="pill-btn">{tr('Cancel')}</button>
-              <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save & Exit')}</button>
+              {access.canEdit
+                ? <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save & Exit')}</button>
+                : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
             </div>
           </div>
         </div>
@@ -578,7 +582,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: '10px', flexWrap: 'nowrap', gap: '10px' }}>
-          {note && (
+          {note && access.canDelete && (
             <button 
               type="button" 
               onClick={async () => {
@@ -596,7 +600,9 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           )}
           <div style={{ display: 'flex', gap: '10px' }}>
             <button type="button" onClick={handleCancel} className="pill-btn">{tr('Cancel')}</button>
-            <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save')}</button>
+            {access.canEdit
+              ? <button type="button" onClick={handleSave} className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save')}</button>
+              : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
           </div>
         </div>
       </GlassCard>

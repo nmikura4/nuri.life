@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { collection, doc, setDoc, updateDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
-import { db, auth } from '../../firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { db } from '../../firebase';
+import { useAccess } from '../../context/AccessContext';
 import GlassCard from '../UI/GlassCard';
 import HabitModal from './HabitModal';
 import MiaMark from '../UI/MiaMark';
@@ -41,18 +41,13 @@ const getCurrentWeekDays = () => {
 };
 
 
-const HabitsView = () => {
+const HabitsView = ({ user }) => {
   const showAlert = useAlert();
+  const { canEdit } = useAccess('habits');
   const [habits, setHabits] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState(null);
   const [showArchived, setShowArchived] = useState(false);
-  const [user, setUser] = useState(auth.currentUser);
-
-  useEffect(() => {
-    const unsubAuth = onAuthStateChanged(auth, (u) => setUser(u));
-    return () => unsubAuth();
-  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -132,9 +127,9 @@ const HabitsView = () => {
           >
             {showArchived ? tr('Hide Archived') : tr('Show Archived')}
           </button>
-          <button className="pill-btn primary" onClick={handleOpenNewHabit} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', fontSize: '13px' }}>
+          {canEdit && <button className="pill-btn primary" onClick={handleOpenNewHabit} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', fontSize: '13px' }}>
             <Plus size={18} /> {tr('New Habit')}
-          </button>
+          </button>}
         </div>
       </GlassCard>
 
@@ -229,6 +224,7 @@ const HabitsView = () => {
                         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{dayName}</span>
                         <button
                           onClick={() => handleToggleLog(habit, dateStr)}
+                          disabled={!canEdit}
                           style={{
                             width: '32px',
                             height: '32px',
@@ -240,7 +236,7 @@ const HabitsView = () => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            cursor: 'pointer',
+                            cursor: canEdit ? 'pointer' : 'default',
                             transition: 'all 0.2s ease'
                           }}
                         >

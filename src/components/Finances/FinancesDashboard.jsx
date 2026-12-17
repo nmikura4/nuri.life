@@ -9,6 +9,7 @@ import ExpensesPieCard from './dashboard/ExpensesPieCard';
 import TrendsCard from './dashboard/TrendsCard';
 import BudgetsCard from './dashboard/BudgetsCard';
 import InitialBalanceModal from './dashboard/InitialBalanceModal';
+import { useAccess } from '../../context/AccessContext';
 
 /** Верх страницы финансов: повторы к проведению, остатки и итоги месяца, диаграммы, бюджеты. */
 const FinancesDashboard = () => {
@@ -25,6 +26,7 @@ const FinancesDashboard = () => {
     processRecurring
   } = useFinance();
   const [isSmallScreen, setIsSmallScreen] = useState(() => typeof window !== 'undefined' && window.innerWidth < 520);
+  const { canEdit, isGuest } = useAccess('finances');
   const [isInitialModalOpen, setIsInitialModalOpen] = useState(false);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ const FinancesDashboard = () => {
       marginBottom: isTrendsCollapsed ? '-14px' : '-6px',
       transition: 'all 0.3s ease'
     }}>
-      <RecurringDueBanner allTransactions={allTransactions} onProcessRecurring={processRecurring} />
+      {canEdit && <RecurringDueBanner allTransactions={allTransactions} onProcessRecurring={processRecurring} />}
 
       {/* Main Stats Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '30px' }}>
@@ -70,7 +72,7 @@ const FinancesDashboard = () => {
           stats={stats}
           formatMoney={formatMoney}
           isSmallScreen={isSmallScreen}
-          onOpenInitialBalance={() => setIsInitialModalOpen(true)}
+          onOpenInitialBalance={isGuest ? undefined : () => setIsInitialModalOpen(true)}
         />
         <ExpensesPieCard
           chartData={stats.chartData}

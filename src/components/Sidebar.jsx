@@ -4,6 +4,7 @@ import GlassCard from './UI/GlassCard';
 import NeumorphicButton from './UI/NeumorphicButton';
 import { Home, CheckSquare, Settings, Wallet, StickyNote, Activity, LogOut, Brain, Menu, Calendar } from 'lucide-react';
 import { tr } from '../i18n';
+import { canView } from '../utils/access';
 
 const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
   const content = (
@@ -33,10 +34,11 @@ const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
   return content;
 };
 
-const Sidebar = ({ avatarUrl, onLogout, onMenuToggle }) => {
+const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 900);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const isOwner = !user?.guest; // приглашённому - только открытые ему разделы (N75)
 
   useEffect(() => {
     if (onMenuToggle) {
@@ -87,11 +89,11 @@ const Sidebar = ({ avatarUrl, onLogout, onMenuToggle }) => {
         boxSizing: 'border-box',
         flexWrap: 'nowrap'
       }}>
-        <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />
-        <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />
-        <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />
-        <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />
-        <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />
+        {isOwner && <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />}
+        {canView(user, 'tasks') && <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />}
+        {canView(user, 'tasks') && <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />}
+        {canView(user, 'finances') && <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />}
+        {canView(user, 'notes') && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />}
         
         <div ref={menuRef} style={{ position: 'relative', flex: 1, display: 'flex', justifyContent: 'center' }}>
           <TooltipButton label={tr('More')} icon={Menu} onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)} color={isMoreMenuOpen ? "var(--accent-blue)" : "currentColor"} />
@@ -114,9 +116,9 @@ const Sidebar = ({ avatarUrl, onLogout, onMenuToggle }) => {
               zIndex: 101,
               animation: 'slideUp 0.2s ease'
             }}>
-              <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" onClick={() => setIsMoreMenuOpen(false)} />
-              <TooltipButton label={tr('AI Coach')} icon={Brain} to="/ai" onClick={() => setIsMoreMenuOpen(false)} />
-              <TooltipButton label={tr('Settings')} icon={Settings} to="/settings" onClick={() => setIsMoreMenuOpen(false)} />
+              {canView(user, 'habits') && <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" onClick={() => setIsMoreMenuOpen(false)} />}
+              {isOwner && <TooltipButton label={tr('AI Coach')} icon={Brain} to="/ai" onClick={() => setIsMoreMenuOpen(false)} />}
+              {isOwner && <TooltipButton label={tr('Settings')} icon={Settings} to="/settings" onClick={() => setIsMoreMenuOpen(false)} />}
               <div style={{ width: '100%', height: '1px', background: 'var(--card-border)', margin: '5px 0' }}></div>
               <TooltipButton label={tr('Logout')} icon={LogOut} onClick={() => { setIsMoreMenuOpen(false); onLogout(); }} color="var(--accent-coral)" />
             </div>
@@ -163,17 +165,17 @@ const Sidebar = ({ avatarUrl, onLogout, onMenuToggle }) => {
       )}
 
       <div className="sidebar-nav-group" style={{ display: 'flex', flexDirection: 'column', gap: '20px', flex: 1, width: '100%', alignItems: 'center' }}>
-        <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />
-        <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />
-        <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />
-        <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />
-        <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />
-        <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" />
-        <TooltipButton label={tr('AI Coach')} icon={Brain} to="/ai" />
+        {isOwner && <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />}
+        {canView(user, 'tasks') && <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />}
+        {canView(user, 'tasks') && <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />}
+        {canView(user, 'finances') && <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />}
+        {canView(user, 'notes') && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />}
+        {canView(user, 'habits') && <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" />}
+        {isOwner && <TooltipButton label={tr('AI Coach')} icon={Brain} to="/ai" />}
       </div>
 
       <div className="sidebar-bottom-group" style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', alignItems: 'center' }}>
-        <TooltipButton label={tr('Settings')} icon={Settings} to="/settings" />
+        {isOwner && <TooltipButton label={tr('Settings')} icon={Settings} to="/settings" />}
         <TooltipButton label={tr('Logout')} icon={LogOut} onClick={onLogout} color="var(--accent-coral)" />
       </div>
     </GlassCard>

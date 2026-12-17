@@ -5,6 +5,7 @@ import CustomDatePicker from '../UI/CustomDatePicker';
 import { Plus, Search, FileText, Tag, X, Smile, Meh, Frown, Zap, Coffee, CloudRain, CheckSquare, PenTool, Pin } from 'lucide-react';
 import React from 'react';
 import DOMPurify from 'dompurify';
+import { useAccess } from '../../context/AccessContext';
 import '../UI/UI.css';
 import { tr, trDate } from '../../i18n';
 
@@ -29,6 +30,7 @@ const COLORS = {
 };
 
 const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
+  const { canEdit } = useAccess('notes');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [showAddMenu, setShowAddMenu] = useState(false);
@@ -77,7 +79,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
             </p>
           </div>
           
-          <div style={{ position: 'relative' }}>
+          {canEdit && <div style={{ position: 'relative' }}>
             <button className="pill-btn primary" onClick={() => setShowAddMenu(!showAddMenu)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Plus size={18} /> {tr('New Note')}
             </button>
@@ -101,7 +103,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                 </button>
               </GlassCard>
             )}
-          </div>
+          </div>}
         </div>
 
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
@@ -191,13 +193,13 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                         {note.title}<MiaMark item={note} />
                       </h3>
                     )}
-                    <button 
+                    {canEdit && <button 
                       onClick={(e) => { e.stopPropagation(); onSaveNote({ ...note, pinned: !note.pinned }); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.pinned ? 'var(--text-coral)' : 'var(--text-muted)', padding: '4px', opacity: note.pinned ? 1 : 0.4 }}
                       title={note.pinned ? tr('Unpin note') : tr('Pin note')}
                     >
                       <Pin size={16} fill={note.pinned ? 'currentColor' : 'none'} />
-                    </button>
+                    </button>}
                   </div>
                   
                   {note.content && note.type !== 'drawing' && (

@@ -9,6 +9,7 @@ import CustomDatePicker from '../UI/CustomDatePicker';
 import { X, Edit2, ChevronDown, ChevronUp, Tag as TagIcon } from 'lucide-react';
 import { useConfirm } from '../../hooks/useConfirm';
 import FileUploader from '../UI/FileUploader';
+import { useAccess } from '../../context/AccessContext';
 import { formatDisplayDate } from '../../utils/recurrence';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
@@ -209,6 +210,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
   useEscapeKey(onClose);
   const overlayRef = useRef(null);
   useKeyboardInset(overlayRef, isOpen);
+  const access = useAccess('tasks');
   const confirm = useConfirm();
   const defaultStatus = initialStatus || (statuses.length > 0 ? statuses[0] : 'todo');
 
@@ -654,13 +656,15 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
               </div>
 
               <div className="task-form-actions">
-                {task && (
+                {task && access.canDelete && (
                   <button type="button" className="pill-btn danger" onClick={async () => { if (await confirm(tr('Are you sure you want to delete this task? This action cannot be undone.'))) { onDelete(task.id); onClose(); } }} style={{ marginRight: 'auto' }}>
                     {tr('Delete')}
                   </button>
                 )}
                 <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
-                <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Task')}</button>
+                {access.canEdit
+                  ? <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Task')}</button>
+                  : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
               </div>
             </form>
           </GlassCard>

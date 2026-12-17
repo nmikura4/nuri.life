@@ -9,6 +9,9 @@ import { useUserData } from './hooks/useUserData';
 import { useDataActions } from './hooks/useDataActions';
 
 import AuthView from './components/Auth/AuthView';
+import NoAccessView from './components/Auth/NoAccessView';
+import { AccessContext } from './context/AccessContext';
+import { canView, homePath } from './utils/access';
 import BackgroundBlobs from './components/Layout/BackgroundBlobs';
 import Sidebar from './components/Sidebar';
 import DashboardPage from './components/Dashboard/DashboardPage';
@@ -33,7 +36,7 @@ function App() {
   const language = useSyncExternalStore(subscribeLanguage, getLanguage);
   const data = useUserData();
   const {
-    user, authLoading, tasks, setTasks, notes, projects, priorities, statuses, theme, avatarUrl,
+    user, authLoading, noAccess, tasks, setTasks, notes, projects, priorities, statuses, theme, avatarUrl,
     geminiApiKey, setGeminiApiKey, calendarStartHour, setCalendarStartHour, calendarEndHour, setCalendarEndHour,
     dashboard, syncSettings,
   } = data;
@@ -112,10 +115,12 @@ function App() {
     return (
       <>
         <BackgroundBlobs />
-        <AuthView />
+        {noAccess ? <NoAccessView onLogout={handleLogout} /> : <AuthView />}
       </>
     );
   }
+
+  const isOwner = !user.guest; // приглашённому (N75) - только открытые разделы: без главной, настроек, AI и задач проектов
 
   // Общие для главной и прежней страницы задач
   const welcomeProps = {
@@ -140,18 +145,19 @@ function App() {
   };
 
   return (
-    <AIAssistantProvider key={user?.uid || 'signed-out'} apiKey={geminiApiKey} user={user} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
+    <AccessContext.Provider value={user}>
+    <AIAssistantProvider key={user?.uid || 'signed-out'} apiKey={geminiApiKey} user={isOwner ? user : null} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
       <Fragment key={language}>
       <BackgroundBlobs />
 
       <div className="app-container" style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', gap: '30px', minHeight: '100dvh' }}>
-        <Sidebar theme={theme} onThemeChange={handleThemeChange} avatarUrl={avatarUrl} onLogout={handleLogout} onMenuToggle={setIsSidebarMenuOpen} />
+        <Sidebar user={user} theme={theme} onThemeChange={handleThemeChange} avatarUrl={avatarUrl} onLogout={handleLogout} onMenuToggle={setIsSidebarMenuOpen} />
 
         <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', width: '100%' }}>
 
           <Routes>
             {/* Главная-дашборд (N59). Чтобы вернуть прежнюю, поменяйте местами path="/" и path="/home/classic". */}
-            <Route path="/" element={
+            {isOwner && <Route path="/" element={
               <LifeDashboard
                 user={user}
                 tasks={tasks}
@@ -165,10 +171,10 @@ function App() {
                 onAddNote={() => openNoteForEdit({ type: 'text' })}
                 onEditNote={openNoteForEdit}
               />
-            } />
+            } />}
 
             {/* Прежняя главная */}
-            <Route path="/home/classic" element={
+            {isOwner && <Route path="/home/classic" element={
               <DashboardPage
                 welcomeProps={welcomeProps}
                 taskListProps={taskListProps}
@@ -187,10 +193,10 @@ function App() {
                 onEditTask={openTaskForEdit}
                 onAddTaskWithStatus={handleOpenNewTaskWithStatus}
               />
-            } />
+            } />}
 
             {/* Новый вид задач. Чтобы вернуть прежний, поменяйте местами path="/tasks" и path="/tasks/classic". */}
-            <Route path="/tasks" element={
+            {canView(user, 'tasks') && <Route path="/tasks" element={
               <TasksHub
                 user={user}
                 tasks={tasks}
@@ -203,14 +209,14 @@ function App() {
                 onToggleStatus={actions.handleToggleTaskStatus}
                 onAddTask={handleOpenNewTask}
               />
-            } />
+            } />}
 
             {/* Прежняя страница задач — сохранена без изменений */}
-            <Route path="/tasks/classic" element={
+            {isOwner && <Route path="/tasks/classic" element={
               <ClassicTasksPage welcomeProps={welcomeProps} taskListProps={taskListProps} />
-            } />
+            } />}
 
-            <Route path="/settings" element={
+            {isOwner && <Route path="/settings" element={
               <SettingsView
                 user={user}
                 projects={projects} setProjects={(arr) => syncSettings({ projects: arr })} onRenameProject={actions.handleRenameProject} onDeleteProject={actions.handleDeleteProject}
@@ -223,10 +229,10 @@ function App() {
                 calendarEndHour={calendarEndHour} setCalendarEndHour={(eh) => { setCalendarEndHour(eh); safeStorage.setItem('nuri_cal_end_hour', eh); syncSettings({ calendarEndHour: eh }); }}
                 dashboard={dashboard} onSaveDashboard={syncSettings}
               />
-            } />
+            } />}
 
-            <Route path="/finances" element={<FinancesView user={user} />} />
-            <Route path="/calendar" element={
+            {canView(user, 'finances') && <Route path="/finances" element={<FinancesView user={user} />} />}
+            {canView(user, 'tasks') && <Route path="/calendar" element={
               <CalendarView
                 tasks={tasks}
                 statuses={statuses}
@@ -236,21 +242,21 @@ function App() {
                 startHour={calendarStartHour}
                 endHour={calendarEndHour}
               />
-            } />
-            <Route path="/notes" element={<NotesView user={user} notes={notes} onOpenTask={handleOpenNewTask} tasks={tasks} onSaveNote={actions.handleSaveNote} onDeleteNote={actions.handleDeleteNote} onAddNote={(type = 'text') => openNoteForEdit({ type })} onEditNote={openNoteForEdit} />} />
-            <Route path="/habits" element={<HabitsView />} />
-            <Route path="/ai" element={<AICoachView />} />
-            <Route path="/all-tasks" element={<Navigate to="/tasks?view=projects" replace />} />
+            } />}
+            {canView(user, 'notes') && <Route path="/notes" element={<NotesView user={user} notes={notes} onOpenTask={handleOpenNewTask} tasks={tasks} onSaveNote={actions.handleSaveNote} onDeleteNote={actions.handleDeleteNote} onAddNote={(type = 'text') => openNoteForEdit({ type })} onEditNote={openNoteForEdit} />} />}
+            {canView(user, 'habits') && <Route path="/habits" element={<HabitsView user={user} />} />}
+            {isOwner && <Route path="/ai" element={<AICoachView />} />}
+            {isOwner && <Route path="/all-tasks" element={<Navigate to="/tasks?view=projects" replace />} />}
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to={homePath(user)} replace />} />
           </Routes>
         </div>
 
-        <AIChatPopupButton
+        {isOwner && <AIChatPopupButton
           isOpen={isAIChatOpen}
           onToggle={() => setIsAIChatOpen(!isAIChatOpen)}
           isSidebarMenuOpen={isSidebarMenuOpen}
-        />
+        />}
 
       </div>
 
@@ -302,6 +308,7 @@ function App() {
       )}
       </Fragment>
     </AIAssistantProvider>
+    </AccessContext.Provider>
   );
 }
 

@@ -68,6 +68,41 @@ service cloud.firestore {
       match /taskBoard/{docId} {
         allow get: if isMia(userId) && !(docId in ['notes', 'rules']) && !(resource.data.get('part', '') in ['notes', 'rules']);
       }
+
+      // N75: a person the owner invited works with the owner's data, only in the sections opened for them (guests/{uid}).
+      // 'view' reads, 'edit' also adds and changes. Nobody invited can delete, attach or drop a file, or touch Mia's mark.
+      // Finance categories are read only. settings/global stays closed: the few lists the screens need are copied to shared/.
+      match /{coll}/{docId} {
+        allow get, list: if coll in ['tasks', 'notes', 'transactions', 'categories', 'habits']
+          && guestLevel(userId, guestSection(coll)) in ['view', 'edit'];
+        allow create: if coll in ['tasks', 'notes', 'transactions', 'habits']
+          && guestLevel(userId, guestSection(coll)) == 'edit'
+          && guestDoc(coll, docId, request.resource.data)
+          && request.resource.data.get('file', null) == null
+          && !('mia' in request.resource.data);
+        allow update: if coll in ['tasks', 'notes', 'transactions', 'habits']
+          && guestLevel(userId, guestSection(coll)) == 'edit'
+          && guestDoc(coll, docId, request.resource.data)
+          && request.resource.data.get('file', null) == resource.data.get('file', null)
+          && request.resource.data.get('mia', null) == resource.data.get('mia', null);
+      }
+      match /shared/{section} {
+        allow get: if section in ['tasks', 'finances'] && guestLevel(userId, section) in ['view', 'edit'];
+      }
+    }
+
+    // N75: who is invited and what is open for them: {owner, email, name, access: {tasks|notes|finances|habits: 'view'|'edit'}}.
+    // Only the service on the owner's computer creates one (admin key); the owner changes the access or deletes the document,
+    // and that takes effect on the next request. The invited person reads their own document and nobody else's.
+    match /guests/{guestId} {
+      allow read: if isOwner(request.auth.uid);
+      allow get: if request.auth != null && request.auth.uid == guestId;
+      allow update: if isOwner(request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['access'])
+        && request.resource.data.access is map
+        && request.resource.data.access.keys().hasOnly(['tasks', 'notes', 'finances', 'habits'])
+        && request.resource.data.access.values().hasOnly(['view', 'edit']);
+      allow delete: if isOwner(request.auth.uid);
     }
 
     // N75: the program belongs to one person. Any other account, even a signed-in one, has no space of its own here:
@@ -75,6 +110,25 @@ service cloud.firestore {
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId
         && hashing.sha256(userId).toHexString().lower() == '7711563f0ca5ead905113f32df18f19baa9bd661adf21a64e20b78568475112f';
+    }
+
+    function guestSection(coll) {
+      return {'tasks': 'tasks', 'notes': 'notes', 'transactions': 'finances', 'categories': 'finances', 'habits': 'habits'}[coll];
+    }
+
+    // 'view', 'edit' or '' for this signed-in person in a section of this owner's data. No document - an error, i.e. a refusal
+    function guestLevel(userId, section) {
+      let g = get(/databases/$(database)/documents/guests/$(request.auth.uid)).data;
+      return request.auth.uid != userId && g.owner == userId ? g.access.get(section, '') : '';
+    }
+
+    function guestDoc(coll, docId, d) {
+      return d.id == docId && d.size() <= 60
+        && (coll != 'tasks' || (d.title is string && d.title.size() > 0 && d.title.size() <= 500 && strMax(d, 'desc', 20000)))
+        && (coll != 'notes' || (strMax(d, 'title', 500) && strMax(d, 'content', 200000)))
+        && (coll != 'transactions' || (d.amount is number && d.amount > 0 && d.amount < 1000000000
+            && d.type in ['income', 'expense'] && d.date is string && strMax(d, 'comment', 5000)))
+        && (coll != 'habits' || miaHabit(d));
     }
 
     function isMia(userId) {

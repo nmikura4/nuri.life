@@ -15,6 +15,7 @@ import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { localDateStr } from '../../utils/localDate';
 import { tr, trMark, trOptions } from '../../i18n';
+import { useAccess } from '../../context/AccessContext';
 
 const WALLET_OPTIONS = [
   { 
@@ -30,6 +31,7 @@ const WALLET_OPTIONS = [
 ];
 
 const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, counterparties = [], persons = [], uid }) => {
+  const { canEdit } = useAccess('finances');
   const [formData, setFormData] = useState({
     type: 'expense',
     paymentMethod: 'card',
@@ -466,9 +468,9 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px' }}>
               <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
-              <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving}>
+              {canEdit ? <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving}>
                 {isSaving ? tr('Saving…') : transaction ? tr('Save Changes') : tr('Add Transaction')}
-              </button>
+              </button> : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
             </div>
           </form>
         </GlassCard>

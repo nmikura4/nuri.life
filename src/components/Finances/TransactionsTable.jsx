@@ -9,6 +9,7 @@ import CustomDatePicker from '../UI/CustomDatePicker';
 import CustomSelect from '../UI/CustomSelect';
 import safeStorage from '../../utils/safeStorage';
 import { numberLocale, tr, trDate, trMark, trOptions } from '../../i18n';
+import { useAccess } from '../../context/AccessContext';
 
 const LIMIT_OPTIONS = [
   { value: '10', label: '10' },
@@ -20,6 +21,7 @@ const LIMIT_OPTIONS = [
 
 const TransactionsTable = () => {
   const { transactions, categories, currency, openEditTransaction, handleDeleteTransaction, selectedMonth, setSelectedMonth } = useFinance();
+  const { canDelete } = useAccess('finances');
   
   const [selectedDate, setSelectedDate] = useState('');
   const [limit, setLimit] = useState(() => {
@@ -298,9 +300,9 @@ const TransactionsTable = () => {
                         <button onClick={() => openEditTransaction(t)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--text-muted)' }}>
                           <Edit2 size={15} />
                         </button>
-                        <button onClick={() => handleDeleteTransaction(t.id)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--text-coral)' }}>
+                        {canDelete && <button onClick={() => handleDeleteTransaction(t.id)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--text-coral)' }}>
                           <Trash2 size={15} />
-                        </button>
+                        </button>}
                       </div>
                     </td>
                   </tr>
@@ -446,7 +448,7 @@ const TransactionsTable = () => {
                     >
                       <Edit2 size={14} /> {tr('Edit')}
                     </button>
-                    <button 
+                    {canDelete && <button 
                       onClick={() => handleDeleteTransaction(t.id)} 
                       style={{ 
                         background: 'var(--card-bg)', 
@@ -463,7 +465,7 @@ const TransactionsTable = () => {
                       }}
                     >
                       <Trash2 size={14} /> {tr('Delete')}
-                    </button>
+                    </button>}
                   </div>
                 </div>
               );

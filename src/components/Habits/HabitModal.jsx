@@ -7,11 +7,13 @@ import CustomSelect from '../UI/CustomSelect';
 import { X, Activity } from 'lucide-react';
 import { useConfirm } from '../../hooks/useConfirm';
 import '../UI/UI.css';
+import { useAccess } from '../../context/AccessContext';
 import { tr } from '../../i18n';
 
 const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
   useEscapeKey(onClose);
   const confirm = useConfirm();
+  const access = useAccess('habits');
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [frequency, setFrequency] = useState('daily');
@@ -148,9 +150,9 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px' }}>
-              {habit && (
+              {habit && access.canEdit && (
                 <>
-                  <button 
+                  {access.canDelete && <button 
                     type="button"
                     className="pill-btn danger" 
                     style={{ marginRight: 'auto' }}
@@ -162,7 +164,7 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
                     }}
                   >
                     {tr('Delete')}
-                  </button>
+                  </button>}
                   <button 
                     type="button"
                     className="pill-btn secondary"
@@ -174,7 +176,9 @@ const HabitModal = ({ isOpen, onClose, onSave, onDelete, habit = null }) => {
                 </>
               )}
               <button type="button" className="pill-btn" onClick={onClose}>{tr('Cancel')}</button>
-              <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Habit')}</button>
+              {access.canEdit
+                ? <button type="submit" className="pill-btn primary" disabled={isSaving}>{isSaving ? tr('Saving…') : tr('Save Habit')}</button>
+                : <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>{tr('View only')}</span>}
             </div>
           </form>
         </GlassCard>
