@@ -11,8 +11,7 @@ const SubcategoryRow = ({ sub, cat, ed, openIconPicker }) => (
     style={{ 
       display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
       background: ed.draggingSubcatId === sub.id ? 'var(--item-bg)' : 'var(--solid-card-bg)', 
-      borderTop: ed.dragOverSubcatTargetId === sub.id ? '2px solid var(--accent-blue)' : '2px solid transparent',
-      padding: '6px 12px', borderRadius: '10px', boxShadow: 'var(--shadow-soft)',
+      padding: '6px 12px', borderRadius: '10px', boxShadow: ed.dragOverSubcatTargetId === sub.id ? 'inset 0 2px var(--accent-blue)' : 'var(--shadow-soft)',
       transition: 'all 0.2s ease', cursor: 'grab'
     }}
   >

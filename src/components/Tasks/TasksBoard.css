@@ -77,10 +77,11 @@
 .tb-card small { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
 .tb-card-accent { background: var(--item-bg); }
 .tb-card-split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 4px; }
+.tb-card-split small { overflow-wrap: normal; }
 .tb-card-split > div { padding-inline: 3px; }
 .tb-card-split > div + div { border-left: 1px solid var(--table-row-border); }
 .tb-card b.is-late { color: var(--text-coral); }
-@media (max-width: 800px) {
+@media (max-width: 1000px) {
   .tb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tb-card-split { grid-column: span 2; order: 5; }
 }

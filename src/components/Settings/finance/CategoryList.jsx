@@ -119,9 +119,8 @@ const CategoryItem = ({ cat, list, ed, openIconPicker }) => (
     style={{
       display: 'flex', flexDirection: 'column',
       background: ed.draggingCatId === cat.id ? 'var(--card-bg)' : 'var(--item-bg-hover)',
-      borderTop: ed.dragOverCatTargetId === cat.id ? '2px solid var(--accent-blue)' : '2px solid transparent',
       padding: '8px 14px', borderRadius: '12px',
-      boxShadow: 'var(--shadow-inner)',
+      boxShadow: ed.dragOverCatTargetId === cat.id ? 'inset 0 2px var(--accent-blue)' : 'var(--shadow-inner)',
       transition: 'all 0.2s ease',
       cursor: 'grab'
   }}>

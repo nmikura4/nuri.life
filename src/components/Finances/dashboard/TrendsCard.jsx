@@ -72,7 +72,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
       display: 'flex', 
       flexDirection: 'column', 
       justifyContent: isCollapsed ? 'center' : 'flex-start',
-      height: isCollapsed ? 'auto' : (isSmallScreen ? '290px' : '350px'), 
+      minHeight: isCollapsed ? undefined : (isSmallScreen ? '290px' : '350px'),
       minWidth: 0, 
       transition: 'all 0.3s ease' 
     }}>
@@ -100,7 +100,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
       </div>
 
       {!isCollapsed && (
-        <div style={{ flex: 1, width: '100%', minHeight: isSmallScreen ? '200px' : '240px', minWidth: 0 }}>
+        <div style={{ flex: 1, width: '100%', height: isSmallScreen ? '200px' : '240px', minWidth: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={trendsData} margin={{ top: 10, right: 10, left: isSmallScreen ? -25 : -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--card-border)" />
@@ -110,7 +110,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
                 cursor={{ fill: 'var(--item-bg-hover)' }}
                 content={<ChartTooltip totalChartExpense={totalChartExpense} formatMoney={formatMoney} />}
               />
-              <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }}
+              <Legend iconType="circle" wrapperStyle={{ left: 0, width: '100%', paddingTop: '10px', fontSize: '13px' }}
                 formatter={(name, item) => <span style={{ color: item.dataKey === 'Income' ? 'var(--text-blue)' : 'var(--text-coral)' }}>{name}</span>} />
               <Bar dataKey="Income" name={tr('Income')} fill="var(--accent-blue)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
               <Bar dataKey="Expenses" name={tr('Expenses')} fill="var(--accent-coral)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
