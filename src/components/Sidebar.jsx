@@ -6,9 +6,21 @@ import { tr } from '../i18n';
 import { canView } from '../utils/access';
 
 const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
+  const [tooltipDismissed, setTooltipDismissed] = useState(false);
+  const restoreTooltip = () => setTooltipDismissed(false);
+  const tooltipProps = {
+    'data-tooltip-dismissed': tooltipDismissed ? '' : undefined,
+    onMouseLeave: restoreTooltip,
+    onBlur: restoreTooltip,
+  };
+  const handleClick = (event) => {
+    setTooltipDismissed(true);
+    onClick?.(event);
+  };
+
   if (to) {
     return (
-      <NavLink to={to} className="sidebar-link sidebar-tooltip-container" title={label} aria-label={label} onClick={onClick}>
+      <NavLink to={to} className="sidebar-link sidebar-tooltip-container" title={label} aria-label={label} onClick={handleClick} {...tooltipProps}>
         {({ isActive }) => (
           <>
             <span className={isActive ? 'neu-btn active' : 'neu-btn'}>
@@ -22,8 +34,8 @@ const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
   }
 
   return (
-    <div className="sidebar-tooltip-container" title={label}>
-      <button type="button" className="neu-btn" aria-label={label} onClick={onClick}>
+    <div className="sidebar-tooltip-container" title={label} {...tooltipProps}>
+      <button type="button" className="neu-btn" aria-label={label} onClick={handleClick}>
         <Icon size={20} color={color || 'currentColor'} aria-hidden="true" />
       </button>
       <div className="sidebar-tooltip" aria-hidden="true">{label}</div>

@@ -206,10 +206,20 @@
   z-index: 9999;
 }
 
-.sidebar-tooltip-container:is(:hover, :focus-within) .sidebar-tooltip {
+.sidebar-tooltip-container:not([data-tooltip-dismissed]):is(:hover, :focus-visible) .sidebar-tooltip {
   opacity: 1;
   visibility: visible;
   transform: translateY(-50%) translateX(0);
+}
+
+.sidebar-tooltip-container:not([data-tooltip-dismissed]):has(:focus-visible) .sidebar-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+.sidebar-tooltip-container[data-tooltip-dismissed] .sidebar-tooltip {
+  transition: none;
 }
 
 /* Толщина пера в шапке рисунка (Veyvo №945); поле касания 44 px за счёт прозрачных отступов */
