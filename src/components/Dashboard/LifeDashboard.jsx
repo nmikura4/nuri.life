@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import MiaMark from '../UI/MiaMark';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  CalendarClock, CalendarDays, Check, CheckSquare, Flag, LayoutGrid, Activity, Wallet, StickyNote, Plus, X, Target, Zap,
+  CalendarClock, CalendarDays, Check, CheckSquare, ChevronDown, Flag, LayoutGrid, Activity, Wallet, StickyNote, Plus, X, Target, Zap,
+  Moon, Sun,
 } from 'lucide-react';
-import GlassCard from '../UI/GlassCard';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import { localDateStr } from '../../utils/localDate';
@@ -15,23 +15,31 @@ import {
   GOAL_HORIZONS, groupGoals, monthSummary, safePhotoUrl, greeting,
 } from '../../utils/lifeDashboard';
 import './LifeDashboard.css';
-import { tr, trDate, trMark } from '../../i18n';
+import { tr, trDate, trMark, trMonth } from '../../i18n';
 
 const WEEKDAYS = [trMark('Пн'), trMark('Вт'), trMark('Ср'), trMark('Чт'), trMark('Пт'), trMark('Сб'), trMark('Вс')];
 
 /** Срок строкой «14.12.26» */
 const shortDate = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(2, 4)}`;
 
-const CardTitle = ({ icon: Icon, children, to, toLabel }) => (
+/** Дни недели строкой: «14–20 дек.», на стыке месяцев «28 дек. – 3 янв.» */
+const weekRange = (week) => {
+  const [from, to] = [week[0], week[6]].map(d => new Date(`${d}T00:00`));
+  if (from.getMonth() === to.getMonth()) return `${from.getDate()}–${trDate(to, { day: 'numeric', month: 'short' })}`;
+  return [from, to].map(d => trDate(d, { day: 'numeric', month: 'short' })).join(' – ');
+};
+
+const CardTitle = ({ icon: Icon, children, note, to, toLabel }) => (
   <div className="ld-card-title">
-    <Icon size={18} aria-hidden="true" />
+    <Icon size={19} aria-hidden="true" />
     <h2>{children}</h2>
+    {note && <span className="ld-title-note">{note}</span>}
     {to && <Link to={to} className="ld-more">{toLabel}</Link>}
   </div>
 );
 
 const SphereTag = ({ project, color }) => project ? (
-  <span className="ld-tag" style={{ '--c': sphereVar(color) }}>{project}</span>
+  <span className="ld-tag" style={{ '--c': sphereVar(color) }} title={project}><span className="ld-dot" /><span>{project}</span></span>
 ) : null;
 
 const Checkbox = ({ checked, onClick, label, disabled }) => (
@@ -44,9 +52,33 @@ const Checkbox = ({ checked, onClick, label, disabled }) => (
     aria-label={label}
     title={label}
   >
-    {checked && <Check size={13} strokeWidth={3} aria-hidden="true" />}
+    <span className="ld-check-mark">{checked && <Check size={12} strokeWidth={3} aria-hidden="true" />}</span>
   </button>
 );
+
+/** Часы с датой и цитатой. Время идёт само; now - неподвижное время для проверок */
+const ClockCard = ({ now, children }) => {
+  const [time, setTime] = useState(() => now || new Date());
+  useEffect(() => {
+    if (now) return undefined;
+    const timer = setInterval(() => setTime(new Date()), 5000);
+    return () => clearInterval(timer);
+  }, [now]);
+  const h = time.getHours(), m = time.getMinutes();
+  return (
+    <section className="ld-clock">
+      <div className="ld-dial" aria-hidden="true">
+        <span className="ld-hand is-hour" style={{ '--angle': `${(h % 12) * 30 + m / 2}deg` }} />
+        <span className="ld-hand" style={{ '--angle': `${m * 6}deg` }} />
+      </div>
+      <div className="ld-clock-text">
+        <time className="ld-clock-time">{String(h).padStart(2, '0')}:{String(m).padStart(2, '0')}</time>
+        <p>{trDate(time, { day: 'numeric', month: 'long' })}, {trDate(time, { weekday: 'long' })}</p>
+        {children}
+      </div>
+    </section>
+  );
+};
 
 const BACKLOG_SHOWN = 5;
 
@@ -56,7 +88,8 @@ const BacklogGroup = ({ title, tasks, late, colorOf, onToggleTask, onEditTask })
   if (tasks.length === 0) return null;
   return (
     <section className="ld-backlog-group" aria-label={title}>
-      <h3>{title} <small>{tasks.length}</small></h3>
+      <details open>
+      <summary><ChevronDown size={16} aria-hidden="true" /><h3>{title} <small>{tasks.length}</small></h3></summary>
       <ul className="ld-list">
         {(showAll ? tasks : tasks.slice(0, BACKLOG_SHOWN)).map(t => (
           <li key={t.id} className="ld-plan-row">
@@ -72,18 +105,19 @@ const BacklogGroup = ({ title, tasks, late, colorOf, onToggleTask, onEditTask })
           {showAll ? tr('Свернуть') : tr('Показать все ({n})', { n: tasks.length })}
         </button>
       )}
+      </details>
     </section>
   );
 };
 
 /**
- * Главная («/», N59): шапка с фото и цитатой, сферы жизни (проекты задач), план дня, неделя по сферам,
- * привычки, финансы месяца, цели, последние заметки и быстрое добавление.
+ * Главная («/», N59, вид N76): приветствие, часы с цитатой, сферы жизни (проекты задач), план дня, неделя по сферам,
+ * привычки, финансы месяца, цели, последние заметки и быстрое добавление. Рамку страницы и меню красит LifeDashboard.css.
  * Прежняя главная - /home/classic (DashboardPage).
  */
 const LifeDashboard = ({
   user, tasks = [], notes = [], projects = [], statuses = [], dashboard = {},
-  onToggleTask, onEditTask, onAddTask, onAddNote, onEditNote, now: nowProp,
+  onToggleTask, onEditTask, onAddTask, onAddNote, onEditNote, theme, onThemeChange, now: nowProp,
 }) => {
   const now = useMemo(() => nowProp || new Date(), [nowProp]);
   const today = localDateStr(now);
@@ -96,6 +130,7 @@ const LifeDashboard = ({
   const spheres = useMemo(() => sphereWeekStats(tasks, projects, statuses, week), [tasks, projects, statuses, week]);
   const plan = useMemo(() => dayPlan(tasks, today), [tasks, today]);
   const rest = useMemo(() => backlog(tasks, statuses, today), [tasks, statuses, today]);
+  const planDone = plan.filter(t => isTaskDone(t, statuses)).length;
   const grid = useMemo(() => weekGrid(tasks, projects, statuses, week), [tasks, projects, statuses, week]);
   const goalGroups = useMemo(() => groupGoals(goals), [goals]);
   const activeHabits = useMemo(() => habits.filter(h => !h.archived)
@@ -133,53 +168,28 @@ const LifeDashboard = ({
 
   return (
     <div className="main-content life-dashboard">
-      <header className={`ld-hero${photo ? ' has-photo' : ''}`}>
-        {photo && <img className="ld-hero-photo" src={photo} alt="" referrerPolicy="no-referrer" />}
-        <div className="ld-hero-shade" />
-        {dashboard.quote && <blockquote className="ld-quote">{dashboard.quote}</blockquote>}
-        <div className="ld-hero-text">
-          <h1>{greeting(now.getHours())}{name ? `, ${name}` : ''}</h1>
-          <p>{dateLabel}</p>
-        </div>
-        {!photo && !dashboard.quote && (
-          <Link to="/settings" className="ld-hero-setup">{tr('Фото и цитата - в настройках')}</Link>
+      <div className="ld-topbar">
+        <div><span className="ld-brand">nuri.life</span><span className="ld-crumb">{tr('Dashboard')}</span></div>
+        {onThemeChange && (
+          <button type="button" className="ld-btn" aria-pressed={theme === 'dark'} aria-label={tr('Dark theme')} onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}>
+            {theme === 'dark' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+            {theme === 'dark' ? tr('Dark theme') : tr('Light theme')}
+          </button>
         )}
-      </header>
+      </div>
 
-      <GlassCard className="ld-card ld-spheres-card">
-        <CardTitle icon={LayoutGrid} to="/settings" toLabel={tr('Настроить')}>{tr('Сферы жизни · неделя')}</CardTitle>
-        {spheres.length === 0 ? (
-          <p className="ld-empty">{tr('Сферы - это проекты задач. Добавьте их в настройках.')}</p>
-        ) : (
-          <div className="ld-spheres">
-            {spheres.map(s => {
-              const c = colorOf(s.project);
-              const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
-              return (
-                <div key={s.project} className="ld-sphere" style={{ '--c': sphereVar(c) }}>
-                  <div className="ld-sphere-name"><span className="ld-dot" />{s.project}</div>
-                  <div className="ld-sphere-bar">
-                    <div className="ld-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={s.project}>
-                      <span style={{ width: `${pct}%` }} />
-                    </div>
-                    <span className="ld-count">{s.done}/{s.total}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </GlassCard>
+      <header className={`ld-intro${photo ? ' has-photo' : ''}`}>
+        {photo && <img className="ld-intro-photo" src={photo} alt="" referrerPolicy="no-referrer" />}
+        <h1>{greeting(now.getHours())}{name ? `, ${name}` : ''}</h1>
+        <p>{dateLabel}</p>
+      </header>
 
       <div className="ld-grid">
         <div className="ld-col ld-col-main">
-          <GlassCard className="ld-card ld-plan">
+          <section className="ld-card ld-plan">
             <CardTitle icon={CalendarDays} to="/calendar" toLabel={tr('Календарь')}>{tr('План на сегодня')}</CardTitle>
             {plan.length === 0 ? (
-              <div className="ld-empty">
-                {tr('На сегодня задач нет.')}
-                <button type="button" className="ld-link-btn" onClick={onAddTask}>{tr('Добавить задачу')}</button>
-              </div>
+              <p className="ld-empty">{tr('На сегодня задач нет.')}</p>
             ) : (
               <ul className="ld-list">
                 {plan.map(t => {
@@ -196,17 +206,21 @@ const LifeDashboard = ({
                 })}
               </ul>
             )}
-          </GlassCard>
+            <div className="ld-plan-foot">
+              <button type="button" className="ld-btn is-primary" onClick={onAddTask}><Plus size={16} aria-hidden="true" />{tr('Добавить задачу')}</button>
+              {plan.length > 0 && <span className="ld-title-note" aria-live="polite">{tr('Сделано {done} из {total}', { done: planDone, total: plan.length })}</span>}
+            </div>
+          </section>
 
           {rest.overdue.length + rest.undated.length > 0 && (
-            <GlassCard className="ld-card ld-backlog">
+            <section className="ld-card ld-backlog">
               <CardTitle icon={CalendarClock} to="/tasks" toLabel={tr('Все задачи')}>{tr('Просрочено и без срока')}</CardTitle>
               <BacklogGroup title={tr('Просрочено')} late tasks={rest.overdue} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
               <BacklogGroup title={tr('Без срока')} tasks={rest.undated} colorOf={colorOf} onToggleTask={onToggleTask} onEditTask={onEditTask} />
-            </GlassCard>
+            </section>
           )}
 
-          <GlassCard className="ld-card ld-habits">
+          <section className="ld-card ld-habits">
             <CardTitle icon={Activity} to="/habits" toLabel={tr('Все привычки')}>{tr('Привычки')}</CardTitle>
             {activeHabits.length === 0 ? (
               <div className="ld-empty">
@@ -214,11 +228,11 @@ const LifeDashboard = ({
                 <Link to="/habits" className="ld-link-btn">{tr('Добавить привычку')}</Link>
               </div>
             ) : (
-              <table className="ld-table">
+              <div className="ld-board"><table className="ld-table">
                 <thead>
                   <tr>
                     <th scope="col"><span className="ld-sr">{tr('Привычка')}</span></th>
-                    {week.map((d, i) => <th key={d} scope="col" className={d === today ? 'is-today' : ''}>{tr(WEEKDAYS[i])}</th>)}
+                    {week.map((d, i) => <th key={d} scope="col" className={d === today ? 'is-today' : ''}><span className="ld-day">{tr(WEEKDAYS[i])}</span></th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -238,13 +252,13 @@ const LifeDashboard = ({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
-          </GlassCard>
+          </section>
 
           <div className="ld-pair">
-            <GlassCard className="ld-card ld-money">
-              <CardTitle icon={Wallet} to="/finances" toLabel={tr('Финансы')}>{tr('Финансы · месяц')}</CardTitle>
+            <section className="ld-card ld-money">
+              <CardTitle icon={Wallet} note={trMonth(now, 'long')} to="/finances" toLabel={tr('Финансы')}>{tr('Финансы · месяц')}</CardTitle>
               <div className="ld-money-tiles">
                 <div><span>{tr('Доходы')}</span><strong className="is-income">{formatMoney(money.income)}</strong></div>
                 <div><span>{tr('Расходы')}</span><strong className="is-expense">{formatMoney(money.expense)}</strong></div>
@@ -265,9 +279,9 @@ const LifeDashboard = ({
                   ))}
                 </ul>
               )}
-            </GlassCard>
+            </section>
 
-            <GlassCard className="ld-card ld-notes">
+            <section className="ld-card ld-notes">
               <CardTitle icon={StickyNote} to="/notes" toLabel={tr('Все заметки')}>{tr('Последние заметки')}</CardTitle>
               {recentNotes.length === 0 ? (
                 <p className="ld-empty">{tr('Заметок пока нет.')}</p>
@@ -283,22 +297,52 @@ const LifeDashboard = ({
                   ))}
                 </ul>
               )}
-            </GlassCard>
+            </section>
 
           </div>
         </div>
         <div className="ld-col ld-col-side">
-          <GlassCard className="ld-card ld-week">
-            <CardTitle icon={LayoutGrid} to="/calendar" toLabel={tr('Неделя')}>{tr('Неделя по сферам')}</CardTitle>
+          <ClockCard now={nowProp}>
+            {dashboard.quote && <blockquote className="ld-quote">{dashboard.quote}</blockquote>}
+            {!photo && !dashboard.quote && <Link to="/settings" className="ld-more">{tr('Фото и цитата - в настройках')}</Link>}
+          </ClockCard>
+
+          <section className="ld-card ld-spheres-card">
+            <CardTitle icon={LayoutGrid} to="/settings" toLabel={tr('Настроить')}>{tr('Сферы жизни · неделя')}</CardTitle>
+            {spheres.length === 0 ? (
+              <p className="ld-empty">{tr('Сферы - это проекты задач. Добавьте их в настройках.')}</p>
+            ) : (
+              <div className="ld-spheres">
+                {spheres.map(s => {
+                  const c = colorOf(s.project);
+                  const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+                  return (
+                    <div key={s.project} className="ld-sphere" style={{ '--c': sphereVar(c) }}>
+                      <div className="ld-sphere-name"><span className="ld-dot" />{s.project}</div>
+                      <div className="ld-sphere-bar">
+                        <div className="ld-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={s.project}>
+                          <span style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="ld-count">{s.done}/{s.total}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="ld-card ld-week">
+            <CardTitle icon={LayoutGrid} note={weekRange(week)} to="/calendar" toLabel={tr('Неделя')}>{tr('Неделя по сферам')}</CardTitle>
             {grid.length === 0 ? (
               <p className="ld-empty">{tr('На этой неделе задач со сферой нет.')}</p>
             ) : (
-              <table className="ld-table">
+              <div className="ld-board"><table className="ld-table">
                 <thead>
                   <tr>
                     <th scope="col"><span className="ld-sr">{tr('Сфера')}</span></th>
                     {week.map((d, i) => (
-                      <th key={d} scope="col" className={d === today ? 'is-today' : ''}>{tr(WEEKDAYS[i])}<small>{Number(d.slice(8))}</small></th>
+                      <th key={d} scope="col" className={d === today ? 'is-today' : ''}><span className="ld-day">{tr(WEEKDAYS[i])}<b>{Number(d.slice(8))}</b></span></th>
                     ))}
                   </tr>
                 </thead>
@@ -314,16 +358,23 @@ const LifeDashboard = ({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
-          </GlassCard>
+            {grid.length > 0 && (
+              <p className="ld-week-key" aria-hidden="true">
+                <span><i className="ld-week-dot is-done" />{tr('Сделано')}</span>
+                <span><i className="ld-week-dot is-open" />{tr('Есть задачи')}</span>
+                <span><i className="ld-week-dot is-none" />{tr('Пусто')}</span>
+              </p>
+            )}
+          </section>
 
-          <GlassCard className="ld-card ld-goals">
+          <section className="ld-card ld-goals">
             <CardTitle icon={Target}>{tr('Цели')}</CardTitle>
             <form className="ld-goal-form" onSubmit={submitGoal}>
               <input
                 id="ld-goal-input"
-                className="neu-input"
+                className="ld-field"
                 value={goalTitle}
                 onChange={(e) => setGoalTitle(e.target.value)}
                 placeholder={tr('Новая цель…')}
@@ -331,14 +382,14 @@ const LifeDashboard = ({
                 maxLength={200}
               />
               <div className="ld-goal-form-row">
-                <select className="neu-select" value={goalHorizon} onChange={(e) => setGoalHorizon(e.target.value)} aria-label={tr('Срок цели')}>
+                <select className="ld-field" value={goalHorizon} onChange={(e) => setGoalHorizon(e.target.value)} aria-label={tr('Срок цели')}>
                   {GOAL_HORIZONS.map(h => <option key={h.key} value={h.key}>{tr(h.label)}</option>)}
                 </select>
-                <select className="neu-select" value={goalSphere} onChange={(e) => setGoalSphere(e.target.value)} aria-label={tr('Сфера цели')}>
+                <select className="ld-field" value={goalSphere} onChange={(e) => setGoalSphere(e.target.value)} aria-label={tr('Сфера цели')}>
                   <option value="">{tr('Без сферы')}</option>
                   {projects.map(p => <option key={p} value={p}>{p}</option>)}
                 </select>
-                <button type="submit" className="ld-icon-btn" disabled={!goalTitle.trim()} aria-label={tr('Добавить цель')} title={tr('Добавить цель')}>
+                <button type="submit" className="ld-btn" disabled={!goalTitle.trim()} aria-label={tr('Добавить цель')} title={tr('Добавить цель')}>
                   <Plus size={16} />
                 </button>
               </div>
@@ -366,19 +417,19 @@ const LifeDashboard = ({
                 </section>
               ))}
             </div>
-          </GlassCard>
+          </section>
 
-          <GlassCard className="ld-card ld-quick">
+          <section className="ld-card ld-quick">
             <CardTitle icon={Zap}>{tr('Быстро добавить')}</CardTitle>
             <div className="ld-quick-grid">
               {quick.map(q => (
-                <button key={q.label} type="button" className="ld-quick-btn" onClick={q.onClick}>
+                <button key={q.label} type="button" className="ld-btn" onClick={q.onClick}>
                   <q.icon size={16} aria-hidden="true" />{q.label}
                 </button>
               ))}
             </div>
-            <Link to="/home/classic" className="ld-classic">{tr('Прежняя главная')}</Link>
-          </GlassCard>
+            <Link to="/home/classic" className="ld-btn ld-classic">{tr('Прежняя главная')}</Link>
+          </section>
         </div>
       </div>
     </div>
