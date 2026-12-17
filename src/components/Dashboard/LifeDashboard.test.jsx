@@ -25,6 +25,9 @@ vi.mock('../../firebase', () => ({ db: {} }));
 import LifeDashboard from './LifeDashboard';
 import { AlertContext } from '../../hooks/useAlert';
 import { ConfirmContext } from '../../hooks/useConfirm';
+import { setLanguage } from '../../i18n';
+
+setLanguage('ru'); // подписи в этих проверках русские
 
 const showAlert = vi.fn();
 const now = new Date(2026, 11, 16, 9, 30); // среда

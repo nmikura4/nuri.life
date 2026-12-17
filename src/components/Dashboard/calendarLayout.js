@@ -100,7 +100,7 @@ export const addDays = (date, n) => {
   return d;
 };
 
-const dayMonth = (d) => trDate(d, { day: 'numeric', month: 'long' }, 'ru-RU');
+const dayMonth = (d) => trDate(d, { day: 'numeric', month: 'long' });
 
 /** Заголовок недели: «8 – 14 декабря 2026», «30 ноября – 6 декабря 2026», «28 декабря 2026 – 3 января 2027» */
 export const formatWeekRange = (date) => {

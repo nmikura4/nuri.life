@@ -111,7 +111,7 @@ const LifeDashboard = ({
 
   const photo = safePhotoUrl(dashboard.photoUrl);
   const name = (user?.displayName || '').split(' ')[0];
-  const dateRaw = trDate(now, { weekday: 'long', day: 'numeric', month: 'long' }, 'ru-RU');
+  const dateRaw = trDate(now, { weekday: 'long', day: 'numeric', month: 'long' });
   const dateLabel = dateRaw.charAt(0).toUpperCase() + dateRaw.slice(1);
 
   const submitGoal = async (e) => {
@@ -277,7 +277,7 @@ const LifeDashboard = ({
                     <li key={n.id}>
                       <button type="button" className="ld-note" onClick={() => onEditNote(n)}>
                         <span><MiaMark item={n} before />{n.title || tr('Без названия')}</span>
-                        {n.updatedAt && <small>{trDate(new Date(n.updatedAt), { day: 'numeric', month: 'short' }, 'ru-RU')}</small>}
+                        {n.updatedAt && <small>{trDate(new Date(n.updatedAt), { day: 'numeric', month: 'short' })}</small>}
                       </button>
                     </li>
                   ))}

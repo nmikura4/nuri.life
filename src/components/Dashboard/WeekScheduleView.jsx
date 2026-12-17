@@ -95,7 +95,7 @@ const WeekScheduleView = ({ date = new Date(), tasks = [], statuses = [], onEdit
               title={tr('Открыть день')}
             >
               <span className="wk-day-name">{tr(WEEKDAY_NAMES[i])}</span>
-              <span className="wk-day-date">{trDate(d.date, { day: 'numeric', month: 'short' }, 'ru-RU').replace('.', '')}</span>
+              <span className="wk-day-date">{trDate(d.date, { day: 'numeric', month: 'short' }).replace('.', '')}</span>
             </button>
           ))}
 

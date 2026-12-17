@@ -2,6 +2,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import AllTasksBoard, { TaskRow } from './AllTasksBoard';
+import { setLanguage } from '../../i18n';
+
+setLanguage('ru'); // подписи в этих проверках русские
 
 const head = ['№', 'Задача', 'Кто', 'Срок', 'Что входит'];
 const tasks = [
@@ -43,15 +46,15 @@ describe('AllTasksBoard', () => {
     expect(screen.queryByText('Old')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Yuvam/ }));
     expect(screen.queryByText('Fix login')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getByText('Nothing found.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
+    expect(screen.getByText('Ничего не найдено.')).toBeTruthy();
   });
 
   it('правка отправляет только изменённый столбец', async () => {
     const onSend = setup();
     fireEvent.click(screen.getByText('Fix login'));
     expect(screen.getByText('Login breaks on Safari')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Изменить/ }));
     fireEvent.change(screen.getByDisplayValue('2030-01-10'), { target: { value: '2030-02-01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
     await waitFor(() => expect(onSend).toHaveBeenCalledTimes(1));
@@ -62,18 +65,18 @@ describe('AllTasksBoard', () => {
     const onSend = setup();
     fireEvent.click(screen.getByText('Fix login'));
     expect(screen.getByText('Which browser?')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/Write a message/);
-    fireEvent.change(screen.getByLabelText('Answer'), { target: { value: 'Safari 18' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/напишите сообщение/);
+    fireEvent.change(screen.getByLabelText('Ответ'), { target: { value: 'Safari 18' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Отправить' }));
     await waitFor(() => expect(onSend).toHaveBeenCalledWith({ type: 'answer', taskId: 'V-1', text: 'Safari 18' }));
   });
 
   it('Yuvam - только просмотр', () => {
     setup();
     fireEvent.click(screen.getByText('Map tiles'));
-    expect(screen.queryByRole('button', { name: /Edit/ })).toBeNull();
-    expect(screen.getByText(/view only/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Изменить/ })).toBeNull();
+    expect(screen.getByText(/только для просмотра/)).toBeTruthy();
   });
 
   it('Yuvam: правка с переносом раздела; новая задача без «Кто»', async () => {
@@ -82,39 +85,39 @@ describe('AllTasksBoard', () => {
       status: 'todo', who: '', due: '', done: false, editable: true, order: 4 };
     const onSend = setup({ tasks: [...tasks, yuvam] });
     fireEvent.click(screen.getByText('Battery'));
-    fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Изменить/ }));
     fireEvent.change(screen.getByLabelText('Раздел приоритета'), { target: { value: 'low' } });
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
     await waitFor(() => expect(onSend).toHaveBeenCalledWith({ type: 'edit', taskId: 'Y-7', cells: yuvam.cells, values: {}, move: 'low' }));
-    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Новая задача/ }));
     fireEvent.change(screen.getByLabelText('Проект'), { target: { value: 'Yuvam' } });
     expect(screen.queryByLabelText('Кто')).toBeNull();
   });
 
   it('ошибка отправки видна, форма не закрывается', async () => {
     setup({ onSend: vi.fn().mockRejectedValue(new Error('Missing or insufficient permissions.')) });
-    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Новая задача/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Добавить' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/title is required/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Укажите название/);
     fireEvent.change(screen.getByLabelText('Задача'), { target: { value: 'Call bank' } });
     fireEvent.change(screen.getByLabelText('Срок'), { target: { value: '2030-01-01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Добавить' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Not sent: Missing/));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Не отправлено: Missing/));
     expect(screen.getByLabelText('Задача')).toBeTruthy();
   });
 
   it('новая задача - окно: все поля addAction, Escape/крестик/фон закрывают, после отправки закрыто', async () => {
     const onSend = setup();
-    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Новая задача/ }));
     const dlg = screen.getByRole('dialog', { name: 'Новая задача' });
     expect(document.activeElement).toBe(dlg); // фокус на окне, а не на поле (N72)
     for (const l of ['Проект', 'Срок', 'Раздел приоритета', 'Кто', 'Статус', 'Критичность (0-100)', 'Что входит', 'Что нужно от вас', 'Комментарий']) expect(screen.getByLabelText(l)).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: /Новая задача/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Новая задача/ }));
     // щелчок внутри окна не закрывает, по фону - закрывает
     fireEvent.mouseDown(screen.getByRole('dialog')); fireEvent.click(screen.getByRole('dialog'));
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -122,7 +125,7 @@ describe('AllTasksBoard', () => {
     fireEvent.mouseDown(back); fireEvent.click(back);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(dlg).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Новая задача/ }));
     fireEvent.change(screen.getByLabelText('Задача'), { target: { value: '  Call bank ' } });
     fireEvent.change(screen.getByLabelText('Срок'), { target: { value: '2030-01-01' } });
     fireEvent.change(screen.getByLabelText('Что входит'), { target: { value: 'Ask about limits' } });
@@ -140,7 +143,7 @@ describe('AllTasksBoard', () => {
 
   it('новая задача Yuvam: нет «Кто», «Критичность», «Что нужно от вас» (таких столбцов в файле Yuvam нет)', () => {
     setup();
-    fireEvent.click(screen.getByRole('button', { name: /New task/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Новая задача/ }));
     fireEvent.change(screen.getByLabelText('Проект'), { target: { value: 'Yuvam' } });
     for (const l of ['Кто', 'Критичность (0-100)', 'Что нужно от вас']) expect(screen.queryByLabelText(l)).toBeNull();
     for (const l of ['Статус', 'Комментарий', 'Что входит']) expect(screen.getByLabelText(l)).toBeTruthy();
@@ -149,7 +152,7 @@ describe('AllTasksBoard', () => {
   it('правка - то же окно, «Cancel» ничего не отправляет', () => {
     const onSend = setup();
     fireEvent.click(screen.getByText('Fix login'));
-    fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Изменить/ }));
     expect(screen.getByRole('dialog', { name: 'Правка V-1' })).toBeTruthy();
     expect(screen.getByLabelText('Задача').value).toBe('Fix login');
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
@@ -162,9 +165,9 @@ describe('AllTasksBoard', () => {
       { id: 'a', type: 'edit', taskId: 'V-1', status: 'error', message: 'Задача не найдена' },
       { id: 'b', type: 'add', title: 'X', status: 'new', pending: true },
     ] });
-    expect(screen.getByText(/No task list yet/)).toBeTruthy();
+    expect(screen.getByText(/Списка задач пока нет/)).toBeTruthy();
     expect(screen.getByText(/Задача не найдена/)).toBeTruthy();
-    expect(screen.getByText(/Not sent yet/)).toBeTruthy();
+    expect(screen.getByText(/Ещё не отправлено/)).toBeTruthy();
   });
 
   it('№944: длинные «Что входит» и «Комментарий» свёрнуты, раскрываются нажатием; короткие и другие поля - как были', () => {
@@ -200,16 +203,16 @@ describe('AllTasksBoard', () => {
     expect(secs()).toEqual(['Осталось шефу', 'Суть', 'Сделано', 'Осталось Claude']);
     const entries = () => [...container.querySelectorAll('.at-entry')].map(e => e.textContent);
     expect(entries()).toEqual(['13.12: переписано', '11.12 шеф: да']);
-    expect(screen.getByText('+2 earlier')).toBeTruthy();
+    expect(screen.getByText('+ещё 2 записи раньше')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Комментарий/ }));
     expect(entries()).toEqual(['13.12: переписано', '11.12 шеф: да', '26.11: письмо банка', '22.11: перенос']);
-    const q = screen.getByRole('button', { name: /Question from 10\.12, closed/ });
+    const q = screen.getByRole('button', { name: /Вопрос от 10\.12, закрыт/ });
     expect(q.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText('Какой вариант?')).toBeNull();
-    expect(screen.queryByLabelText('Answer')).toBeNull();
+    expect(screen.queryByLabelText('Ответ')).toBeNull();
     fireEvent.click(q);
     expect(screen.getByText('Какой вариант?')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Reopen question' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Открыть вопрос снова' })).toBeTruthy();
   });
 
   it('№944 п.2: старый текст без меток и открытый вопрос - как раньше', () => {
@@ -220,6 +223,6 @@ describe('AllTasksBoard', () => {
     expect(container.querySelector('.at-fold')).toBeNull();
     expect(screen.getByText('Старый текст без меток')).toBeTruthy();
     expect(screen.getByText('Вопрос?')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Question from/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Вопрос от/ })).toBeNull();
   });
 });

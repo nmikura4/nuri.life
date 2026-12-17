@@ -124,5 +124,5 @@ export const formatDisplayDate = (dateInput) => {
   }
 
   if (isNaN(d.getTime())) return '';
-  return trDate(d, { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB');
+  return trDate(d, { day: 'numeric', month: 'short', year: 'numeric' });
 };

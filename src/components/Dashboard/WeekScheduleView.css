@@ -232,7 +232,7 @@ body.dark-theme .wk-now-label { background: var(--l3); color: var(--l3t); }
   margin-top: -1px;
   padding: 2px 7px;
   border-radius: 8px;
-  background: var(--accent-coral);
+  background: var(--btn-danger-bg);
   color: var(--btn-solid-fg);
   font-size: 11px;
   font-weight: 700;

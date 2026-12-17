@@ -161,7 +161,7 @@ body.dark-theme .task-form-card.glass-panel { background: var(--solid-card-bg) !
 }
 
 .pill-btn.danger {
-  background: var(--accent-coral);
+  background: var(--btn-danger-bg);
   color: white;
 }
 

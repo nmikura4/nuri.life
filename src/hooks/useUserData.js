@@ -69,7 +69,7 @@ export function useUserData() {
           setTheme(data.theme);
           safeStorage.setItem('nuri_theme', data.theme);
         }
-        // язык выбирают в настройках (N69); пока поля нет, показ не меняется
+        // язык выбирают в настройках (N69); пока поля нет - русский или прежний выбор в этом браузере
         if (data.language) setLanguage(data.language);
         // поля может не быть вовсе - тогда аватара нет (а не «остался от прошлого аккаунта», N63)
         const avatar = typeof data.avatarUrl === 'string' && data.avatarUrl ? data.avatarUrl : null;

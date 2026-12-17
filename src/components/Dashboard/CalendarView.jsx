@@ -134,7 +134,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
 
   const formatHeaderTitle = () => {
     if (viewMode === 'month') {
-      return trDate(currentDate, { month: 'long', year: 'numeric' }, 'ru-RU');
+      return trDate(currentDate, { month: 'long', year: 'numeric' });
     }
     if (viewMode === 'week') return formatWeekRange(selectedDate);
     return trDate(selectedDate, { 
@@ -142,7 +142,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
       day: 'numeric', 
       month: 'long', 
       year: 'numeric' 
-    }, 'ru-RU');
+    });
   };
 
   return (

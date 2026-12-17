@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { parseTimeToMinutes, layoutDayTasks, startOfWeek, weekDates, formatWeekRange, applyDrag, formatEndMinutes, rescheduleFields, isRecurringTask, eventTimeText } from './calendarLayout';
 import { localDateStr } from '../../utils/localDate';
+import { setLanguage } from '../../i18n';
+
+setLanguage('ru'); // подписи в этих проверках русские
 
 // N56: раскладка календаря - общая для «Дня» и «Недели»
 describe('parseTimeToMinutes', () => {

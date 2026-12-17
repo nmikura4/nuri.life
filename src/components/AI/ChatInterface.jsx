@@ -91,7 +91,7 @@ const ChatInterface = ({ isPopup = false }) => {
               {tr('Tell me your ideas, goals, or problems. I can help you figure things out and even create tasks or notes for you.')}
             </p>
             {!apiKey && (
-              <div style={{ marginTop: '20px', background: 'var(--accent-coral)', padding: '8px 16px', borderRadius: '16px', color: 'white', fontSize: '12px', fontWeight: 600 }}>
+              <div style={{ marginTop: '20px', background: 'var(--btn-danger-bg)', padding: '8px 16px', borderRadius: '16px', color: 'white', fontSize: '12px', fontWeight: 600 }}>
                 {tr('Please set your Gemini API Key in Settings first.')}
               </div>
             )}

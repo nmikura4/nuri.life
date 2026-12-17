@@ -83,7 +83,7 @@ const CustomDatePicker = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
 
-  const monthName = trMonth(new Date(displayYear, displayMonth), 'long', 'default');
+  const monthName = trMonth(new Date(displayYear, displayMonth), 'long');
 
   const goToPrevMonth = (e) => {
     e.preventDefault();
@@ -125,7 +125,7 @@ const CustomDatePicker = ({
   };
 
   const displayValue = value 
-    ? trDate(new Date(value + 'T12:00:00'), { day: 'numeric', month: 'short', year: 'numeric' }, 'en-GB') + formatTimeRangeText()
+    ? trDate(new Date(value + 'T12:00:00'), { day: 'numeric', month: 'short', year: 'numeric' }) + formatTimeRangeText()
     : (formatTimeRangeText() ? tr('No date') + formatTimeRangeText() : placeholder);
   const canClear = clearable && !!(value || formatTimeRangeText());
 

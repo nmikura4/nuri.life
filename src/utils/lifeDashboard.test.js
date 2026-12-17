@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   weekDates, sphereColorIndex, dayPlan, backlog, sphereWeekStats, weekGrid, groupGoals, monthSummary, safePhotoUrl, greeting,
 } from './lifeDashboard';
+import { setLanguage } from '../i18n';
+
+setLanguage('ru'); // подписи в этих проверках русские
 
 const statuses = ['todo', 'progress', 'done'];
 // среда 16.12.2026
