@@ -100,7 +100,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
       </div>
 
       {!isCollapsed && (
-        <div style={{ flex: 1, width: '100%', height: isSmallScreen ? '200px' : '240px', minWidth: 0 }}>
+        <div style={{ flexShrink: 0, width: '100%', height: isSmallScreen ? '200px' : '240px', minWidth: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={trendsData} margin={{ top: 10, right: 10, left: isSmallScreen ? -25 : -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--card-border)" />

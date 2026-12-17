@@ -21,7 +21,7 @@
 .decisions-meta { display: grid; gap: 4px; align-content: start; justify-items: end; text-align: right; font-size: 13px; color: var(--text-muted); }
 .decisions-meta b { color: var(--text-main); font-weight: 650; }
 .decisions-tag { padding: 3px 8px; border-radius: 8px; background: var(--card-bg); font-size: 12px; }
-.decisions-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.decisions-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-top: 11px; }
 .decisions-button, .decisions-options .decisions-input {
   min-height: 40px; max-width: 100%; border: 1px solid var(--control-border); border-radius: 13px;
   background: var(--h-raised); color: var(--text-main); line-height: 1.25;
