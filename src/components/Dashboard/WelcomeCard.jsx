@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import GlassCard from '../UI/GlassCard';
+import ThemeSwitch from '../UI/ThemeSwitch';
 import { Search, Plus, List, Columns, X, Eye, EyeOff, Sun, Moon } from 'lucide-react';
 import CustomSelect from '../UI/CustomSelect';
 import Badge from '../UI/Badge';
@@ -9,7 +10,7 @@ import { tr } from '../../i18n';
 const WelcomeCard = ({ 
   user,
   onAddTask, tasksCount = 0, searchQuery, setSearchQuery, 
-  viewMode, setViewMode, theme, onThemeChange,
+  viewMode, setViewMode, theme, look, onThemeChange,
   sortBy, setSortBy, showDone, setShowDone,
   allTasks = [], statuses = []
 }) => {
@@ -114,7 +115,7 @@ const WelcomeCard = ({
             )}
           </div>
           
-          <button 
+          {look === 'new' ? <ThemeSwitch theme={theme} onThemeChange={onThemeChange} /> : <button
             onClick={() => onThemeChange(theme === 'light' ? 'dark' : 'light')}
             className="welcome-theme-toggle"
             aria-label={tr('Toggle Theme')}
@@ -148,7 +149,7 @@ const WelcomeCard = ({
             }}>
               {theme === 'dark' ? <Moon size={14} color="var(--text-blue)" /> : <Sun size={14} color="var(--welcome-sun, var(--warning-ink))" />}
             </div>
-          </button>
+          </button>}
         </div>
       </div>
 

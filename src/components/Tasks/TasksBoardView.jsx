@@ -1,5 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
 import MiaMark from '../UI/MiaMark';
+import ThemeSwitch from '../UI/ThemeSwitch';
 import { Link } from 'react-router-dom';
 import { ChevronRight, ChevronDown, ListFilter, CircleCheck, CircleDashed, RefreshCw, Plus, Repeat, Pencil, RotateCcw, History, Sun, Moon } from 'lucide-react';
 import CustomSelect from '../UI/CustomSelect';
@@ -292,7 +293,7 @@ const TaskRow = ({ task, statuses, expanded, onToggleExpand, onToggleStatus, onE
 };
 
 /* ---------- Страница ---------- */
-const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects = [], theme, onThemeChange, onEditTask, onToggleStatus, onAddTask, viewSwitch = null }) => {
+const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects = [], theme, look, onThemeChange, onEditTask, onToggleStatus, onAddTask, viewSwitch = null }) => {
   const access = useAccess('tasks');
   const [filters, setFiltersState] = useState(loadFilters);
   const [expanded, setExpanded] = useState(() => new Set());
@@ -393,12 +394,12 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
             </ul>
           </details>
           <div className="tb-header-actions">
-            {onThemeChange && (
+            {onThemeChange && (look === 'new' ? <ThemeSwitch theme={theme} onThemeChange={onThemeChange} /> : (
               <div className="tb-theme" role="group" aria-label={tr('Theme')}>
                 <button type="button" className={theme !== 'dark' ? 'on' : ''} title={tr('Light')} aria-label={tr('Light theme')} onClick={() => onThemeChange('light')}><Sun size={14} /></button>
                 <button type="button" className={theme === 'dark' ? 'on' : ''} title={tr('Dark')} aria-label={tr('Dark theme')} onClick={() => onThemeChange('dark')}><Moon size={14} /></button>
               </div>
-            )}
+            ))}
             {!access.isGuest && <Link to="/tasks/classic" className="tb-btn" title={tr('The previous task page')}><History size={14} /> {tr('Classic view')}</Link>}
             {access.canEdit && <button type="button" className="tb-btn tb-btn-primary" onClick={onAddTask}><Plus size={15} /> {tr('New task')}</button>}
           </div>

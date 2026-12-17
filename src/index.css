@@ -8,6 +8,14 @@
   --h-shadow: 0 12px 28px color-mix(in srgb, #5f7088 22%, transparent);
   --warning-ink: #694f1d; --c-hlp: #3f78b5; --c-des: #8a63c4;
   --chart-plan: #627580; --chart-done: #215a38;
+  --theme-switch-glow: #f39d74;
+  --theme-switch-purple: #db60c7;
+  --theme-switch-highlight: rgb(255 255 255 / .86);
+  --theme-switch-glass: rgb(235 242 246 / .64);
+  --theme-switch-edge: rgb(255 255 255 / .52);
+  --theme-switch-rim: rgb(92 110 129 / .24);
+  --theme-switch-groove: rgb(221 230 237 / .47);
+  --theme-switch-shadow: rgb(36 51 69 / .38);
 }
 :root, body.dark-theme {
   --radius-card: 24px; --radius-control: 13px; --radius-row: 12px;
@@ -44,6 +52,13 @@ body.dark-theme {
   --h-shadow: 0 12px 28px color-mix(in srgb, #141a1e 65%, transparent);
   --warning-ink: #ebce8a; --c-hlp: #7fb0e6; --c-des: #b89be6;
   --chart-plan: var(--c-total); --chart-done: var(--c-done);
+  --theme-switch-glow: var(--theme-switch-purple);
+  --theme-switch-highlight: rgb(224 232 255 / .57);
+  --theme-switch-glass: rgb(128 140 172 / .36);
+  --theme-switch-edge: rgb(222 228 255 / .30);
+  --theme-switch-rim: rgb(123 147 174 / .22);
+  --theme-switch-groove: rgb(16 22 30 / .54);
+  --theme-switch-shadow: rgb(7 10 16 / .68);
 }
 
 .app-container {

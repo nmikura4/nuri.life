@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import MiaMark from '../UI/MiaMark';
+import ThemeSwitch from '../UI/ThemeSwitch';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   CalendarClock, CalendarDays, Check, CheckSquare, ChevronDown, Flag, LayoutGrid, Activity, Wallet, StickyNote, Plus, X, Target, Zap,
@@ -117,7 +118,7 @@ const BacklogGroup = ({ title, tasks, late, colorOf, onToggleTask, onEditTask })
  */
 const LifeDashboard = ({
   user, tasks = [], notes = [], projects = [], statuses = [], dashboard = {},
-  onToggleTask, onEditTask, onAddTask, onAddNote, onEditNote, theme, onThemeChange, now: nowProp,
+  onToggleTask, onEditTask, onAddTask, onAddNote, onEditNote, theme, look, onThemeChange, now: nowProp,
 }) => {
   const now = useMemo(() => nowProp || new Date(), [nowProp]);
   const today = localDateStr(now);
@@ -170,12 +171,12 @@ const LifeDashboard = ({
     <div className="main-content life-dashboard">
       <div className="ld-topbar">
         <div><span className="ld-brand">nuri.life</span><span className="ld-crumb">{tr('Dashboard')}</span></div>
-        {onThemeChange && (
+        {onThemeChange && (look === 'new' ? <ThemeSwitch theme={theme} onThemeChange={onThemeChange} /> : (
           <button type="button" className="ld-btn" aria-pressed={theme === 'dark'} aria-label={tr('Dark theme')} onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}>
             {theme === 'dark' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
             {theme === 'dark' ? tr('Dark theme') : tr('Light theme')}
           </button>
-        )}
+        ))}
       </div>
 
       <header className={`ld-intro${photo ? ' has-photo' : ''}`}>

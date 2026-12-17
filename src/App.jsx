@@ -27,6 +27,7 @@ import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
 import AICoachView from './components/AI/AICoachView';
 import AIChatPopupButton from './components/AI/AIChatPopupButton';
+import ThemeSwitch from './components/UI/ThemeSwitch';
 import { getLanguage, setLanguage, subscribeLanguage, tr } from './i18n';
 
 const NoteModal = lazy(() => import('./components/Notes/NoteModal'));
@@ -127,7 +128,7 @@ function App() {
     allTasks: tasks,
     statuses,
     searchQuery, setSearchQuery,
-    theme, onThemeChange: handleThemeChange,
+    theme, look, onThemeChange: handleThemeChange,
     sortBy, setSortBy,
     showDone, setShowDone,
   };
@@ -146,6 +147,7 @@ function App() {
     <AIAssistantProvider key={user?.uid || 'signed-out'} apiKey={geminiApiKey} user={isOwner ? user : null} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
       <Fragment key={language}>
       <div className="app-container">
+        {look === 'new' && <ThemeSwitch theme={theme} onThemeChange={handleThemeChange} variant="corner" />}
         <Sidebar user={user} theme={theme} onThemeChange={handleThemeChange} avatarUrl={avatarUrl} onLogout={handleLogout} onMenuToggle={setIsSidebarMenuOpen} />
 
         <div className="app-content">
@@ -161,6 +163,7 @@ function App() {
                 statuses={statuses}
                 dashboard={dashboard}
                 theme={theme}
+                look={look}
                 onThemeChange={handleThemeChange}
                 onToggleTask={actions.handleToggleTaskStatus}
                 onEditTask={openTaskForEdit}
@@ -201,6 +204,7 @@ function App() {
                 priorities={priorities}
                 projects={projects}
                 theme={theme}
+                look={look}
                 onThemeChange={handleThemeChange}
                 onEditTask={openTaskForEdit}
                 onToggleStatus={actions.handleToggleTaskStatus}

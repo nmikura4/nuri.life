@@ -25,6 +25,14 @@ const setup = (props = {}) => {
 describe('TasksBoardView', () => {
   afterEach(() => { cleanup(); localStorage.clear(); });
 
+  it('в Прежнем виде сохраняет обе кнопки темы', () => {
+    setup({ look: 'classic', theme: 'dark', onThemeChange: vi.fn() });
+    expect(screen.queryByRole('switch')).toBeNull();
+    const themeButtons = within(screen.getByRole('group', { name: 'Theme' }));
+    expect(themeButtons.getByRole('button', { name: 'Light theme' })).toBeTruthy();
+    expect(themeButtons.getByRole('button', { name: 'Dark theme' }).classList.contains('on')).toBe(true);
+  });
+
   it('показывает итоги и открытые задачи по разделам, готовые скрыты', () => {
     setup();
     expect(screen.getByText('open tasks').previousSibling.textContent).toBe('2');
