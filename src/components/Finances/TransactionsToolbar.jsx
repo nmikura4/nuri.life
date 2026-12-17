@@ -77,18 +77,17 @@ const TransactionsToolbar = () => {
           innerStyle={{ 
             height: '40px',
             padding: '0 14px', 
-            fontSize: '13px', 
             borderRadius: '16px',
             boxSizing: 'border-box'
           }}
         />
       </div>
 
-      <div style={{ flexShrink: 0, display: 'flex', gap: '10px' }}>
+      <div style={{ maxWidth: '100%', display: 'flex', gap: '10px' }}>
         <CustomMonthPicker 
           value={selectedMonth}
           onChange={setSelectedMonth}
-          style={{ width: '185px' }}
+          style={{ width: '185px', minWidth: 0 }}
         />
         <button 
           onClick={handleExportCSV} 

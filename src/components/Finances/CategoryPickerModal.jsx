@@ -39,7 +39,7 @@ const CategoryPickerModal = ({
 
   return (
     <FocusBox 
-      className="modal-overlay category-picker-overlay" 
+      className="modal-overlay"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -61,7 +61,7 @@ const CategoryPickerModal = ({
             padding: '16px 20px', 
             position: 'relative', 
             background: 'var(--solid-card-bg)', 
-            maxHeight: '85vh', 
+            maxHeight: '85dvh',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
@@ -71,47 +71,25 @@ const CategoryPickerModal = ({
         >
           {/* Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', overflowWrap: 'anywhere' }}>
               {title ? (
                 <h2 style={{ fontSize: '19px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                   {title}
                 </h2>
               ) : null}
               {showTypeSwitch && (
-                <div style={{ display: 'flex', gap: '4px', background: 'var(--item-bg)', padding: '4px', borderRadius: '20px' }}>
+                <div className="finance-type-switch">
                   <button 
                     type="button" 
                     onClick={() => onTypeChange && onTypeChange('expense')}
-                    style={{ 
-                      padding: '5px 12px', 
-                      borderRadius: '16px', 
-                      border: 'none', 
-                      cursor: 'pointer', 
-                      background: type === 'expense' ? 'var(--solid-card-bg)' : 'transparent', 
-                      fontWeight: type === 'expense' ? 700 : 500, 
-                      fontSize: '12px', 
-                      color: type === 'expense' ? 'var(--text-coral)' : 'var(--text-main)', 
-                      boxShadow: type === 'expense' ? 'var(--shadow-soft)' : 'none', 
-                      transition: 'all 0.2s ease' 
-                    }}
+                    className={type === 'expense' ? 'pill-btn primary' : 'pill-btn'}
                   >
                     {tr('Expense')}
                   </button>
                   <button 
                     type="button" 
                     onClick={() => onTypeChange && onTypeChange('income')}
-                    style={{ 
-                      padding: '5px 12px', 
-                      borderRadius: '16px', 
-                      border: 'none', 
-                      cursor: 'pointer', 
-                      background: type === 'income' ? 'var(--solid-card-bg)' : 'transparent', 
-                      fontWeight: type === 'income' ? 700 : 500, 
-                      fontSize: '12px', 
-                      color: type === 'income' ? 'var(--text-blue)' : 'var(--text-main)', 
-                      boxShadow: type === 'income' ? 'var(--shadow-soft)' : 'none', 
-                      transition: 'all 0.2s ease' 
-                    }}
+                    className={type === 'income' ? 'pill-btn primary' : 'pill-btn'}
                   >
                     {tr('Income')}
                   </button>
@@ -152,8 +130,7 @@ const CategoryPickerModal = ({
               style={{ 
                 width: '100%', 
                 paddingLeft: '42px', 
-                paddingRight: searchQuery ? '36px' : '14px', 
-                fontSize: '14px',
+                paddingRight: searchQuery ? '44px' : '14px',
                 height: '42px',
                 boxSizing: 'border-box'
               }}
@@ -162,9 +139,10 @@ const CategoryPickerModal = ({
               <button 
                 type="button"
                 onClick={() => setSearchQuery('')}
+                className="finance-icon-action"
                 style={{
                   position: 'absolute',
-                  right: '12px',
+                  right: '4px',
                   top: '50%',
                   transform: 'translateY(-50%)',
                   background: 'none',
@@ -186,7 +164,7 @@ const CategoryPickerModal = ({
               overflowY: 'auto', 
               padding: '6px 6px 16px 6px',
               margin: '-6px -6px 0 -6px',
-              maxHeight: 'calc(85vh - 160px)'
+              minHeight: 0
             }}
           >
             {filteredOptions.length === 0 ? (
@@ -220,10 +198,7 @@ const CategoryPickerModal = ({
                       }}
                       className={`category-picker-card ${isSelected ? 'selected' : ''}`}
                       style={{
-                        background: isSelected ? 'var(--item-bg)' : 'var(--card-bg)',
-                        borderRadius: '11px',
                         padding: '7px 11px',
-                        boxShadow: isSelected ? 'var(--shadow-inner)' : 'var(--shadow-soft)',
                         cursor: 'pointer',
                         userSelect: 'none',
                         display: 'flex',
@@ -244,8 +219,7 @@ const CategoryPickerModal = ({
                             display: 'flex', 
                             alignItems: 'center', 
                             justifyContent: 'center',
-                            flexShrink: 0,
-                            boxShadow: isSelected ? '0 2px 6px rgba(74, 137, 220, 0.3)' : 'var(--shadow-soft)'
+                            flexShrink: 0
                           }}
                         >
                           <IconComp size={15} />

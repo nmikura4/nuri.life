@@ -17,7 +17,7 @@ const AmountInput = ({ Icon, label, labelColor, value, onChange, currencyCode })
         placeholder="0" 
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        style={{ width: '100%', padding: '10px 52px 10px 16px', fontSize: '15px', boxSizing: 'border-box' }}
+        style={{ width: '100%', padding: '10px 52px 10px 16px', boxSizing: 'border-box' }}
       />
       <span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', pointerEvents: 'none' }}>
         {currencyCode}
@@ -70,7 +70,7 @@ const InitialBalanceModal = ({ initialBalance, initialCardBalance, initialCashBa
 
           <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <AmountInput Icon={CreditCard} label={tr('Card')} labelColor="var(--text-blue)" value={cardStartInput} onChange={setCardStartInput} currencyCode={currencyCode} />
-            <AmountInput Icon={Banknote} label={tr('Cash')} labelColor="var(--text-ok, #10b981)" value={cashStartInput} onChange={setCashStartInput} currencyCode={currencyCode} />
+            <AmountInput Icon={Banknote} label={tr('Cash')} labelColor="var(--text-ok)" value={cashStartInput} onChange={setCashStartInput} currencyCode={currencyCode} />
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
               <button type="button" className="pill-btn" onClick={onClose}>

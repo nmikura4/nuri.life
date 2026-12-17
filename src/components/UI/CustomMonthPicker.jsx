@@ -63,7 +63,8 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
           cursor: 'pointer',
           width: '100%',
           height: '40px',
-          padding: '0 16px',
+          padding: '0 12px',
+          gap: '8px',
           boxSizing: 'border-box',
           ...inputStyle
         }}

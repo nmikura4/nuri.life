@@ -314,13 +314,6 @@
 .ai-chat-modal .ai-input { flex: 1; min-width: 0; }
 .ai-chat-modal .ai-send { flex: 0 0 46px; padding: 0; }
 
-/* Category Picker Modal Styles */
-.category-picker-overlay {
-  background: rgba(0, 0, 0, 0.45);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
 @keyframes modalScaleIn {
   from {
     opacity: 0;
@@ -333,35 +326,22 @@
 }
 
 .category-picker-card {
-  border: 1px solid rgba(160, 145, 120, 0.3) !important;
+  min-height: 42px;
+  background: var(--item-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-row);
+}
+.category-picker-card:hover { background: var(--item-bg-hover); }
+.category-picker-card.selected { border-color: var(--text-blue); background: var(--h-panel); }
+.transaction-modal :is(.date-picker-panel, .custom-select-dropdown).top { top: calc(100% + 8px); bottom: auto; }
+.transaction-modal .date-picker-panel { left: auto; right: 0; }
+.finance-icon-action { min-width: 36px; min-height: 36px; align-items: center; justify-content: center; }
+.finance-type-switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--item-bg); border: 1px solid var(--card-border); border-radius: var(--radius-control); }
+@media (max-width: 900px) {
+  .transaction-modal .date-picker-panel { left: 0; right: auto; width: min(300px, 100%); }
+  .transaction-tag-input { font-size: 16px; }
 }
 
-body.dark-theme .category-picker-card {
-  border: 1px solid var(--card-border) !important;
-}
-
-.category-picker-card.selected {
-  border: 1.5px solid var(--accent-blue) !important;
-}
-
-.category-picker-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(160, 145, 120, 0.5) !important;
-  box-shadow: 
-    8px 8px 16px var(--shadow-color) !important;
-}
-
-body.dark-theme .category-picker-card:hover {
-  border-color: rgba(165, 181, 191, .4) !important;
-}
-
-@media (max-width: 640px) {
-  .category-picker-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-/* Transaction Modal Top Row (Amount, Date, Wallet) */
 .transaction-top-row {
   display: grid;
   grid-template-columns: minmax(85px, 0.75fr) minmax(150px, 1.25fr) minmax(105px, 1fr);
@@ -374,6 +354,12 @@ body.dark-theme .category-picker-card:hover {
     gap: 14px !important;
   }
 }
+
+.transactions-panel { padding: clamp(12px, 2.5vw, 30px); }
+@media (max-width: 900px) {
+  .transactions-panel .date-picker-panel.align-right { right: auto; left: 0; max-width: calc(100vw - 68px); }
+}
+.month-picker-panel .picker-cell { white-space: nowrap; }
 
 /* Transactions Desktop Table */
 .transactions-table-desktop {

@@ -10,7 +10,7 @@ export const makeFormatMoney = (currency) => (val) => {
   const sign = val < 0 ? '-' : '';
   return (
     <>
-      {sign}{num} <span style={{ fontSize: '0.65em', fontWeight: 500, opacity: 0.8 }}>{curr}</span>
+      {sign}{num} <span style={{ fontSize: '0.65em', fontWeight: 500, color: 'var(--text-muted)' }}>{curr}</span>
     </>
   );
 };

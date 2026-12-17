@@ -107,7 +107,7 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
               <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} dy={10} />
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} tickFormatter={(val) => val >= 1000 ? `${(val/1000).toFixed(0)}k` : val} />
               <RechartsTooltip 
-                cursor={{ fill: 'rgba(0,0,0,0.05)' }}
+                cursor={{ fill: 'var(--item-bg-hover)' }}
                 content={<ChartTooltip totalChartExpense={totalChartExpense} formatMoney={formatMoney} />}
               />
               <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }}
