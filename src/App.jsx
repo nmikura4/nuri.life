@@ -21,6 +21,7 @@ import CalendarView from './components/Dashboard/CalendarView';
 import SettingsView from './components/Settings/SettingsView';
 import FinancesView from './components/Finances/FinancesView';
 import TasksHub from './components/Tasks/TasksHub';
+import DecisionsView from './components/Decisions/DecisionsView';
 import NotesView from './components/Notes/NotesView';
 import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
@@ -206,6 +207,8 @@ function App() {
                 onAddTask={handleOpenNewTask}
               />
             } />}
+
+            {isOwner && <Route path="/decisions" element={<DecisionsView user={user} />} />}
 
             {/* Прежняя страница задач — сохранена без изменений */}
             {isOwner && <Route path="/tasks/classic" element={

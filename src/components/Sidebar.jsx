@@ -1,37 +1,34 @@
 import { useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import GlassCard from './UI/GlassCard';
-import NeumorphicButton from './UI/NeumorphicButton';
-import { Home, CheckSquare, Settings, Wallet, StickyNote, Activity, LogOut, Brain, Menu, Calendar } from 'lucide-react';
+import { Home, CheckSquare, Settings, Wallet, StickyNote, Activity, LogOut, Brain, Menu, Calendar, Vote } from 'lucide-react';
 import { tr } from '../i18n';
 import { canView } from '../utils/access';
 
 const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
-  const content = (
-    <div className="sidebar-tooltip-container" title={label}>
-      <NeumorphicButton onClick={onClick}>
-        <Icon size={20} color={color || "currentColor"} />
-      </NeumorphicButton>
-      <div className="sidebar-tooltip">{label}</div>
-    </div>
-  );
-
   if (to) {
     return (
-      <NavLink to={to} className="sidebar-link" onClick={onClick}>
+      <NavLink to={to} className="sidebar-link sidebar-tooltip-container" title={label} aria-label={label} onClick={onClick}>
         {({ isActive }) => (
-          <div className="sidebar-tooltip-container" title={label}>
-            <NeumorphicButton active={isActive}>
-              <Icon size={20} color={color || "currentColor"} />
-            </NeumorphicButton>
-            <div className="sidebar-tooltip">{label}</div>
-          </div>
+          <>
+            <span className={isActive ? 'neu-btn active' : 'neu-btn'}>
+              <Icon size={20} color={color || 'currentColor'} aria-hidden="true" />
+            </span>
+            <span className="sidebar-tooltip" aria-hidden="true">{label}</span>
+          </>
         )}
       </NavLink>
     );
   }
 
-  return content;
+  return (
+    <div className="sidebar-tooltip-container" title={label}>
+      <button type="button" className="neu-btn" aria-label={label} onClick={onClick}>
+        <Icon size={20} color={color || 'currentColor'} aria-hidden="true" />
+      </button>
+      <div className="sidebar-tooltip" aria-hidden="true">{label}</div>
+    </div>
+  );
 };
 
 const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
@@ -72,6 +69,7 @@ const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
       <GlassCard className="sidebar sidebar-mobile">
         {isOwner && <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />}
+        {isOwner && <TooltipButton label={tr('Decisions')} icon={Vote} to="/decisions" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />}
         {canView(user, 'finances') && <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />}
         {canView(user, 'notes') && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />}
@@ -105,6 +103,7 @@ const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
       <div className="sidebar-nav-group">
         {isOwner && <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />}
+        {isOwner && <TooltipButton label={tr('Decisions')} icon={Vote} to="/decisions" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />}
         {canView(user, 'finances') && <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />}
         {canView(user, 'notes') && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />}

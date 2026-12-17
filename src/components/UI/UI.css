@@ -171,6 +171,9 @@
     width: auto; height: auto; padding: 6px; gap: 0;
     flex-direction: row; justify-content: space-around; box-shadow: var(--h-shadow);
   }
+  .sidebar-mobile > :is(.sidebar-link, .sidebar-more) { flex: 1 1 0; min-width: 0; }
+  .sidebar-mobile .neu-btn { width: clamp(40px, 12vw, 46px); }
+  .sidebar-mobile .neu-btn svg { flex-shrink: 0; }
   .sidebar-tooltip { display: none; }
 }
 
