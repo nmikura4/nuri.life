@@ -89,7 +89,7 @@ class ErrorBoundary extends React.Component {
                   borderRadius: '14px',
                   border: 'none',
                   background: 'var(--error-btn, linear-gradient(135deg, #3b82f6 0%, #2563eb 100%))',
-                  color: '#ffffff',
+                  color: 'var(--btn-solid-fg)',
                   fontWeight: '600',
                   fontSize: '14px',
                   cursor: 'pointer',

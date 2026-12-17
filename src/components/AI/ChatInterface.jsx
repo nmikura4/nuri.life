@@ -32,7 +32,7 @@ const ChatInterface = ({ isPopup = false }) => {
       flexDirection: 'column',
       height: '100%',
       background: 'transparent',
-      borderRadius: isPopup ? '24px' : '32px',
+      borderRadius: isPopup ? 'inherit' : 'var(--radius-card)',
       overflow: 'hidden',
     }}>
       {/* Header */}
@@ -49,7 +49,7 @@ const ChatInterface = ({ isPopup = false }) => {
             background: 'var(--primary-gradient)', 
             padding: '10px', 
             borderRadius: '50%',
-            color: 'white',
+            color: 'var(--btn-solid-fg)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -91,7 +91,7 @@ const ChatInterface = ({ isPopup = false }) => {
               {tr('Tell me your ideas, goals, or problems. I can help you figure things out and even create tasks or notes for you.')}
             </p>
             {!apiKey && (
-              <div style={{ marginTop: '20px', background: 'var(--btn-danger-bg)', padding: '8px 16px', borderRadius: '16px', color: 'white', fontSize: '12px', fontWeight: 600 }}>
+              <div style={{ marginTop: '20px', background: 'var(--btn-danger-bg)', padding: '8px 16px', borderRadius: '16px', color: 'var(--btn-danger-fg)', fontSize: '12px', fontWeight: 600 }}>
                 {tr('Please set your Gemini API Key in Settings first.')}
               </div>
             )}
@@ -109,7 +109,7 @@ const ChatInterface = ({ isPopup = false }) => {
                 height: '32px',
                 borderRadius: '50%',
                 background: msg.role === 'user' ? 'var(--item-bg)' : 'var(--accent-blue-wave)',
-                color: msg.role === 'user' ? 'var(--text-main)' : 'white',
+                color: 'var(--text-main)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -140,8 +140,8 @@ const ChatInterface = ({ isPopup = false }) => {
                       ul: ({node, ...props}) => <ul style={{ margin: '0 0 8px 0', paddingLeft: '20px' }} {...props} />,
                       ol: ({node, ...props}) => <ol style={{ margin: '0 0 8px 0', paddingLeft: '20px' }} {...props} />,
                       li: ({node, ...props}) => <li style={{ marginBottom: '4px' }} {...props} />,
-                      code: ({node, ...props}) => <code style={{ background: 'rgba(0,0,0,0.1)', padding: '2px 4px', borderRadius: '4px', fontSize: '13px' }} {...props} />,
-                      pre: ({node, ...props}) => <pre style={{ background: 'rgba(0,0,0,0.1)', padding: '8px', borderRadius: '8px', overflowX: 'auto', fontSize: '13px', margin: '0 0 8px 0' }} {...props} />,
+                      code: ({node, ...props}) => <code style={{ background: 'var(--item-bg-hover)', padding: '2px 4px', borderRadius: '4px', fontSize: '13px' }} {...props} />,
+                      pre: ({node, ...props}) => <pre style={{ background: 'var(--item-bg-hover)', padding: '8px', borderRadius: '8px', overflowX: 'auto', fontSize: '13px', margin: '0 0 8px 0' }} {...props} />,
                       // Картинки из ответа модели не загружаются: внешний сервер узнал бы IP и время (аудит F14)
                       img: ({alt}) => <span>[{tr('image')}{alt ? `: ${alt}` : ''}]</span>,
                       a: ({node, ...props}) => <a {...props} target="_blank" rel="noopener noreferrer" />
@@ -162,7 +162,7 @@ const ChatInterface = ({ isPopup = false }) => {
               height: '32px',
               borderRadius: '50%',
               background: 'var(--accent-blue-wave)',
-              color: 'white',
+              color: 'var(--text-main)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -198,24 +198,13 @@ const ChatInterface = ({ isPopup = false }) => {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder={tr('Type your message...')}
-            className="neu-input"
-            style={{ flex: 1, padding: '14px 20px', borderRadius: '24px' }}
+            className="neu-input ai-input"
             disabled={isTyping}
           />
           <button 
             type="submit" 
             disabled={!inputValue.trim() || isTyping}
-            className="pill-btn primary"
-            style={{ 
-              width: '48px', 
-              height: '48px', 
-              padding: 0, 
-              borderRadius: '50%', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              opacity: (!inputValue.trim() || isTyping) ? 0.5 : 1
-            }}
+            className="pill-btn primary neu-icon-btn ai-send"
           >
             <Send size={18} style={{ marginLeft: '4px' }} />
           </button>

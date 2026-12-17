@@ -202,7 +202,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {selectedDate && (
-            <button onClick={() => onSelectDate(null)} style={{ display: 'flex', alignItems: 'center', background: 'var(--btn-danger-bg)', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}>
+            <button onClick={() => onSelectDate(null)} style={{ display: 'flex', alignItems: 'center', background: 'var(--btn-danger-bg)', color: 'var(--btn-danger-fg)', border: 'none', padding: '4px 8px', borderRadius: '10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}>
               <X size={12} style={{ marginRight: '2px' }} /> {tr('Clear')}
             </button>
           )}
@@ -223,7 +223,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
               padding: '1px 0',
               borderRadius: '50%',
               background: isSelected ? 'var(--btn-solid-bg)' : (isToday ? 'var(--card-bg)' : 'transparent'),
-              color: isSelected ? '#fff' : 'var(--text-main)',
+              color: isSelected ? 'var(--btn-solid-fg)' : 'var(--text-main)',
               boxShadow: isSelected ? 'var(--shadow-soft)' : (isToday ? 'var(--shadow-inner)' : 'none'),
               cursor: 'pointer',
               border: isToday && !isSelected ? '1px solid var(--accent-blue)' : 'none',
@@ -243,7 +243,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
                 const dateStr = `${y2}-${m2}-${d2}`;
                 const hasTask = tasks.some(t => t.status !== doneStatus && isTaskOnDate(t, dateStr));
                 return hasTask ? (
-                  <div style={{ width: '3px', height: '3px', borderRadius: '50%', background: isSelected ? '#fff' : 'var(--accent-coral)', marginTop: '1px' }}></div>
+                  <div style={{ width: '3px', height: '3px', borderRadius: '50%', background: isSelected ? 'var(--btn-solid-fg)' : 'var(--accent-coral)', marginTop: '1px' }}></div>
                 ) : null;
               })()}
             </div>
@@ -413,7 +413,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                       fontSize: '14px',
                       fontWeight: 700,
                       background: item.active ? 'var(--btn-solid-bg)' : 'transparent',
-                      color: item.active ? '#fff' : 'var(--text-main)',
+                      color: item.active ? 'var(--btn-solid-fg)' : 'var(--text-main)',
                       boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                       marginTop: item.active ? '-2px' : '0'
                     }}>
@@ -424,7 +424,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                         const d2 = String(item.dateObj.getDate()).padStart(2, '0');
                         const dateStr = `${y2}-${m2}-${d2}`;
                         return taskDates.has(dateStr) ? (
-                          <div style={{ position: 'absolute', bottom: '2px', width: '4px', height: '4px', borderRadius: '50%', background: item.active ? '#fff' : 'var(--accent-coral)' }}></div>
+                          <div style={{ position: 'absolute', bottom: '2px', width: '4px', height: '4px', borderRadius: '50%', background: item.active ? 'var(--btn-solid-fg)' : 'var(--accent-coral)' }}></div>
                         ) : null;
                       })()}
                     </div>
@@ -454,7 +454,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                   fontWeight: 600,
                   cursor: 'pointer',
                   background: item.active ? 'var(--btn-solid-bg)' : 'transparent',
-                  color: item.active ? '#fff' : 'var(--text-main)',
+                  color: item.active ? 'var(--btn-solid-fg)' : 'var(--text-main)',
                   boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                   transition: 'all 0.2s'
                 }}>

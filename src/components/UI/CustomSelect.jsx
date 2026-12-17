@@ -83,8 +83,8 @@ const CustomSelect = ({
 
   return (
     <div ref={dropdownRef} style={{ position: 'relative', width: '100%', ...style }}>
-      <div 
-        className="neu-input" 
+      <button type="button" aria-expanded={isOpen}
+        className="neu-input custom-select-trigger"
         style={{ 
           display: 'flex', 
           justifyContent: isCentered ? 'center' : 'space-between', 
@@ -97,7 +97,7 @@ const CustomSelect = ({
         }}
         onClick={() => { if (!isOpen) setSearchTerm(''); setIsOpen(!isOpen); }}
       >
-        <div style={{ 
+        <span style={{
           display: 'flex', 
           alignItems: 'center', 
           justifyContent: isCentered ? 'center' : 'flex-start',
@@ -113,9 +113,7 @@ const CustomSelect = ({
               {selectedOption.icon}
             </span>
           )}
-          <span style={{ 
-            color: 'var(--text-main)', 
-            fontSize: innerStyle.fontSize || '14px', 
+          <span style={{
             fontWeight: 600, 
             whiteSpace: 'nowrap', 
             overflow: 'hidden', 
@@ -124,7 +122,7 @@ const CustomSelect = ({
           }}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
-        </div>
+        </span>
         <ChevronDown 
           size={16} 
           color="var(--text-muted)" 
@@ -142,7 +140,7 @@ const CustomSelect = ({
             })
           }} 
         />
-      </div>
+      </button>
       
       {isOpen && (
         <div 
@@ -167,17 +165,10 @@ const CustomSelect = ({
                 <input 
                   ref={searchInputRef}
                   type="text" 
-                  className="neu-input" 
+                  className="neu-input custom-select-search"
                   placeholder={tr('Search...')} 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{ 
-                    width: '100%', 
-                    padding: '6px 10px 6px 30px', 
-                    fontSize: '13px', 
-                    minHeight: '30px', 
-                    boxSizing: 'border-box' 
-                  }}
                 />
               </div>
             </div>
@@ -185,23 +176,11 @@ const CustomSelect = ({
 
           {filteredOptions && filteredOptions.length > 0 ? (
             filteredOptions.map((opt) => (
-              <div 
+              <button type="button"
                 key={opt.value}
                 onClick={() => { onChange(opt.value); setIsOpen(false); }}
                 className={`custom-select-option ${opt.value === value ? 'selected' : ''}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: isCentered ? 'center' : 'flex-start',
-                  gap: '8px',
-                  padding: '8px 16px',
-                  cursor: 'pointer',
-                  color: opt.value === value ? 'var(--text-blue)' : 'var(--text-main)',
-                  fontWeight: opt.value === value ? 700 : 500,
-                  fontSize: '13px',
-                  transition: 'background 0.2s ease',
-                  background: opt.value === value ? 'var(--item-bg-hover)' : 'transparent'
-                }}
+                style={{ justifyContent: isCentered ? 'center' : 'flex-start' }}
               >
                 {opt.icon && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
@@ -209,7 +188,7 @@ const CustomSelect = ({
                   </span>
                 )}
                 <span>{opt.label}</span>
-              </div>
+              </button>
             ))
           ) : (
             <div style={{ padding: '12px 16px', color: 'var(--text-muted)', fontSize: '13px', textAlign: 'center' }}>

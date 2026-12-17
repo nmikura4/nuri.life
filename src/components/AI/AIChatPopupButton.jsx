@@ -1,53 +1,17 @@
 import { Brain, X } from 'lucide-react';
 import ChatInterface from './ChatInterface';
 
-/** Круглая кнопка AI в правом нижнем углу и всплывающий чат над ней. Сдвигается, когда открыто меню. */
+/** Кнопка AI и всплывающий чат. */
 const AIChatPopupButton = ({ isOpen, onToggle, isSidebarMenuOpen }) => (
-  <div className="ai-chat-btn" style={{
-    position: 'fixed',
-    zIndex: 9999,
-    pointerEvents: 'none',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-  }}>
+  <div className={`ai-chat-btn ${isSidebarMenuOpen ? 'menu-open' : ''}`}>
     {isOpen && (
-      <div className="glass-panel ai-chat-modal" style={{
-        animation: 'slideUp 0.3s ease',
-        padding: 0,
-        pointerEvents: 'auto',
-      }}>
+      <div className="glass-panel ai-chat-modal">
         <ChatInterface isPopup={true} />
       </div>
     )}
-
-    <div style={{
-      transform: isSidebarMenuOpen ? 'translateX(-80px)' : 'translateX(0)',
-      transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
-    }}>
-      <button 
-        onClick={onToggle}
-        style={{
-          width: '60px',
-          height: '60px',
-          borderRadius: '50%',
-          background: 'var(--primary-gradient)',
-          color: 'white',
-          border: 'none',
-          boxShadow: 'var(--shadow-card)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          pointerEvents: 'auto',
-          transition: 'transform 0.2s ease, box-shadow 0.2s ease'
-        }}
-        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-      >
-        {isOpen ? <X size={28} /> : <Brain size={28} />}
-      </button>
-    </div>
+    <button type="button" onClick={onToggle} className="pill-btn primary neu-icon-btn ai-chat-toggle" aria-expanded={isOpen}>
+      {isOpen ? <X size={24} /> : <Brain size={24} />}
+    </button>
   </div>
 );
 

@@ -148,12 +148,10 @@ function App() {
     <AccessContext.Provider value={user}>
     <AIAssistantProvider key={user?.uid || 'signed-out'} apiKey={geminiApiKey} user={isOwner ? user : null} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
       <Fragment key={language}>
-      <BackgroundBlobs />
-
-      <div className="app-container" style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', gap: '30px', minHeight: '100dvh' }}>
+      <div className="app-container">
         <Sidebar user={user} theme={theme} onThemeChange={handleThemeChange} avatarUrl={avatarUrl} onLogout={handleLogout} onMenuToggle={setIsSidebarMenuOpen} />
 
-        <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', width: '100%' }}>
+        <div className="app-content">
 
           <Routes>
             {/* Главная-дашборд (N59). Чтобы вернуть прежнюю, поменяйте местами path="/" и path="/home/classic". */}

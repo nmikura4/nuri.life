@@ -33,7 +33,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   cursor: 'pointer',
                   transition: 'all 0.2s'
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--btn-danger-bg)'; e.currentTarget.style.color = '#fff'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--btn-danger-bg)'; e.currentTarget.style.color = 'var(--btn-danger-fg)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-coral)'; }}
               >
                 {tr('View overdue tasks')}
@@ -62,7 +62,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                     background: isDone(task) ? 'var(--btn-solid-bg)' : 'var(--check-bg, rgba(255, 255, 255, 0.6))',
                     boxShadow: 'var(--shadow-inner)',
                     cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--btn-solid-fg)',
                     flexShrink: 0,
                     marginTop: '1px'
                   }}>
