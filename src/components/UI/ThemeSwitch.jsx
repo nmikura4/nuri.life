@@ -1,61 +1,104 @@
 import { useId, useLayoutEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { tr } from '../../i18n';
 import './ThemeSwitch.css';
 
 const transitionClass = 'theme-switching';
-let activeTimer;
+let activeTransition;
 
-function startThemeTransition() {
-  window.clearTimeout(activeTimer);
-  document.body.classList.add(transitionClass);
-
-  // 650 мс перехода и 200 мс запаса на первый кадр.
-  const timer = window.setTimeout(() => stop(), 850);
-  function stop() {
-    if (activeTimer !== timer) return;
-    window.clearTimeout(timer);
-    document.body.classList.remove(transitionClass);
-    activeTimer = undefined;
+function toggleTheme(button, onThemeChange) {
+  if (activeTransition) {
+    activeTransition.queuedToggle = activeTransition.queuedToggle ? null : () => {
+      if (button.isConnected) toggleTheme(button, onThemeChange);
+    };
+    return;
   }
 
-  activeTimer = timer;
-  return stop;
+  const nextTheme = button.getAttribute('aria-checked') === 'true' ? 'light' : 'dark';
+  const applyTheme = () => onThemeChange(nextTheme, { immediateTheme: true });
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      typeof document.startViewTransition !== 'function') {
+    applyTheme();
+    return;
+  }
+
+  const root = document.documentElement;
+  const session = { button, queuedToggle: null, cancel };
+  let transition;
+
+  function handleDocumentClick(event) {
+    // Пока видны снимки, Chromium направляет щелчок на html.
+    if (event.target !== root) return;
+    const { left, right, top, bottom } = button.getBoundingClientRect();
+    if (event.clientX >= left && event.clientX < right &&
+        event.clientY >= top && event.clientY < bottom) {
+      toggleTheme(button, onThemeChange);
+    }
+  }
+
+  function cleanup() {
+    document.removeEventListener('click', handleDocumentClick);
+    button.style.removeProperty('view-transition-name');
+    root.classList.remove(transitionClass);
+    activeTransition = undefined;
+  }
+
+  function cancel() {
+    cleanup();
+    transition?.skipTransition();
+  }
+
+  function finish() {
+    if (activeTransition !== session) return;
+    cleanup();
+    session.queuedToggle?.();
+  }
+
+  activeTransition = session;
+  root.classList.add(transitionClass);
+  button.style.setProperty('view-transition-name', 'theme-switch');
+  document.addEventListener('click', handleDocumentClick);
+
+  try {
+    transition = document.startViewTransition(() => {
+      if (activeTransition === session) flushSync(applyTheme);
+    });
+  } catch {
+    cleanup();
+    applyTheme();
+    return;
+  }
+
+  transition.ready.catch(() => {});
+  transition.updateCallbackDone.catch(() => {});
+  transition.finished.then(finish, finish);
 }
 
 export default function ThemeSwitch({ theme, onThemeChange, variant = 'straight' }) {
   const id = useId();
   const trailId = `${id}-trail`;
   const focusMaskId = `${id}-focus-mask`;
-  const requestedTheme = useRef(null);
-  const stopTransition = useRef(null);
+  const buttonRef = useRef(null);
   const dark = theme === 'dark';
   const corner = variant === 'corner';
   const track = corner ? 'M18 18 H44 A48 48 0 0 1 92 66 V92' : 'M18 18 H66';
 
   useLayoutEffect(() => {
-    if (requestedTheme.current !== theme) return;
-    requestedTheme.current = null;
-    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      stopTransition.current = startThemeTransition();
-    }
-  }, [theme]);
-
-  useLayoutEffect(() => () => stopTransition.current?.(), []);
-
-  function toggle() {
-    const nextTheme = dark ? 'light' : 'dark';
-    requestedTheme.current = nextTheme;
-    onThemeChange(nextTheme);
-  }
+    const button = buttonRef.current;
+    return () => {
+      if (activeTransition?.button === button) activeTransition.cancel();
+    };
+  }, []);
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       role="switch"
       aria-checked={dark}
       aria-label={tr('Dark theme')}
       className={`theme-switch theme-switch--${variant}`}
-      onClick={toggle}
+      onClick={(event) => toggleTheme(event.currentTarget, onThemeChange)}
     >
       <svg className="theme-switch__rail" viewBox={corner ? '0 0 110 110' : '0 0 84 36'} aria-hidden="true">
         <defs>

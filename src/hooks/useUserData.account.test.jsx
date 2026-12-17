@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
 import { setDoc } from 'firebase/firestore';
+import { flushSync } from 'react-dom';
 
 // N63: аватар и следы аккаунта в браузере не достаются следующему аккаунту
 let authCb;
@@ -137,6 +138,24 @@ describe('useUserData: выбор вида (N81)', () => {
     expect(setDoc).toHaveBeenLastCalledWith('users/uA/settings/global', { look: 'new' }, { merge: true });
     expect(document.body.classList.contains('look-classic')).toBe(false);
     expect([...document.body.classList]).toEqual(expect.arrayContaining(['dark-theme', 'tb-body']));
+  });
+
+  it('применяет тему нового переключателя к body до ответа базы (N82)', async () => {
+    const { result } = renderHook(useUserData);
+    await signIn('uA');
+    settings('uA', { theme: 'light' });
+
+    act(() => {
+      flushSync(() => result.current.syncSettings({ theme: 'dark' }, { immediateTheme: true }));
+      expect(result.current.theme).toBe('dark');
+      expect(document.body.classList.contains('dark-theme')).toBe(true);
+    });
+    expect(setDoc).toHaveBeenLastCalledWith('users/uA/settings/global', { theme: 'dark' }, { merge: true });
+
+    act(() => result.current.syncSettings({ theme: 'light' }));
+    expect(result.current.theme).toBe('dark');
+    settings('uA', { theme: 'light' });
+    expect(document.body.classList.contains('dark-theme')).toBe(false);
   });
 
   it.each([null, 'classic'])('приглашённый видит новый вид и не читает и не пишет настройки шефа (%s)', async (cached) => {

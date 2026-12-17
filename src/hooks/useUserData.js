@@ -182,7 +182,7 @@ export function useUserData() {
     };
   }, [user]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (theme === 'dark') {
       document.body.classList.add('dark-theme');
     } else {
@@ -190,12 +190,13 @@ export function useUserData() {
     }
   }, [theme]);
 
-  const syncSettings = (updates) => {
+  const syncSettings = (updates, { immediateTheme = false } = {}) => {
     if (!user) return;
     if (user.guest) { // настройки шефа приглашённый не меняет; тема - только в его браузере (N75)
       if (updates.theme) setTheme(updates.theme);
       return;
     }
+    if (immediateTheme && updates.theme) setTheme(updates.theme);
     if (Object.hasOwn(updates, 'look')) {
       const nextLook = normalizeLook(updates.look);
       setOwnerLook(nextLook);

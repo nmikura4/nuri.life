@@ -65,8 +65,8 @@ function App() {
 
   const location = useLocation();
 
-  const handleThemeChange = (newTheme) => {
-    syncSettings({ theme: newTheme });
+  const handleThemeChange = (newTheme, options) => {
+    syncSettings({ theme: newTheme }, options);
   };
 
   // Новая задача: пустая или с заранее заданным статусом / сроком (из Kanban и календаря)
