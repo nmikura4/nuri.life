@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { collection, doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '../firebase';
@@ -8,9 +8,11 @@ import { setLanguage, tr } from '../i18n';
 import { canView, guestUser, isOwnerUid, sharedLists } from '../utils/access';
 import { useChangedDuringRender } from './useChangedDuringRender';
 
+const normalizeLook = (value) => value === 'classic' ? 'classic' : 'new';
+
 /**
  * Вход и данные пользователя: аккаунт, настройки (`settings/global`), задачи и заметки из Firestore.
- * Тема и часы календаря дублируются в localStorage, чтобы при загрузке не мигали значения по умолчанию.
+ * Тема, вид и часы календаря дублируются в localStorage, чтобы при загрузке не мигали значения по умолчанию.
  */
 export function useUserData() {
   const [user, setUser] = useState(null);
@@ -23,6 +25,8 @@ export function useUserData() {
   const [priorities, setPriorities] = useState(['low', 'medium', 'high']);
   const [statuses, setStatuses] = useState(['todo', 'progress', 'done']);
   const [theme, setTheme] = useState(() => safeStorage.getItem('nuri_theme', 'light'));
+  const [ownerLook, setOwnerLook] = useState(() => normalizeLook(safeStorage.getItem('nuri_look')));
+  const look = user?.guest ? 'new' : ownerLook;
   // Аватар до входа неизвестен; копия в браузере привязана к uid и читается, когда аккаунт известен (N63)
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [geminiApiKey, setGeminiApiKey] = useState('');
@@ -36,6 +40,11 @@ export function useUserData() {
   useEffect(() => {
     safeStorage.setItem('nuri_theme', theme);
   }, [theme]);
+
+  useLayoutEffect(() => {
+    document.body.classList.toggle('look-classic', look === 'classic');
+    if (user && !user.guest) safeStorage.setItem('nuri_look', look);
+  }, [look, user]);
 
   useEffect(() => {
     let account = null; // последний аккаунт: ответ про прежний не должен открыть программу следующему
@@ -93,6 +102,7 @@ export function useUserData() {
     }, (error) => console.error('Error loading lists:', error)) : onSnapshot(doc(db, "users", user.uid, "settings", "global"), (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
+        setOwnerLook(normalizeLook(data.look));
         // Есть приглашённые (N75) - держать для них свежую копию нужных списков
         if (data.sharing) {
           for (const [section, lists] of Object.entries(sharedLists(data))) {
@@ -133,11 +143,13 @@ export function useUserData() {
           safeStorage.setItem('nuri_cal_end_hour', eh);
         }
       } else {
+        setOwnerLook('new');
         setDoc(doc(db, "users", user.uid, "settings", "global"), {
           projects: ['Work', 'Personal', 'Shopping'],
           priorities: ['low', 'medium', 'high'],
           statuses: ['todo', 'progress', 'done'],
           theme: 'light',
+          look: 'new',
           avatarUrl: null,
           geminiApiKey: '',
           calendarStartHour: 0,
@@ -184,6 +196,11 @@ export function useUserData() {
       if (updates.theme) setTheme(updates.theme);
       return;
     }
+    if (Object.hasOwn(updates, 'look')) {
+      const nextLook = normalizeLook(updates.look);
+      setOwnerLook(nextLook);
+      updates = { ...updates, look: nextLook };
+    }
     setDoc(doc(db, "users", user.uid, "settings", "global"), updates, { merge: true }).catch(console.error);
   };
 
@@ -191,7 +208,7 @@ export function useUserData() {
     user, authLoading, noAccess,
     tasks, setTasks, notes,
     projects, priorities, statuses,
-    theme, avatarUrl,
+    theme, look, avatarUrl,
     geminiApiKey, setGeminiApiKey,
     calendarStartHour, setCalendarStartHour,
     calendarEndHour, setCalendarEndHour,

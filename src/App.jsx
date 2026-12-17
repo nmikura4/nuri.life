@@ -36,7 +36,7 @@ function App() {
   const language = useSyncExternalStore(subscribeLanguage, getLanguage);
   const data = useUserData();
   const {
-    user, authLoading, noAccess, tasks, setTasks, notes, projects, priorities, statuses, theme, avatarUrl,
+    user, authLoading, noAccess, tasks, setTasks, notes, projects, priorities, statuses, theme, look, avatarUrl,
     geminiApiKey, setGeminiApiKey, calendarStartHour, setCalendarStartHour, calendarEndHour, setCalendarEndHour,
     dashboard, syncSettings,
   } = data;
@@ -224,6 +224,7 @@ function App() {
                 avatarUrl={avatarUrl} setAvatarUrl={(url) => syncSettings({ avatarUrl: url })}
                 geminiApiKey={geminiApiKey} setGeminiApiKey={(k) => { setGeminiApiKey(k); syncSettings({ geminiApiKey: k }); }}
                 calendarStartHour={calendarStartHour} setCalendarStartHour={(sh) => { setCalendarStartHour(sh); safeStorage.setItem('nuri_cal_start_hour', sh); syncSettings({ calendarStartHour: sh }); }}
+                look={look} onLookChange={(value) => syncSettings({ look: value })}
                 onLanguageChange={(lang) => { setLanguage(lang); syncSettings({ language: lang }); }}
                 calendarEndHour={calendarEndHour} setCalendarEndHour={(eh) => { setCalendarEndHour(eh); safeStorage.setItem('nuri_cal_end_hour', eh); syncSettings({ calendarEndHour: eh }); }}
                 dashboard={dashboard} onSaveDashboard={syncSettings}

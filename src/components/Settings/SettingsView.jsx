@@ -34,6 +34,20 @@ const LanguageSettings = ({ onChange }) => (
   </div>
 );
 
+const LookSettings = ({ look, onChange }) => (
+  <div className="settings-panel">
+    <h2 id="settings-look" style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>{tr('Site appearance')}</h2>
+    <div role="group" aria-labelledby="settings-look" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+      {['new', 'classic'].map((value) => (
+        <button key={value} type="button" className={`pill-btn${look === value ? ' primary' : ''}`}
+          aria-pressed={look === value} onClick={() => onChange(value)}>
+          {value === 'new' ? tr('New appearance') : tr('Classic appearance')}
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
 /** Списки файла выгрузки для сообщений импорта */
 const IMPORT_NAMES = {
   tasks: trMark('tasks##import'), notes: trMark('notes##import'), habits: trMark('habits##import'), categories: trMark('categories##import'),
@@ -204,7 +218,7 @@ const SettingsView = ({
   geminiApiKey, setGeminiApiKey,
   calendarStartHour = 0, setCalendarStartHour,
   calendarEndHour = 23, setCalendarEndHour,
-  dashboard, onSaveDashboard, onLanguageChange
+  dashboard, onSaveDashboard, onLanguageChange, look, onLookChange
 }) => {
   const confirm = useConfirm();
   const showAlert = useAlert();
@@ -280,6 +294,7 @@ const SettingsView = ({
         {activeSettingsTab === 'general' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {onLanguageChange && <LanguageSettings onChange={onLanguageChange} />}
+            {onLookChange && <LookSettings look={look} onChange={onLookChange} />}
 
             {onSaveDashboard && <DashboardSettings projects={projects} dashboard={dashboard} onSave={onSaveDashboard} />}
 

@@ -5,6 +5,9 @@
  * раздел «Мои» (Mine), «Готово» (done), «вернуть в работу» (reopen).
  */
 export default {
+  'Site appearance': 'Вид сайта',
+  'New appearance': 'Новый',
+  'Classic appearance': 'Прежний',
   'Decisions': 'Решения',
   'Waiting for your answer: {n}': 'Ждут вашего ответа: {n}',
   'Main questions': 'Главные',
