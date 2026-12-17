@@ -10,8 +10,6 @@
 }
 :root, body.dark-theme {
   --radius-card: 24px; --radius-control: 13px; --radius-row: 12px;
-  --bg-gradient: linear-gradient(135deg, var(--h-raised), var(--h-bg));
-  --bg-gradient-start: var(--h-raised); --bg-gradient-end: var(--h-bg);
   --card-bg: var(--h-panel); --card-fill: linear-gradient(145deg, var(--h-panel), var(--h-frame));
   --solid-card-bg: var(--h-surface); --card-border: var(--h-edge); --control-border: var(--h-line);
   --item-bg: var(--h-surface); --item-bg-hover: var(--h-panel);
@@ -45,7 +43,7 @@ body.dark-theme {
   --h-panel: #2a333a; --h-surface: #26303a;
   --p1: color-mix(in srgb, var(--h-panel) 75%, var(--h-active));
   --h-shadow: 0 12px 28px color-mix(in srgb, #141a1e 65%, transparent);
-  --warning-ink: #ebce8a; --c-hlp: #7fb0e6; --c-des: #b89be6; --auth-bg: transparent;
+  --warning-ink: #ebce8a; --c-hlp: #7fb0e6; --c-des: #b89be6;
 }
 
 .app-container {
@@ -178,9 +176,24 @@ dialog.native-modal::backdrop { background: var(--overlay); }
   .classic-calendar-widget button { justify-content: center; }
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:Manrope,sans-serif}
-body{background:var(--bg-gradient);min-height:100vh;color:var(--text-main);position:relative}
+body {
+  min-height: 100vh; color: var(--text-main); position: relative;
+  background: radial-gradient(ellipse at 8% 0%, var(--h-raised), transparent 45%) fixed, var(--h-bg);
+}
 html { overflow-x: clip; overflow-y: scroll; scrollbar-gutter: stable; }
-html body:has(.app-container) { background: radial-gradient(ellipse at 8% 0%, var(--h-raised), transparent 45%) fixed, var(--h-bg); }
+.standalone-page { display: flex; align-items: center; justify-content: center; min-height: 100dvh; padding: 20px; }
+.standalone-page .standalone-card {
+  display: flex; flex-direction: column; width: 100%; max-width: 400px;
+  padding: clamp(20px, 5vw, 32px); overflow-wrap: anywhere;
+  color: var(--text-main); background: var(--h-frame); border: 1px solid var(--card-border);
+  border-radius: var(--radius-card); box-shadow: var(--shadow-modal);
+}
+.auth-options { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.auth-options > * { display: flex; align-items: center; min-height: 36px; }
+.auth-check {
+  display: inline-grid; place-items: center; flex: 0 0 20px; width: 20px; height: 20px;
+  border-radius: 6px; background: var(--item-bg); border: 1px solid var(--text-blue); color: var(--text-main);
+}
 @media (max-width: 900px) {
   html { scrollbar-gutter: auto; }
 }
@@ -193,17 +206,6 @@ html body:has(.app-container) { background: radial-gradient(ellipse at 8% 0%, va
 ::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
 .custom-scroll::-webkit-scrollbar-track,
 .hourly-timeline-card::-webkit-scrollbar-track{margin:24px 0}
-.bg-blobs{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.6}
-.blob-1{width:400px;height:400px;background:var(--accent-peach);top:-100px;left:-100px}
-.blob-2{width:500px;height:500px;background:var(--accent-blue);bottom:-150px;right:-150px}
-.blob-3{width:300px;height:300px;background:var(--accent-pink);top:40%;left:30%}
-/* пятна на тёмном фоне - те же, что были на странице Tasks */
-body.dark-theme .blob-1{background:#d97b5e}
-body.dark-theme .blob-3{background:#bc7575}
-body:not(.dark-theme) .blob{opacity:.45}
-body:not(.dark-theme) .blob-2{background:var(--accent-blue-wave)}
-.sphere{border-radius:50%;box-shadow:inset -10px -10px 20px rgba(0,0,0,.1),inset 10px 10px 20px rgba(255,255,255,.8),10px 10px 20px var(--shadow-color)}
 .notes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;align-items:stretch}
 .note-card-wrapper{height:100%;display:flex;flex-direction:column;min-width:0}
 .note-card-wrapper>div{flex:1}

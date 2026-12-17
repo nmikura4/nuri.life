@@ -12,7 +12,6 @@ import AuthView from './components/Auth/AuthView';
 import NoAccessView from './components/Auth/NoAccessView';
 import { AccessContext } from './context/AccessContext';
 import { canView, homePath } from './utils/access';
-import BackgroundBlobs from './components/Layout/BackgroundBlobs';
 import Sidebar from './components/Sidebar';
 import DashboardPage from './components/Dashboard/DashboardPage';
 import LifeDashboard from './components/Dashboard/LifeDashboard';
@@ -113,10 +112,7 @@ function App() {
 
   if (!user) {
     return (
-      <>
-        <BackgroundBlobs />
-        {noAccess ? <NoAccessView onLogout={handleLogout} /> : <AuthView />}
-      </>
+      noAccess ? <NoAccessView onLogout={handleLogout} /> : <AuthView />
     );
   }
 
