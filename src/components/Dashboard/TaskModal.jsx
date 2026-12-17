@@ -13,6 +13,7 @@ import { useAccess } from '../../context/AccessContext';
 import { formatDisplayDate } from '../../utils/recurrence';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
+import './TaskModal.css';
 import { tr, trValue } from '../../i18n';
 
 const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = [] }) => {
@@ -43,22 +44,11 @@ const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = []
   return (
     <FocusBox className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={tr('Edit Subtask')}>
       <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: '500px' }}>
-        <GlassCard className="responsive-card" style={{ padding: '12px 24px 18px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(100dvh - 30px))', overflow: 'visible', overscrollBehavior: 'contain' }}>
+        <GlassCard className="responsive-card task-modal-card task-subtask-card">
           <button 
             type="button" 
             onClick={onClose} 
-            style={{ 
-              position: 'absolute', 
-              top: '10px', 
-              right: '20px', 
-              background: 'none', 
-              border: 'none', 
-              cursor: 'pointer', 
-              color: 'var(--text-muted)', 
-              display: 'flex',
-              padding: '4px',
-              zIndex: 10
-            }}
+            className="task-modal-icon task-subtask-close"
             aria-label={tr('Close')}
           >
             <X size={20} />
@@ -108,7 +98,7 @@ const SubtaskModal = ({ subtask, onClose, onSave, priorities = [], statuses = []
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '6px' }}>
+            <div className="task-modal-actions">
               <button type="button" className="pill-btn" onClick={onClose} style={{ padding: '8px 16px', fontSize: '13px' }}>{tr('Cancel')}</button>
               <button type="submit" className="pill-btn primary" style={{ padding: '8px 18px', fontSize: '13px' }}>{tr('Save Subtask')}</button>
             </div>
@@ -151,12 +141,12 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
   return (
     <FocusBox className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={tr('Repeat Task')} style={{ zIndex: 1100 }}>
       <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: '400px', margin: 'auto' }}>
-        <GlassCard className="responsive-card" style={{ padding: '24px', background: 'var(--solid-card-bg)', position: 'relative', boxShadow: 'var(--shadow-card)', borderRadius: '24px' }}>
+        <GlassCard className="responsive-card task-modal-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
               {tr('Repeat Task')}
             </h3>
-            <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
+            <button type="button" onClick={onClose} className="task-modal-icon" aria-label={tr('Close')}>
               <X size={20} />
             </button>
           </div>
@@ -188,7 +178,7 @@ const RecurrenceModal = ({ recurrence, recurrenceEndDate, onClose, onSave }) => 
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
+            <div className="task-recurrence-actions">
               {recurrence && recurrence !== 'none' ? (
                 <button type="button" onClick={handleDisable} className="pill-btn danger" style={{ fontSize: '13px', padding: '6px 14px' }}>
                   {tr('Disable')}
@@ -412,12 +402,12 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
     <>
       <FocusBox ref={overlayRef} className="modal-overlay" onClick={handleBackdropClick} role="dialog" aria-modal="true" aria-label={!access.canEdit ? tr('View only') : task ? tr('Edit Task') : tr('New Task')} style={{ zIndex }}>
         <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
-          <GlassCard className="responsive-card task-form-card" style={{ padding: '16px 24px 24px 24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: 'min(90vh, calc(var(--visible-h, 100dvh) - 30px))', overflowY: 'auto', overscrollBehavior: 'contain' }}>
+          <GlassCard className="responsive-card task-modal-card task-form-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h2 style={{ fontSize: '22px', fontWeight: 700, margin: 0 }}>
                 {!access.canEdit ? tr('View only') : task ? tr('Edit Task') : tr('New Task')}
               </h2>
-              <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
+              <button type="button" onClick={onClose} className="task-modal-icon" aria-label={tr('Close')}>
                 <X size={22} />
               </button>
             </div>
@@ -430,9 +420,8 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                   name="title" 
                   value={formData.title} 
                   onChange={handleChange} 
-                  className="neu-input" 
-                  placeholder={tr('What needs to be done?')} 
-                  style={{ width: '100%', boxSizing: 'border-box', resize: 'none', overflow: 'hidden', minHeight: '45px', lineHeight: '1.5', padding: '12px 20px', fontFamily: 'inherit' }} 
+                  className="neu-input task-title-input"
+                  placeholder={tr('What needs to be done?')}
                   rows={1}
                 />
               </div>
@@ -502,34 +491,30 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                     {formData.subtasks.map(sub => (
                       <div key={sub.id} style={{ display: 'flex', flexDirection: 'column', background: 'var(--item-bg)', padding: '8px 12px', borderRadius: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
-                            <div 
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: 1, minWidth: 0 }}>
+                            <button
+                              type="button"
+                              className="task-subtask-check"
+                              aria-label={sub.title}
+                              aria-pressed={sub.isCompleted}
                               onClick={() => handleToggleSubtask(sub.id)}
-                              style={{
-                                width: '18px', height: '18px', minWidth: '18px', minHeight: '18px', borderRadius: '4px',
-                                border: `2px solid ${sub.isCompleted ? 'var(--btn-solid-bg)' : 'var(--accent-blue)'}`,
-                                background: sub.isCompleted ? 'var(--btn-solid-bg)' : 'transparent',
-                                boxShadow: 'var(--shadow-inner)',
-                                cursor: 'pointer',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
-                                flexShrink: 0
-                              }}>
-                                {sub.isCompleted && (
-                                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                )}
-                            </div>
+                            >
+                              {sub.isCompleted && (
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                              )}
+                            </button>
                             <span 
                               onClick={() => setEditingSubtask(sub)} 
-                              style={{ fontSize: '13px', textDecoration: sub.isCompleted ? 'line-through' : 'none', color: sub.isCompleted ? 'var(--text-muted)' : 'inherit', cursor: 'pointer', flex: 1 }}
+                              className={`task-subtask-title ${sub.isCompleted ? 'is-done' : ''}`}
                             >
                               {sub.title}
                             </span>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            <button type="button" onClick={() => setEditingSubtask(sub)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                            <button type="button" onClick={() => setEditingSubtask(sub)} className="task-modal-icon">
                                <Edit2 size={16} />
                             </button>
-                            <button type="button" onClick={() => handleDeleteSubtask(sub.id)} style={{ background: 'none', border: 'none', color: 'var(--text-coral)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><X size={14}/></button>
+                            <button type="button" onClick={() => handleDeleteSubtask(sub.id)} className="task-modal-icon is-danger"><X size={14}/></button>
                           </div>
                         </div>
                       </div>
@@ -546,7 +531,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                       <button
                         type="button"
                         onClick={() => setIsRecurrenceModalOpen(true)}
-                        style={{ background: 'none', border: 'none', color: 'var(--text-blue)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                        className="task-modal-link"
                       >
                         {formData.recurrenceEndDate ? tr('Until {date}', { date: formatDisplayDate(formData.recurrenceEndDate) }) : tr('Set End Date')}
                       </button>
@@ -576,9 +561,9 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                   <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 600 }}>{tr('Tags (Press Enter)')}</label>
                   <div className="neu-input" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '10px 16px', minHeight: '44px', alignItems: 'center' }}>
                     {Array.isArray(formData.tags) && formData.tags.map(tag => (
-                      <span key={tag} style={{ background: 'var(--item-bg)', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span key={tag} className="task-form-tag">
                         <TagIcon size={12} /> {tag}
-                        <button type="button" onClick={() => removeTag(tag)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                        <button type="button" onClick={() => removeTag(tag)} className="task-modal-icon"><X size={12} /></button>
                       </span>
                     ))}
                     <input 
@@ -587,7 +572,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                       onChange={(e) => setTagInput(e.target.value)}
                       onKeyDown={handleAddTag}
                       placeholder={(!formData.tags || formData.tags.length === 0) ? tr('Add tags...') : ""}
-                      style={{ border: 'none', background: 'transparent', outline: 'none', flex: 1, minWidth: '80px', color: 'var(--text-main)', fontSize: '14px' }}
+                      className="task-tag-input"
                     />
                   </div>
                 </div>
@@ -603,14 +588,14 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                           const linkedNote = notes.find(n => n.id === noteId);
                           if (!linkedNote) return null;
                           return (
-                            <span key={noteId} style={{ background: 'var(--item-bg)', padding: '4px 8px', borderRadius: '12px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span key={noteId} className="task-form-tag">
                               <span 
-                                style={{ maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer', textDecoration: 'underline' }}
+                                className="task-note-link"
                                 onClick={() => onOpenNote && onOpenNote(noteId)}
                               >
                                 {linkedNote.title || tr('Untitled Note')}
                               </span>
-                              <button type="button" onClick={() => setFormData(prev => ({ ...prev, linkedNotes: prev.linkedNotes.filter(id => id !== noteId) }))} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', padding: 0 }}><X size={11} /></button>
+                              <button type="button" onClick={() => setFormData(prev => ({ ...prev, linkedNotes: prev.linkedNotes.filter(id => id !== noteId) }))} className="task-modal-icon"><X size={11} /></button>
                             </span>
                           );
                         })}
@@ -642,14 +627,13 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
                 </div>
               </div>
 
-              <div style={{ background: 'var(--card-bg)', borderRadius: '12px', padding: '12px', boxShadow: 'var(--shadow-soft)' }}>
-                <div 
+              <div className="task-description">
+                <button type="button" className="task-description-toggle" aria-expanded={isDescOpen}
                   onClick={() => setIsDescOpen(!isDescOpen)}
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: isDescOpen ? '12px' : '0' }}
                 >
-                  <label style={{ fontSize: '14px', fontWeight: 600, cursor: 'pointer', margin: 0 }}>{tr('Description')}</label>
+                  {tr('Description')}
                   {isDescOpen ? <ChevronUp size={16} color="var(--text-muted)" /> : <ChevronDown size={16} color="var(--text-muted)" />}
-                </div>
+                </button>
                 {isDescOpen && (
                   <textarea name="desc" value={formData.desc} onChange={handleChange} className="neu-textarea" placeholder={tr('Add details...')} rows="3" style={{ resize: 'none', fieldSizing: 'content', width: '100%', boxSizing: 'border-box' }} />
                 )}

@@ -70,7 +70,7 @@ const Rows = ({ tasks, threads, onSend, extra }) => {
     return next;
   });
   return (
-    <div className="tb-panel tb-wrap">
+    <div className="tb-panel tb-wrap" tabIndex={0}>
       <table>
         <thead><tr><th>№</th><th>{tr('Task')}</th><th>{tr('Status')}</th><th>{tr('Who')}</th><th>{extra ? extra.label : tr('Due')}</th></tr></thead>
         <tbody>

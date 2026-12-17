@@ -6,7 +6,7 @@
   --h-panel: color-mix(in srgb, var(--h-frame) 84%, #889da9);
   --h-surface: color-mix(in srgb, var(--h-raised) 58%, var(--h-frame));
   --h-shadow: 0 12px 28px color-mix(in srgb, #5f7088 22%, transparent);
-  --warning-ink: #694f1d;
+  --warning-ink: #694f1d; --c-hlp: #3f78b5; --c-des: #8a63c4;
 }
 :root, body.dark-theme {
   --radius-card: 24px; --radius-control: 13px; --radius-row: 12px;
@@ -24,7 +24,7 @@
   --btn-solid-bg: var(--h-active); --btn-solid-fg: var(--h-on-active);
   --btn-danger-bg: var(--h-late); --btn-danger-fg: var(--h-frame); --primary-gradient: var(--h-active);
   --shadow-color: color-mix(in srgb, var(--h-ink) 28%, transparent);
-  --shadow-card: none; --shadow-soft: none; --shadow-inner: none; --shadow-modal: var(--h-shadow);
+  --card-edge: 0 0 0 1px var(--card-border); --shadow-card: none; --shadow-soft: none; --shadow-inner: none; --shadow-modal: var(--h-shadow);
   --text-primary: var(--h-ink); --text-secondary: var(--h-muted);
   --error-text: var(--h-late); --error-card: var(--h-surface); --error-line: var(--h-edge);
   --error-soft: var(--h-panel); --error-shadow: var(--shadow-modal); --error-btn: var(--btn-solid-bg);
@@ -33,9 +33,6 @@
   --photo-bg: #26303a; --photo-ink: #fff;
   --photo-gradient: linear-gradient(180deg, rgb(0 0 0 / .05), rgb(0 0 0 / .68) 72%);
   --photo-text-shadow: 0 1px 8px rgb(0 0 0 / .4);
-  --bg1: var(--h-frame); --panel: var(--h-panel); --panel-solid: var(--h-surface); --line: var(--h-edge);
-  --head: var(--h-panel); --text: var(--h-ink); --muted: var(--h-muted);
-  --accent: var(--h-muted); --accent-2: var(--h-muted); --soft: var(--h-surface); --shadow: none;
   --p1: var(--h-panel); --p1t: var(--h-ink); --p2: var(--l3); --p2t: var(--l3t); --p3: var(--l2); --p3t: var(--l2t);
   --l2: color-mix(in srgb, var(--h-surface) 86%, var(--warning-ink)); --l2t: var(--warning-ink);
   --l3: color-mix(in srgb, var(--h-surface) 88%, var(--h-late)); --l3t: var(--h-late);
@@ -48,7 +45,7 @@ body.dark-theme {
   --h-ink: #e1e6e9; --h-muted: #b9c5cb; --h-active: #c4d6e2; --h-on-active: #141a1e; --h-good: #b4e3ca; --h-late: #efc6b5;
   --h-panel: #2a333a; --h-surface: #26303a;
   --h-shadow: 0 12px 28px color-mix(in srgb, #141a1e 65%, transparent);
-  --warning-ink: #ebce8a; --auth-bg: transparent;
+  --warning-ink: #ebce8a; --c-hlp: #7fb0e6; --c-des: #b89be6; --auth-bg: transparent;
 }
 
 .app-container {
@@ -70,7 +67,7 @@ body.dark-theme {
   }
 }
 @media (max-width:900px){
-  .main-content{grid-template-columns:1fr!important;padding-top:20px!important;padding-bottom:20px!important}
+  .main-content:not(.life-dashboard, .tb){grid-template-columns:1fr!important;padding-top:20px!important;padding-bottom:20px!important}
   .dashboard-page{gap:20px!important}
   .welcome-card-header{min-height:auto!important;padding:18px 22px!important}
   .welcome-card-header h1{font-size:22px!important}
@@ -143,7 +140,7 @@ body.dark-theme {
 body.dark-theme .task-row {
   background: var(--solid-card-bg);
   border: 1px solid var(--card-border);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-card);
 }
 body.dark-theme .task-row:hover {
   box-shadow: 0 10px 32px rgba(0, 0, 0, .5);

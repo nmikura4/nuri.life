@@ -54,7 +54,7 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '200px', ...style }}>
       <button type="button" aria-expanded={isOpen}
-        className="neu-input" 
+        className="neu-input picker-trigger"
         onClick={() => setIsOpen(!isOpen)}
         style={{ 
           display: 'flex', 

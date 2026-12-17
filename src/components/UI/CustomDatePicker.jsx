@@ -220,7 +220,7 @@ const CustomDatePicker = ({
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%', ...style }}>
       <div 
-        className="neu-input"
+        className="neu-input picker-trigger"
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}

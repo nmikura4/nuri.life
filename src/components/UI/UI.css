@@ -316,7 +316,8 @@ body.dark-theme .welcome-search-input::placeholder {
     width: min(400px, calc(100vw - 28px)); height: min(600px, calc(100dvh - 160px - env(safe-area-inset-bottom)));
     background: var(--solid-card-bg); pointer-events: auto; box-shadow: var(--shadow-modal);
   }
-  :is(input, select, textarea):is(.neu-input, .neu-select, .neu-textarea) { font-size: 16px; }
+  :is(input, select, textarea):is(.neu-input, .neu-select, .neu-textarea),
+  .custom-select-trigger, .picker-trigger { font-size: 16px; }
   .picker-panel button, .custom-select-option { min-height: 36px; }
 }
 @media (max-width: 600px) {
