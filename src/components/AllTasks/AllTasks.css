@@ -79,6 +79,7 @@
 .td-card-head .at-ti { margin-right: 6px; vertical-align: -3px; color: var(--text-blue); }
 
 /* Графики «Today» (Veyvo №940): цифры дня, «Done in 14 days», «Overdue by age» */
+.td-chart .tb-chart-head h2 { flex: 1 0 auto; max-width: 100%; }
 .td-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 14px 0 0; }
 .td-kpi {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0;

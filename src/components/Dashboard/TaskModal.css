@@ -9,12 +9,14 @@
 .task-subtask-card { padding-top: 24px; }
 .task-subtask-card form { padding-top: 18px; }
 
-/* Списки остаются в области прокрутки формы, в том числе при низком экране. */
-.task-modal-card :is(.picker-panel, .custom-select-dropdown, .picker-panel.align-right) {
-  position: relative; inset: auto; width: 100%; max-width: 100%; margin-top: 6px;
+@media (min-width: 901px) {
+  .task-modal-card { scrollbar-gutter: stable; }
+  /* Панели прокручиваются внутри окна, если под полем мало места. */
+  .task-modal-card :is(.picker-panel, .custom-select-dropdown).top {
+    top: calc(100% + 8px); bottom: auto;
+  }
+  .task-subtask-card .responsive-grid-2 { grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr); }
 }
-.task-modal-card .date-picker-panel { width: min(100%, 340px); }
-.task-modal-card .custom-select-dropdown.top { inset: auto; }
 
 .task-modal-icon, .task-modal-link, .task-description-toggle {
   display: inline-flex; align-items: center; justify-content: center;
@@ -56,6 +58,11 @@
 .task-recurrence-actions { justify-content: space-between; }
 .task-form-card .task-form-actions { flex-wrap: wrap; gap: 8px; }
 @media (max-width: 900px) {
+  .task-modal-card :is(.picker-panel, .custom-select-dropdown, .picker-panel.align-right) {
+    position: relative; inset: auto; width: 100%; max-width: 100%; margin-top: 6px;
+  }
+  .task-modal-card .date-picker-panel { width: min(100%, 340px); }
+  .task-modal-card .custom-select-dropdown.top { inset: auto; }
   .task-tag-input { font-size: 16px; }
   .task-modal-card .responsive-grid-2 > :has(.date-picker-panel) { grid-column: 1 / -1; }
   .task-modal-card .picker-panel { padding-inline: 8px; }

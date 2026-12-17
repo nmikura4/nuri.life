@@ -235,6 +235,7 @@
 .tb-fold:focus-visible { outline: 2px solid var(--text-blue); outline-offset: 1px; }
 .tb-chart.is-collapsed { padding-bottom: 14px; }
 .tb-chart + .tb-chart { margin-top: 10px; }
+.tb-chart + .tb-toc { margin-top: 10px; }
 .tb-top + .tb-toc { margin-top: 10px; }
 
 /* «Done by hour» */

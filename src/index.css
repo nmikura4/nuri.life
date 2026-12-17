@@ -44,6 +44,7 @@ body.dark-theme {
   --h-bg: #141a1e; --h-frame: #1c2328; --h-raised: #2f3b44; --h-line: #5d727f; --h-edge: #3a4a55;
   --h-ink: #e1e6e9; --h-muted: #b9c5cb; --h-active: #c4d6e2; --h-on-active: #141a1e; --h-good: #b4e3ca; --h-late: #efc6b5;
   --h-panel: #2a333a; --h-surface: #26303a;
+  --p1: color-mix(in srgb, var(--h-panel) 75%, var(--h-active));
   --h-shadow: 0 12px 28px color-mix(in srgb, #141a1e 65%, transparent);
   --warning-ink: #ebce8a; --c-hlp: #7fb0e6; --c-des: #b89be6; --auth-bg: transparent;
 }
