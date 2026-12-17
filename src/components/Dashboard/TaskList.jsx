@@ -56,10 +56,11 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: 1, minWidth: 0 }}>
                 <div 
                   onClick={(e) => { e.stopPropagation(); onToggleStatus(task.id, e); }}
+                  className="classic-task-check"
                   style={{
-                    width: '24px', height: '24px', minWidth: '24px', minHeight: '24px', borderRadius: '8px',
+                    borderRadius: '8px',
                     border: `2px solid ${isDone(task) ? 'var(--btn-solid-bg)' : 'var(--accent-blue)'}`,
-                    background: isDone(task) ? 'var(--btn-solid-bg)' : 'var(--check-bg, rgba(255, 255, 255, 0.6))',
+                    background: isDone(task) ? 'var(--btn-solid-bg)' : 'var(--check-bg)',
                     boxShadow: 'var(--shadow-inner)',
                     cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--btn-solid-fg)',
@@ -79,7 +80,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   {(task.project || task.desc) && (
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '4px' }}>
                       {task.project && (
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-blue)', flexShrink: 0 }}>#{task.project}</span>
+                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-blue)', overflowWrap: 'anywhere' }}>#{task.project}</span>
                       )}
                       {task.desc && (
                         <p style={{ fontSize: '13px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>

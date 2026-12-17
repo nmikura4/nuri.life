@@ -117,18 +117,6 @@
   .task-form-actions { bottom: -16px; gap: 10px; margin: 0 -14px -16px; padding: 10px 14px 14px; }
 }
 
-/* Прежняя главная, светлая тема: подписи на карточке приветствия темнее (N74) */
-body:not(.dark-theme) .welcome-card-header {
-  --text-muted: color-mix(in srgb, var(--text-main) 88%, #fff);
-  --text-blue: color-mix(in srgb, var(--accent-blue) 75%, #000);
-  --text-coral: color-mix(in srgb, var(--accent-coral) 72%, #000);
-}
-body:not(.dark-theme) .welcome-search-input::placeholder { color: var(--text-muted); opacity: 1; }
-
-body.dark-theme .welcome-search-input::placeholder {
-  color: var(--text-muted);
-}
-
 .sidebar {
   position: sticky;
   top: 14px;

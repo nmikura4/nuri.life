@@ -98,8 +98,8 @@ export const ProgressWidget = ({ tasks = [], statuses = [] }) => {
       <div style={{ position: 'relative', width: '110px', height: '110px', margin: 'auto 0' }}>
         <svg width="110" height="110" viewBox="0 0 120 120" style={{ transform: 'rotate(-90deg)' }}>
           <circle 
-            cx="60" cy="60" r={radius} fill="none" stroke="var(--ring-track, rgba(255,255,255,0.5))" strokeWidth="10" 
-            style={{ filter: 'drop-shadow(2px 4px 6px rgba(0,0,0,0.1))', cursor: 'pointer', pointerEvents: 'stroke' }} 
+            cx="60" cy="60" r={radius} fill="none" stroke="var(--ring-track)" strokeWidth="10"
+            style={{ cursor: 'pointer', pointerEvents: 'stroke' }}
             onPointerMove={(e) => handleMouseMove(e, tr('Remaining: {n}', { n: totalTasks - doneTasks }))}
             onPointerLeave={handleMouseLeave}
           />
@@ -189,8 +189,8 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
   };
 
   return (
-    <GlassCard className="responsive-card dashboard-widget-card" style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '260px', width: '100%', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+    <GlassCard className="responsive-card dashboard-widget-card classic-calendar-widget" style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', boxSizing: 'border-box' }}>
+      <div className="classic-calendar-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <button onClick={goToPrevMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-main)', display: 'flex', alignItems: 'center', padding: '4px' }} aria-label={tr('Previous month')}>
             <ChevronLeft size={16} />
@@ -219,7 +219,7 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
           const isToday = today.toDateString() === dateObj.toDateString();
           
           return (
-            <div key={i} onClick={() => handleDateClick(dateObj)} style={{
+            <div key={i} onClick={() => handleDateClick(dateObj)} className="classic-calendar-cell" style={{
               padding: '1px 0',
               borderRadius: '50%',
               background: isSelected ? 'var(--btn-solid-bg)' : (isToday ? 'var(--card-bg)' : 'transparent'),
@@ -230,7 +230,6 @@ export const MiniCalendarWidget = ({ selectedDate, onSelectDate, tasks = [], sta
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              minHeight: '22px',
               justifyContent: 'center'
             }}>
               <span style={{ fontSize: '11px', lineHeight: '14px', color: isToday && !isSelected ? 'var(--text-coral)' : 'inherit' }}>
@@ -313,7 +312,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
     setViewMode('weekly'); // switch back to weekly to see the days of the selected month
   };
   return (
-    <GlassCard className="responsive-card dashboard-widget-card" style={{ 
+    <GlassCard className="responsive-card dashboard-widget-card classic-calendar-widget" style={{
       position: 'relative',
       borderRadius: '32px',
       padding: '24px 28px', 
@@ -321,7 +320,6 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
       flexDirection: 'column', 
       justifyContent: 'space-between',
       width: '100%', 
-      height: '260px',
       boxSizing: 'border-box', 
       overflow: 'hidden',
     }}>
@@ -414,7 +412,6 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                       fontWeight: 700,
                       background: item.active ? 'var(--btn-solid-bg)' : 'transparent',
                       color: item.active ? 'var(--btn-solid-fg)' : 'var(--text-main)',
-                      boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                       marginTop: item.active ? '-2px' : '0'
                     }}>
                       {item.date}
@@ -444,7 +441,7 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
               boxShadow: 'var(--shadow-inner)'
             }}>
               {months.map((item, idx) => (
-                <div key={idx} onClick={() => handleMonthClick(item.index)} style={{
+                <div key={idx} onClick={() => handleMonthClick(item.index)} className="classic-calendar-cell" style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -455,7 +452,6 @@ export const WeeklyCalendarWidget = ({ tasks = [], statuses = [], selectedDate, 
                   cursor: 'pointer',
                   background: item.active ? 'var(--btn-solid-bg)' : 'transparent',
                   color: item.active ? 'var(--btn-solid-fg)' : 'var(--text-main)',
-                  boxShadow: item.active ? '4px 4px 12px rgba(0,0,0,0.3)' : 'none',
                   transition: 'all 0.2s'
                 }}>
                   {item.month}
@@ -499,7 +495,7 @@ export const PomodoroWidget = () => {
     <GlassCard className="responsive-card dashboard-widget-card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '260px', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '15px', fontWeight: 600, margin: 0 }}>{tr('Focus Timer')}</h3>
-        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--text-coral)' : 'var(--accent-green)', background: mode === 'work' ? 'rgba(156, 124, 94, 0.15)' : 'rgba(164, 201, 229, 0.2)', padding: '3px 8px', borderRadius: '10px' }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: mode === 'work' ? 'var(--text-coral)' : 'var(--accent-green)', background: 'var(--h-panel)', padding: '3px 8px', borderRadius: '10px' }}>
           {mode === 'work' ? tr('WORK') : tr('BREAK')}
         </span>
       </div>
@@ -514,8 +510,8 @@ export const PomodoroWidget = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '12px' }}>
-          <button onClick={toggleTimer} className="pill-btn primary" style={{ width: '38px', height: '38px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: mode === 'work' ? 'var(--accent-coral)' : 'var(--accent-green)' }}>
-            {isRunning ? <Pause size={18} color="#fff" /> : <Play size={18} color="#fff" />}
+          <button onClick={toggleTimer} className="pill-btn primary" style={{ width: '38px', height: '38px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--btn-solid-bg)' }}>
+            {isRunning ? <Pause size={18} /> : <Play size={18} />}
           </button>
           <button onClick={resetTimer} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }}>
             <RotateCcw size={18} />

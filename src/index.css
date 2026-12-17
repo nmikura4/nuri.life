@@ -90,11 +90,6 @@ body.dark-theme {
   .calendar-widget-container {
     width: 100% !important;
   }
-  .dashboard-sub-widgets {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 16px !important;
-  }
   .welcome-controls {
     display: flex !important;
     flex-direction: row !important;
@@ -115,37 +110,33 @@ body.dark-theme {
     width: auto !important;
     margin-left: auto !important;
   }
-  .welcome-search-wrapper {
-    max-width: 280px !important;
-    margin-right: 48px !important;
-  }
 }
 .responsive-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .task-row {
-  background: #fbf9f4;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 253, 248, 0.9);
-  box-shadow:
-    8px 12px 24px rgba(140, 122, 94, 0.22),
-    2px 3px 7px rgba(140, 122, 94, 0.14),
-    var(--card-edge);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.task-row:hover {
-  transform: translateY(-2px);
-  box-shadow: 
-    10px 16px 30px rgba(140, 122, 94, 0.28),
-    3px 5px 10px rgba(140, 122, 94, 0.16),
-    var(--card-edge);
-}
-body.dark-theme .task-row {
-  background: var(--solid-card-bg);
+  background: var(--item-bg);
   border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-row);
 }
-body.dark-theme .task-row:hover {
-  box-shadow: 0 10px 32px rgba(0, 0, 0, .5);
+.task-row:hover { background: var(--item-bg-hover); }
+.classic-task-check { width: 24px; height: 24px; }
+@media (max-width: 900px) {
+  .classic-task-check { width: 36px; height: 36px; }
 }
+.kanban-board {
+  flex: 1; display: flex; gap: 14px; min-width: 0; max-width: 100%;
+  min-height: calc(100dvh - 95px); overflow-x: auto; padding-bottom: 20px; scroll-snap-type: x mandatory;
+}
+.kanban-column { min-width: min(300px, 100%); }
+.kanban-count { color: var(--text-main); }
+.welcome-card-header .welcome-search-wrapper {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; max-width: 320px;
+  background: var(--item-bg); border: 1px solid var(--control-border); border-radius: var(--radius-control);
+  padding-inline: 12px 4px;
+}
+.welcome-search-input.neu-input { padding-inline: 0; border: 0; background: transparent; }
+.welcome-search-wrapper button, .welcome-view-switch button, .kanban-column-toggle { min-width: 36px; min-height: 36px; }
+.welcome-view-switch { border: 1px solid var(--card-border); }
+
 @media (max-width:600px){
 .responsive-grid-2{grid-template-columns:1fr!important}
 .responsive-card{padding:15px!important}
@@ -177,13 +168,15 @@ dialog.native-modal::backdrop { background: var(--overlay); }
   width: 100%;
 }
 .dashboard-widget-card {
-  height: 260px !important;
-  min-height: 260px !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
+  height: 260px;
+  min-height: 260px;
 }
-.welcome-search-wrapper {
-  margin-right: 52px;
+.classic-calendar-cell { min-height: 22px; }
+@media (max-width: 900px) {
+  .dashboard-widget-card.classic-calendar-widget { height: auto; }
+  .classic-calendar-header { flex-wrap: wrap; gap: 6px; }
+  .classic-calendar-widget button, .classic-calendar-cell { min-width: 36px; min-height: 36px; }
+  .classic-calendar-widget button { justify-content: center; }
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:Manrope,sans-serif}
 body{background:var(--bg-gradient);min-height:100vh;color:var(--text-main);position:relative}
@@ -274,12 +267,6 @@ body.dark-theme .ql-toolbar.ql-snow .ql-fill { fill: var(--text-main) !important
 @media (min-width: 901px) and (max-width: 1366px) {
   .dashboard-grid { grid-template-columns: minmax(0, 1.15fr) minmax(350px, 1fr) !important; gap: 18px !important; }
   .dashboard-right-col { gap: 16px !important; }
-  .dashboard-sub-widgets {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 14px !important;
-  }
-  .welcome-search-wrapper { max-width: 260px !important; margin-right: 50px !important; }
   .calendar-title { font-size: 22px !important; }
 }
 
@@ -315,11 +302,6 @@ body.dark-theme .ql-toolbar.ql-snow .ql-fill { fill: var(--text-main) !important
     flex-direction: column !important;
     gap: 16px !important;
   }
-  .dashboard-sub-widgets {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 14px !important;
-  }
   .calendar-widget-container {
     order: -1 !important;
   }
@@ -343,10 +325,6 @@ body.dark-theme .ql-toolbar.ql-snow .ql-fill { fill: var(--text-main) !important
   }
   .welcome-controls .welcome-filters > div {
     width: auto !important;
-  }
-  .welcome-search-wrapper {
-    max-width: 100% !important;
-    margin-right: 0 !important;
   }
 }
 
