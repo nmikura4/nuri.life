@@ -1,8 +1,9 @@
 import { parseInkScene, serializeInk } from '../components/Notes/inkScene';
+import { validDayRow } from './dayRecords';
 import { LANGUAGES, tr } from '../i18n';
 
 // Collections that a JSON import may write; each item is stored under its own `id`, so a repeat import overwrites, not duplicates.
-const IMPORT_COLLECTIONS = ['tasks', 'notes', 'habits', 'categories', 'transactions'];
+const IMPORT_COLLECTIONS = ['tasks', 'notes', 'habits', 'categories', 'transactions', 'days'];
 
 // Limits (audit F12): the file is read whole in the browser, and a Firestore document is at most 1 MiB.
 export const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
@@ -89,7 +90,8 @@ function cleanRow(col, row, sanitizeHtml) {
   for (const field of REQUIRED[col] || []) {
     if (row[field] === undefined || row[field] === null) throw new Error(tr('"{list}" item {id}: field "{field}" is missing.', { list: col, id: row.id, field }));
   }
-  for (const [field, type] of Object.entries(FIELD_TYPES[col])) {
+  if (col === 'days' && !validDayRow(row)) throw new Error(tr('Invalid day record: {id}.', { id: row.id }));
+  for (const [field, type] of Object.entries(FIELD_TYPES[col] || {})) {
     if (row[field] === undefined || row[field] === null) continue;
     if (typeOf(row[field]) !== type || (type === NUM && !Number.isFinite(row[field]))) {
       throw new Error(tr('"{list}" item {id}: field "{field}" must be {type}.', { list: col, id: row.id, field, type }));
@@ -145,6 +147,7 @@ export function parseImportFile(text, { sanitizeHtml = (html) => html } = {}) {
   const writes = [];
   const counts = {};
   for (const col of IMPORT_COLLECTIONS) {
+    if (col === 'days' && data.days === undefined) continue;
     if (data[col] !== undefined && !Array.isArray(data[col])) throw new Error(tr('"{list}" must be a list.', { list: col }));
     const rows = data[col] || [];
     if (rows.length > MAX_ROWS_PER_COLLECTION) throw new Error(tr('"{list}" has more than {max} items.', { list: col, max: MAX_ROWS_PER_COLLECTION }));

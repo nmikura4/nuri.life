@@ -5,10 +5,12 @@ import { renderHook, act } from '@testing-library/react';
 // N42: в Gemini с каждым запросом уходит не больше 20 последних сообщений истории,
 // а не всё, что накопилось в сессии с момента открытия
 const sentHistoryLengths = [];
+const modelOptions = [];
 let pendingCalls = []; // вызовы функций, которые модель вернёт на следующее сообщение
 vi.mock('@google/generative-ai', () => ({
   GoogleGenerativeAI: class {
-    getGenerativeModel() {
+    getGenerativeModel(options) {
+      modelOptions.push(options);
       return {
         // Как настоящий ChatSession: история копится внутри сессии
         startChat({ history }) {
@@ -32,6 +34,7 @@ vi.mock('firebase/firestore', () => ({
 }));
 vi.mock('../firebase', () => ({ db: {} }));
 
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { AIAssistantProvider } from './AIAssistantContext';
 import { useAIAssistant } from './useAIAssistant';
 import { ConfirmContext } from '../hooks/useConfirm';
@@ -72,4 +75,26 @@ describe('AI: задача от модели в формате формы (N45)'
     const task = onSaveTask.mock.calls[0][0];
     expect(task).toEqual({ title: 'Купить', desc: 'молоко', priority: 'high', deadline: '2026-12-20' });
   });
+});
+
+it('the AI coach only reads chat history, tasks and habits and receives only task and habit counts', async () => {
+  const user = { uid: 'test' };
+  doc.mockClear();
+  getDoc.mockClear().mockResolvedValue({ exists: () => false });
+  getDocs.mockClear().mockImplementation(async (section) => ({
+    docs: [{ data: () => section === 'tasks' ? { status: 'todo' } : { archived: false } }],
+  }));
+  collection.mockClear().mockImplementation((_db, _users, _uid, section) => section);
+  const { result } = renderHook(() => useAIAssistant(), {
+    wrapper: ({ children }) => <AIAssistantProvider apiKey="test" user={user}>{children}</AIAssistantProvider>,
+  });
+  await act(async () => {});
+  await act(async () => { await result.current.sendMessage('Hello'); });
+  expect(collection.mock.calls.map(([, root, uid, section]) => [root, uid, section]))
+    .toEqual([['users', 'test', 'tasks'], ['users', 'test', 'habits']]);
+  expect(getDocs.mock.calls).toEqual([['tasks'], ['habits']]);
+  expect(getDoc).toHaveBeenCalledTimes(1);
+  expect(doc.mock.calls.map(([, ...path]) => path).every(path => path.join('/') === 'users/test/ai_chat/history')).toBe(true);
+  expect(modelOptions.at(-1).systemInstruction.split('Current User Context:\n')[1])
+    .toBe('- Pending Tasks: 1 (Due today: 0)\n- Active Habits: 1');
 });

@@ -51,7 +51,7 @@ const LookSettings = ({ look, onChange }) => (
 /** Списки файла выгрузки для сообщений импорта */
 const IMPORT_NAMES = {
   tasks: trMark('tasks##import'), notes: trMark('notes##import'), habits: trMark('habits##import'), categories: trMark('categories##import'),
-  transactions: trMark('transactions##import'), settings: trMark('settings##import'), ai_chat: trMark('ai_chat##import'),
+  days: trMark('days##import'), transactions: trMark('transactions##import'), settings: trMark('settings##import'), ai_chat: trMark('ai_chat##import'),
 };
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => ({
@@ -338,7 +338,7 @@ const SettingsView = ({
             <div className="settings-panel">
               <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>{tr('Data Management')}</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>{tr('Export your tasks, notes, habits, finances, categories, settings and AI chat (the AI key, attached files and links to them are not included; importing keeps the attachments already in your account).')}</p>
+                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: 0 }}>{tr('Export your tasks, notes, day records, habits, finances, categories, settings and AI chat (the AI key, attached files and links to them are not included; importing keeps the attachments already in your account).')}</p>
                 <button 
                   className="pill-btn primary"
                   style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px' }}
@@ -347,7 +347,7 @@ const SettingsView = ({
                     try {
                       // Полная выгрузка в формате импорта (аудит F17); ключ AI в файл не попадает
                       const exportData = {};
-                      for (const colName of ['tasks', 'notes', 'habits', 'categories', 'transactions']) {
+                      for (const colName of ['tasks', 'notes', 'habits', 'categories', 'transactions', 'days']) {
                         const snap = await getDocs(collection(db, 'users', user.uid, colName));
                         exportData[colName] = snap.docs.map(d => exportRow({ ...d.data(), id: d.id }));
                       }

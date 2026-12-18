@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import GlassCard from './UI/GlassCard';
-import { Home, CheckSquare, Settings, Wallet, StickyNote, Activity, LogOut, Brain, Menu, Calendar, Vote } from 'lucide-react';
+import { Home, CheckSquare, Settings, Wallet, StickyNote, Activity, LogOut, Brain, Menu, Calendar, Vote, Sun } from 'lucide-react';
 import { tr } from '../i18n';
 import { canView } from '../utils/access';
 
@@ -84,11 +84,12 @@ const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
     return (
       <GlassCard className="sidebar sidebar-mobile">
         {isOwner && <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />}
+        {isOwner && <TooltipButton label={tr('Day')} icon={Sun} to="/day" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />}
         {isOwner && <TooltipButton label={tr('Decisions')} icon={Vote} to="/decisions" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />}
         {canView(user, 'finances') && <TooltipButton label={tr('Finances')} icon={Wallet} to="/finances" />}
-        {canView(user, 'notes') && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />}
+        {!isOwner && canView(user, 'notes') && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" />}
         {!isOwner && canView(user, 'habits') && <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" />}
         
         <div ref={menuRef} className="sidebar-more">
@@ -96,6 +97,7 @@ const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
           
           {isMoreMenuOpen && (
             <div className="sidebar-more-panel">
+              {isOwner && <TooltipButton label={tr('Notes')} icon={StickyNote} to="/notes" onClick={() => setIsMoreMenuOpen(false)} />}
               {isOwner && <TooltipButton label={tr('Habits')} icon={Activity} to="/habits" onClick={() => setIsMoreMenuOpen(false)} />}
               {isOwner && <TooltipButton label={tr('AI Coach')} icon={Brain} to="/ai" onClick={() => setIsMoreMenuOpen(false)} />}
               {isOwner && <TooltipButton label={tr('Settings')} icon={Settings} to="/settings" onClick={() => setIsMoreMenuOpen(false)} />}
@@ -118,6 +120,7 @@ const Sidebar = ({ user, avatarUrl, onLogout, onMenuToggle }) => {
 
       <div className="sidebar-nav-group">
         {isOwner && <TooltipButton label={tr('Dashboard')} icon={Home} to="/" />}
+        {isOwner && <TooltipButton label={tr('Day')} icon={Sun} to="/day" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Tasks')} icon={CheckSquare} to="/tasks" />}
         {isOwner && <TooltipButton label={tr('Decisions')} icon={Vote} to="/decisions" />}
         {canView(user, 'tasks') && <TooltipButton label={tr('Calendar')} icon={Calendar} to="/calendar" />}

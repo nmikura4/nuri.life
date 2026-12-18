@@ -20,6 +20,7 @@ export function useUserData() {
   const [noAccess, setNoAccess] = useState(false); // вошёл, но не шеф и не приглашён (N75)
   const sharedSent = useRef({});
   const [tasks, setTasks] = useState([]);
+  const [tasksLoaded, setTasksLoaded] = useState(false);
   const [notes, setNotes] = useState([]);
   const [projects, setProjects] = useState(['Work', 'Personal', 'Shopping']);
   const [priorities, setPriorities] = useState(['low', 'medium', 'high']);
@@ -80,6 +81,7 @@ export function useUserData() {
   const userChanged = useChangedDuringRender([user?.uid, JSON.stringify(user?.guest?.access)]);
   if (userChanged) {
     if (tasks.length > 0) setTasks([]);
+    if (tasksLoaded) setTasksLoaded(false);
     if (notes.length > 0) setNotes([]);
     if (geminiApiKey) setGeminiApiKey('');
     const cachedAvatar = readAccount(user?.uid, 'avatar', null);
@@ -161,6 +163,7 @@ export function useUserData() {
     const unsubTasks = !canView(user, 'tasks') ? () => {} : onSnapshot(collection(db, "users", user.uid, "tasks"), (snapshot) => {
       const loadedTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       setTasks(loadedTasks);
+      setTasksLoaded(true);
     }, (error) => {
       console.error(error);
       if (guest) return; // доступ закрыли, пока страница открыта: экран уже сменился
@@ -207,7 +210,7 @@ export function useUserData() {
 
   return {
     user, authLoading, noAccess,
-    tasks, setTasks, notes,
+    tasks, setTasks, tasksLoaded, notes,
     projects, priorities, statuses,
     theme, look, avatarUrl,
     geminiApiKey, setGeminiApiKey,

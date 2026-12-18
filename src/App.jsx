@@ -23,6 +23,7 @@ import FinancesView from './components/Finances/FinancesView';
 import TasksHub from './components/Tasks/TasksHub';
 import DecisionsView from './components/Decisions/DecisionsView';
 import NotesView from './components/Notes/NotesView';
+import DayView from './components/Day/DayView';
 import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
 import AICoachView from './components/AI/AICoachView';
@@ -37,7 +38,7 @@ function App() {
   const language = useSyncExternalStore(subscribeLanguage, getLanguage);
   const data = useUserData();
   const {
-    user, authLoading, noAccess, tasks, setTasks, notes, projects, priorities, statuses, theme, look, avatarUrl,
+    user, authLoading, noAccess, tasks, setTasks, tasksLoaded, notes, projects, priorities, statuses, theme, look, avatarUrl,
     geminiApiKey, setGeminiApiKey, calendarStartHour, setCalendarStartHour, calendarEndHour, setCalendarEndHour,
     dashboard, syncSettings,
   } = data;
@@ -172,6 +173,8 @@ function App() {
                 onEditNote={openNoteForEdit}
               />
             } />}
+
+            {isOwner && <Route path="/day" element={<DayView key={user.uid} uid={user.uid} tasks={tasksLoaded ? tasks : null} statuses={statuses} currency={dashboard?.currency} />} />}
 
             {/* Прежняя главная */}
             {isOwner && <Route path="/home/classic" element={

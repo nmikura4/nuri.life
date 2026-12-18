@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { collection, doc, setDoc, updateDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
+import { collection, doc, setDoc, onSnapshot, deleteDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { useAccess } from '../../context/AccessContext';
 import GlassCard from '../UI/GlassCard';
@@ -9,6 +9,7 @@ import HabitsHeatmap from './HabitsHeatmap';
 import { Activity, Plus, Check, Flame } from 'lucide-react';
 import '../UI/UI.css';
 import { calculateStreak } from '../../utils/habitStreak';
+import { toggleHabitLog } from './toggleHabitLog';
 import { useAlert } from '../../hooks/useAlert';
 import { tr, trDate } from '../../i18n';
 
@@ -99,7 +100,7 @@ const HabitsView = ({ user }) => {
     // Только отметка этого дня (N52): вся привычка из памяти затёрла бы отметки и правки из другой вкладки.
     // Отклонённую запись Firestore сам откатывает в списке; сообщение - чтобы ошибка не была молчаливой.
     try {
-      await updateDoc(doc(db, "users", user.uid, "habits", habit.id.toString()), { [`logs.${dateStr}`]: !habit.logs?.[dateStr] });
+      await toggleHabitLog(user.uid, habit, dateStr);
     } catch (e) {
       console.error('Error saving habit mark: ', e);
       showAlert(tr('The mark was not saved: ') + e.message);
