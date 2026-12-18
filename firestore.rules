@@ -49,6 +49,21 @@ service cloud.firestore {
           && miaKeeps(coll, request.resource.data, resource.data);
       }
 
+      match /decisions/{docId} {
+        allow get, list: if isMia(userId);
+        allow create: if isMia(userId)
+          && docId.matches('^mia-[0-9a-f]{24}$')
+          && request.resource.data.keys().hasOnly(decisionFields())
+          && validDecision(docId, request.resource.data)
+          && request.resource.data.closed == false
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.mia.added == true;
+        allow update: if isMia(userId)
+          && validDecision(docId, request.resource.data)
+          && request.resource.data.mia.added == resource.data.get(['mia', 'added'], false)
+          && miaDecisionChange(resource.data, request.resource.data);
+      }
+
       // settings/global also holds the owner's AI key, and rules cannot hide one field of a document. So the document is
       // open to her only while the key in it is empty: the moment a key is saved there, she loses access to all of it.
       match /settings/{docId} {
@@ -153,6 +168,46 @@ service cloud.firestore {
         && (coll != 'habits' || miaHabit(d))
         && (coll != 'goals' || miaGoal(d))
         && (coll != 'categories' || miaCategory(d));
+    }
+
+    function decisionFields() {
+      return ['id', 'kind', 'title', 'text', 'project', 'number', 'options', 'advice', 'due', 'to',
+              'order', 'closed', 'createdAt', 'mia'];
+    }
+
+    function validDecisionOption(options, index) {
+      return options.size() <= index || (options[index] is string
+        && options[index].size() > 0 && options[index].size() <= 500);
+    }
+
+    function validDecision(docId, d) {
+      return d.keys().hasAll(decisionFields()) && d.id == docId && miaMark(d)
+        && d.kind in ['question', 'todo']
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 500
+        && strMax(d, 'text', 20000) && strMax(d, 'project', 200) && strMax(d, 'number', 80)
+        && strMax(d, 'due', 200) && strMax(d, 'to', 200)
+        && d.options is list && d.options.size() <= 6 && d.options.toSet().size() == d.options.size()
+        && validDecisionOption(d.options, 0) && validDecisionOption(d.options, 1)
+        && validDecisionOption(d.options, 2) && validDecisionOption(d.options, 3)
+        && validDecisionOption(d.options, 4) && validDecisionOption(d.options, 5)
+        && (d.advice == null || (d.advice is int && d.advice >= 0 && d.advice < d.options.size()))
+        && (d.kind == 'question' || (d.options.size() == 0 && d.advice == null && d.to == ''))
+        && d.order is number && d.order >= -9007199254740991 && d.order <= 9007199254740991
+        && d.closed is bool && d.createdAt is timestamp;
+    }
+
+    function miaDecisionChange(old, next) {
+      let fields = next.diff(old).affectedKeys();
+      let answer = old.get('answer', null);
+      let taken = old.get('takenAt', null);
+      return fields.hasOnly(['order', 'mia'])
+        || (fields.hasOnly(['takenAt', 'mia']) && fields.hasAny(['takenAt'])
+          && old.closed == false && answer is map && answer.at is timestamp
+          && (taken == null || (taken is timestamp && taken < answer.at))
+          && next.takenAt == request.time)
+        || (answer == null && fields.hasOnly(['title', 'text', 'project', 'number', 'options', 'advice',
+                                             'due', 'to', 'order', 'closed', 'mia'])
+          && (!fields.hasAny(['closed']) || (old.closed == false && next.closed == true)));
     }
 
     function miaMark(d) {
