@@ -65,7 +65,11 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
       let modelPromise;
       const getModel = () => {
         modelPromise ??= loadChunk('geminiModel', () => import('./geminiModel'))
-          .then(({ createGeminiModel }) => createGeminiModel(apiKey, contextStr));
+          .then(({ createGeminiModel }) => createGeminiModel(apiKey, contextStr))
+          .catch(error => {
+            modelPromise = undefined;
+            throw error;
+          });
         return modelPromise;
       };
 

@@ -33,6 +33,20 @@ it('перезагружает один раз при пропавшем кус�
   expect(reload).toHaveBeenCalledTimes(1);
 });
 
+it('без сети оставляет открытый сайт и сохраняет попытку перезагрузки до возврата сети', async () => {
+  const navigator = { onLine: false };
+  vi.stubGlobal('navigator', navigator);
+  const { loadChunk } = await import('./loadChunk');
+  const error = new TypeError('Failed to fetch dynamically imported module');
+  await expect(loadChunk('Calendar', () => Promise.reject(error))).rejects.toBe(error);
+  expect(reload).not.toHaveBeenCalled();
+  expect(entries.size).toBe(0);
+
+  navigator.onLine = true;
+  await expect(loadChunk('Calendar', missing)).rejects.toThrow('Failed to fetch');
+  expect(reload).toHaveBeenCalledTimes(1);
+});
+
 it('разрешает следующий автоматический повтор после успешной загрузки пропавшего куска', async () => {
   const { loadChunk } = await import('./loadChunk');
   await expect(loadChunk('Calendar', missing)).rejects.toThrow();

@@ -9,7 +9,7 @@ export async function loadChunk(name, load) {
   try {
     module = await load();
   } catch (error) {
-    if (!reloading && chunkError.test(error?.message || '')) {
+    if (!reloading && globalThis.navigator?.onLine !== false && chunkError.test(error?.message || '')) {
       try {
         // Метка переживает перезагрузку и снимается только после загрузки того же куска.
         const storage = window.sessionStorage;
