@@ -1,4 +1,4 @@
-import { Fragment, useState, useMemo, useSyncExternalStore, lazy, Suspense } from 'react';
+import { Fragment, useState, useMemo, useSyncExternalStore, Suspense } from 'react';
 import { filterAndSortTasks } from './utils/taskFilters';
 import { auth } from './firebase';
 import { signOut } from 'firebase/auth';
@@ -7,31 +7,32 @@ import safeStorage from './utils/safeStorage';
 import { clearAccountStorage } from './utils/accountStorage';
 import { useUserData } from './hooks/useUserData';
 import { useDataActions } from './hooks/useDataActions';
+import { lazyChunk } from './utils/loadChunk';
 
 import AuthView from './components/Auth/AuthView';
 import NoAccessView from './components/Auth/NoAccessView';
 import { AccessContext } from './context/AccessContext';
 import { canView, homePath } from './utils/access';
 import Sidebar from './components/Sidebar';
-import DashboardPage from './components/Dashboard/DashboardPage';
 import LifeDashboard from './components/Dashboard/LifeDashboard';
-import ClassicTasksPage from './components/Dashboard/ClassicTasksPage';
 import TaskModal from './components/Dashboard/TaskModal';
-import CalendarView from './components/Dashboard/CalendarView';
-import SettingsView from './components/Settings/SettingsView';
-import FinancesView from './components/Finances/FinancesView';
-import TasksHub from './components/Tasks/TasksHub';
-import DecisionsView from './components/Decisions/DecisionsView';
-import NotesView from './components/Notes/NotesView';
-import DayView from './components/Day/DayView';
-import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
-import AICoachView from './components/AI/AICoachView';
 import AIChatPopupButton from './components/AI/AIChatPopupButton';
 import ThemeSwitch from './components/UI/ThemeSwitch';
 import { getLanguage, setLanguage, subscribeLanguage, tr } from './i18n';
 
-const NoteModal = lazy(() => import('./components/Notes/NoteModal'));
+const DashboardPage = lazyChunk('DashboardPage', () => import('./components/Dashboard/DashboardPage'));
+const ClassicTasksPage = lazyChunk('ClassicTasksPage', () => import('./components/Dashboard/ClassicTasksPage'));
+const CalendarView = lazyChunk('CalendarView', () => import('./components/Dashboard/CalendarView'));
+const SettingsView = lazyChunk('SettingsView', () => import('./components/Settings/SettingsView'));
+const FinancesView = lazyChunk('FinancesView', () => import('./components/Finances/FinancesView'));
+const TasksHub = lazyChunk('TasksHub', () => import('./components/Tasks/TasksHub'));
+const DecisionsView = lazyChunk('DecisionsView', () => import('./components/Decisions/DecisionsView'));
+const NotesView = lazyChunk('NotesView', () => import('./components/Notes/NotesView'));
+const DayView = lazyChunk('DayView', () => import('./components/Day/DayView'));
+const HabitsView = lazyChunk('HabitsView', () => import('./components/Habits/HabitsView'));
+const AICoachView = lazyChunk('AICoachView', () => import('./components/AI/AICoachView'));
+const NoteModal = lazyChunk('NoteModal', () => import('./components/Notes/NoteModal'));
 
 function App() {
   // Смена языка перерисовывает страницы целиком (key ниже): часть подписей посчитана заранее
@@ -154,6 +155,7 @@ function App() {
 
         <div className="app-content">
 
+          <Suspense fallback={<div className="route-loading" role="status" aria-label={tr('Loading…')} />}>
           <Routes>
             {/* Главная-дашборд (N59). Чтобы вернуть прежнюю, поменяйте местами path="/" и path="/home/classic". */}
             {isOwner && <Route path="/" element={
@@ -262,6 +264,7 @@ function App() {
 
             <Route path="*" element={<Navigate to={homePath(user)} replace />} />
           </Routes>
+          </Suspense>
         </div>
 
         {isOwner && <AIChatPopupButton

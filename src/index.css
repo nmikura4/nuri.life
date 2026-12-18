@@ -68,6 +68,7 @@ body.dark-theme {
   border: 1px solid var(--h-edge); border-radius: 32px; background: var(--h-frame); box-shadow: var(--h-shadow);
 }
 .app-content { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
+.route-loading { min-block-size: calc(100dvh - var(--app-margin-top) - var(--app-margin-bottom) - 32px); }
 @media (max-width: 1180px) {
   .app-container { width: calc(100% - 36px); }
 }

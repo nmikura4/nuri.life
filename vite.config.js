@@ -39,10 +39,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/react-quill-new') || id.includes('node_modules/dompurify')) return 'vendor-quill';
-          if (id.includes('node_modules/recharts')) return 'vendor-charts';
           if (id.includes('node_modules/firebase')) return 'vendor-firebase';
-          if (id.includes('node_modules/@dnd-kit')) return 'vendor-dnd';
         }
       }
     }

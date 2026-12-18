@@ -2,6 +2,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
+const loadChunk = vi.hoisted(() => vi.fn((_name, load) => load()));
+vi.mock('../utils/loadChunk', () => ({ loadChunk }));
+
 // N42: в Gemini с каждым запросом уходит не больше 20 последних сообщений истории,
 // а не всё, что накопилось в сессии с момента открытия
 const sentHistoryLengths = [];
@@ -56,6 +59,29 @@ describe('AI: история для модели (N42)', () => {
     expect(Math.max(...sentHistoryLengths)).toBeLessThanOrEqual(20);
     expect(sentHistoryLengths.at(-1)).toBe(20);
   });
+});
+
+it('пробует загрузить Gemini при следующей отправке после ошибки чанка', async () => {
+  loadChunk.mockClear().mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'));
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const { result } = renderHook(() => useAIAssistant(), {
+      wrapper: ({ children }) => <AIAssistantProvider apiKey="test" user={null}>{children}</AIAssistantProvider>,
+    });
+    await act(async () => {});
+    await act(async () => { await result.current.sendMessage('First message'); });
+    expect(loadChunk).toHaveBeenCalledTimes(1);
+    expect(result.current.messages.at(-1).text).toBe('An error occurred while contacting AI.');
+
+    await act(async () => { await result.current.sendMessage('Second message'); });
+    expect(loadChunk).toHaveBeenCalledTimes(2);
+    expect(result.current.messages.at(-1)).toEqual({ role: 'model', text: 'ok' });
+
+    await act(async () => { await result.current.sendMessage('Third message'); });
+    expect(loadChunk).toHaveBeenCalledTimes(2);
+  } finally {
+    log.mockRestore();
+  }
 });
 
 describe('AI: задача от модели в формате формы (N45)', () => {
