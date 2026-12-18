@@ -34,4 +34,28 @@ export async function loadChunk(name, load) {
   return module;
 }
 
-export const lazyChunk = (name, load) => lazy(() => loadChunk(name, load));
+const loaders = [];
+
+export const lazyChunk = (name, load) => {
+  loaders.push(load);
+  return lazy(() => loadChunk(name, load));
+};
+
+// Разделы догружаются по одному, когда сайт уже открыт: потом они открываются без сети и после новой выкладки.
+export function preloadChunks(delay = 3000) {
+  let stopped = false;
+  const timeout = setTimeout(async () => {
+    // Список растёт по ходу: загруженный раздел может объявить свои куски.
+    for (let i = 0; i < loaders.length && !stopped; i++) {
+      try {
+        await loaders[i]();
+      } catch {
+        // Не вышло заранее - раздел загрузится при открытии.
+      }
+    }
+  }, delay);
+  return () => {
+    stopped = true;
+    clearTimeout(timeout);
+  };
+}

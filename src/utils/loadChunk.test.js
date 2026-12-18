@@ -71,3 +71,25 @@ it('передаёт ошибку дальше при ошибке исполн�
   await expect(loadChunk('Calendar', missing)).rejects.toThrow('Failed to fetch');
   expect(reload).not.toHaveBeenCalled();
 });
+
+it('догружает разделы заранее: ошибка одного не мешает другим, остановка прекращает загрузку', async () => {
+  vi.useFakeTimers();
+  try {
+    const { lazyChunk, preloadChunks } = await import('./loadChunk');
+    const last = vi.fn(async () => ({ default: () => null }));
+    const broken = vi.fn(missing);
+    lazyChunk('Broken', broken);
+    lazyChunk('Last', last);
+    preloadChunks(10)();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(broken).not.toHaveBeenCalled();
+
+    preloadChunks(10);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(broken).toHaveBeenCalledTimes(1);
+    expect(last).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});

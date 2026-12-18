@@ -1,4 +1,4 @@
-import { Fragment, useState, useMemo, useSyncExternalStore, Suspense } from 'react';
+import { Fragment, useEffect, useState, useMemo, useSyncExternalStore, Suspense } from 'react';
 import { filterAndSortTasks } from './utils/taskFilters';
 import { auth } from './firebase';
 import { signOut } from 'firebase/auth';
@@ -7,7 +7,7 @@ import safeStorage from './utils/safeStorage';
 import { clearAccountStorage } from './utils/accountStorage';
 import { useUserData } from './hooks/useUserData';
 import { useDataActions } from './hooks/useDataActions';
-import { lazyChunk } from './utils/loadChunk';
+import { lazyChunk, preloadChunks } from './utils/loadChunk';
 
 import AuthView from './components/Auth/AuthView';
 import NoAccessView from './components/Auth/NoAccessView';
@@ -44,6 +44,9 @@ function App() {
     dashboard, syncSettings,
   } = data;
   const actions = useDataActions(data);
+
+  const signedIn = !!user;
+  useEffect(() => (signedIn ? preloadChunks() : undefined), [signedIn]);
 
   // UI State
   const [isModalOpen, setIsModalOpen] = useState(false);
