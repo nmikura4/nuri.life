@@ -120,6 +120,11 @@ export default {
   // Время и даты
   'today': 'сегодня',
   'Today': 'Сегодня',
+  'Tomorrow': 'Завтра',
+  'Day after tomorrow': 'Послезавтра',
+  'Add a task…': 'Добавить дело…',
+  'Added': 'Добавлено',
+  'Open##task-action': 'Открыть',
   'this week': 'на этой неделе',
   'Day': 'День',
   'Week': 'Неделя',

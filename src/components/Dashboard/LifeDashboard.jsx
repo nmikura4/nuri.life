@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import QuickTaskInput from '../Tasks/QuickTaskInput';
 import MiaMark from '../UI/MiaMark';
 import ThemeSwitch from '../UI/ThemeSwitch';
 import { Link, useNavigate } from 'react-router-dom';
@@ -118,7 +119,7 @@ const BacklogGroup = ({ title, tasks, late, colorOf, onToggleTask, onEditTask })
  */
 const LifeDashboard = ({
   user, tasks = [], notes = [], projects = [], statuses = [], dashboard = {},
-  onToggleTask, onEditTask, onAddTask, onAddNote, onEditNote, theme, look, onThemeChange, now: nowProp,
+  onToggleTask, onEditTask, onAddTask, onSaveTask, onOpenQuickTask, onAddNote, onEditNote, theme, look, onThemeChange, now: nowProp,
 }) => {
   const now = useMemo(() => nowProp || new Date(), [nowProp]);
   const today = localDateStr(now);
@@ -422,6 +423,7 @@ const LifeDashboard = ({
 
           <section className="ld-card ld-quick">
             <CardTitle icon={Zap}>{tr('Быстро добавить')}</CardTitle>
+            <QuickTaskInput statuses={statuses} onSaveTask={onSaveTask} onOpenTask={onOpenQuickTask} />
             <div className="ld-quick-grid">
               {quick.map(q => (
                 <button key={q.label} type="button" className="ld-btn" onClick={q.onClick}>

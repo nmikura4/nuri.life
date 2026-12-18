@@ -1,0 +1,16 @@
+export const taskDefaults = ({ statuses = [], status, deadline, startTime, deadlineTime } = {}) => ({
+  title: '',
+  desc: '',
+  status: status || statuses[0] || 'todo',
+  priority: 'low',
+  project: '',
+  tags: [],
+  deadline: deadline || '',
+  startTime: startTime || '',
+  deadlineTime: deadlineTime || '',
+  recurrence: 'none',
+  recurrenceEndDate: '',
+  subtasks: [],
+  linkedNotes: [],
+  file: null,
+});
