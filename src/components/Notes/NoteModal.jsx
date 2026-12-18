@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import DOMPurify from 'dompurify';
 import FocusBox from '../UI/FocusBox';
 import GlassCard from '../UI/GlassCard';
@@ -11,6 +11,7 @@ import { useAlert } from '../../hooks/useAlert';
 import FileUploader from '../UI/FileUploader';
 import { useAccess } from '../../context/AccessContext';
 import safeStorage from '../../utils/safeStorage';
+import { lazyChunk } from '../../utils/loadChunk';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
 import { PEN_SIZE_KEY, PEN_SIZE_MIN, PEN_SIZE_MAX, initialPenSize, planDrawingSave } from './drawingScene';
@@ -18,7 +19,7 @@ import { readNoteDraft, prepareNoteDraft, removeNoteDraft } from './noteDraft';
 import { tr, trMark } from '../../i18n';
 
 // Холст рисунка - отдельным куском, грузится только при открытии рисунка
-const DrawingCanvas = lazy(() => import('./DrawingCanvas'));
+const DrawingCanvas = lazyChunk('DrawingCanvas', () => import('./DrawingCanvas'));
 
 
 const COLORS = [

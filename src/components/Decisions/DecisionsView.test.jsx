@@ -171,7 +171,7 @@ describe('DecisionsView', () => {
     expect(screen.getByRole('alert').textContent).toBe('Could not load decisions.');
   });
 
-  it.each([360, 1440])('places Decisions after Tasks for the owner at width %i', width => {
+  it.each([360, 1440])('places Decisions after Tasks for the owner at width %i', async width => {
     window.innerWidth = width;
     render(<MemoryRouter initialEntries={['/decisions']}><App /></MemoryRouter>);
     const links = screen.getAllByRole('link');
@@ -182,8 +182,8 @@ describe('DecisionsView', () => {
       expect(menu.getAllByRole('link')).toHaveLength(6);
       expect(menu.getByRole('button', { name: 'More' })).toBeTruthy();
     }
-    expect(firebase.onSnapshot).toHaveBeenCalledWith('users/test-owner/decisions',
-      { includeMetadataChanges: true }, expect.any(Function), expect.any(Function));
+    await waitFor(() => expect(firebase.onSnapshot).toHaveBeenCalledWith('users/test-owner/decisions',
+      { includeMetadataChanges: true }, expect.any(Function), expect.any(Function)));
   });
 
   it.each([360, 1440])('gives a guest no link, page or Firestore subscription at width %i', async width => {

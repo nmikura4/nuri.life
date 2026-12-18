@@ -1,5 +1,4 @@
 import { useState, useEffect, useEffectEvent, useRef } from 'react';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { useChangedDuringRender } from '../hooks/useChangedDuringRender';
 import { collection, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -8,6 +7,7 @@ import { AIAssistantContext } from './useAIAssistant';
 import { useConfirm } from '../hooks/useConfirm';
 import { geminiHistory } from '../utils/aiHistory';
 import { localDateStr } from '../utils/localDate';
+import { loadChunk } from '../utils/loadChunk';
 import { tr } from '../i18n';
 
 export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSaveNote }) => {
@@ -15,7 +15,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
   const [isTyping, setIsTyping] = useState(false);
   // Модель, а не сессия: сессия Gemini копит историю сама, поэтому чат открывается заново
   // перед каждым сообщением с последними HISTORY_SENT_TO_MODEL сообщениями (N42)
-  const [chatModel, setChatModel] = useState(null);
+  const [getChatModel, setGetChatModel] = useState(null);
   const confirm = useConfirm();
   // Поколение чата: «Очистить» увеличивает его, и поздние ответы и записи старого поколения отбрасываются (аудит F16)
   const generation = useRef(0);
@@ -24,7 +24,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
 
   // Ключ удалили — старая сессия больше не должна работать
   const keyChanged = useChangedDuringRender([apiKey]);
-  if (keyChanged && !apiKey && chatModel) setChatModel(null);
+  if (keyChanged && !apiKey && getChatModel) setGetChatModel(null);
 
   // Собирает сессию чата и загружает историю; состояние не трогает — его выставляет applySession
   const buildSession = async () => {
@@ -62,47 +62,14 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
         } catch(e) { console.error("Error loading context:", e); }
       }
 
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const tools = [
-        {
-          functionDeclarations: [
-            {
-              name: "createTask",
-              description: "Creates a new task in the user's planner.",
-              parameters: {
-                type: "OBJECT",
-                properties: {
-                  title: { type: "STRING", description: "The title of the task" },
-                  description: { type: "STRING", description: "Details or description of the task" },
-                  priority: { type: "STRING", description: "Priority of the task: 'low', 'medium', or 'high'" },
-                  deadline: { type: "STRING", description: "Deadline in YYYY-MM-DD format, or null if no deadline" }
-                },
-                required: ["title"]
-              }
-            },
-            {
-              name: "createNote",
-              description: "Creates a new note for the user.",
-              parameters: {
-                type: "OBJECT",
-                properties: {
-                  title: { type: "STRING", description: "The title of the note" },
-                  content: { type: "STRING", description: "The main text content of the note" }
-                },
-                required: ["title", "content"]
-              }
-            }
-          ]
-        }
-      ];
+      let modelPromise;
+      const getModel = () => {
+        modelPromise ??= loadChunk('geminiModel', () => import('./geminiModel'))
+          .then(({ createGeminiModel }) => createGeminiModel(apiKey, contextStr));
+        return modelPromise;
+      };
 
-      const model = genAI.getGenerativeModel({
-        model: "gemini-3.8-flash",
-        tools,
-        systemInstruction: "You are an AI Coach and psychologist embedded within a personal planner app (nuri.life). Your goal is to help the user brainstorm ideas, resolve problems, and organize their life. Be concise, empathetic, and highly actionable. If the user comes up with a concrete action, you MUST use the 'createTask' tool to add it to their planner. If the user wants to save an insight or write down thoughts, use the 'createNote' tool. Always inform the user when you create a task or note.\n\n" + contextStr
-      });
-
-      return { model, history: loadedHistory };
+      return { getModel, history: loadedHistory };
     } catch (error) {
       console.error("Error initializing Gemini:", error);
       return null;
@@ -112,7 +79,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
   const applySession = (result) => {
     if (!result) return;
     if (result.history) setMessages(result.history);
-    setChatModel(result.model);
+    setGetChatModel(() => result.getModel);
   };
 
   const initSession = () => buildSession().then(applySession);
@@ -146,7 +113,7 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
   const cleanText = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 
   const sendMessage = async (text) => {
-    if (!chatModel) {
+    if (!getChatModel) {
       setMessages(prev => [...prev, { role: 'user', text }, { role: 'model', text: tr('Please configure a valid API key in Settings.') }]);
       return;
     }
@@ -160,6 +127,8 @@ export const AIAssistantProvider = ({ children, apiKey, user, onSaveTask, onSave
       
       // Новый чат на каждое сообщение: модели уходят только последние сообщения истории (N42);
       // ответы на вызовы функций идут в этот же чат, в пределах одного хода
+      const chatModel = await getChatModel();
+      if (gen !== generation.current) return;
       const chatSession = chatModel.startChat({ history: geminiHistory(messages) });
       const result = await chatSession.sendMessage(text);
       const response = await result.response;
