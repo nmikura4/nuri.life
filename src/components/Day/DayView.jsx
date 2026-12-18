@@ -41,7 +41,7 @@ function DaySidebar({ uid, selected, tasks, statuses, currency }) {
     </GlassCard>
     <GlassCard className="day-card">
       <div className="day-card-title">
-        <Wallet aria-hidden="true" /><h2>{tr('Expenses')}</h2>
+        <Wallet aria-hidden="true" /><h2>{tr('Expenses##day')}</h2>
         {costs && <small>{formatCost(total)}</small>}
       </div>
       <div className="day-rows">
