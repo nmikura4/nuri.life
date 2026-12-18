@@ -1,0 +1,19 @@
+.quick-task { margin-bottom: 10px; min-width: 0; max-width: 480px; }
+.quick-task-row { display: flex; align-items: stretch; gap: 6px; }
+.quick-task-input.neu-input {
+  flex: 1; width: 0; min-width: 0; min-height: 42px;
+  border: 1px solid var(--h-line); border-radius: var(--radius-control);
+  background: var(--h-surface); color: var(--h-ink); box-shadow: none;
+  font-size: 14px;
+}
+.quick-task-input.neu-input::placeholder { color: var(--h-muted); opacity: 1; }
+.quick-task-button.pill-btn { display: grid; place-items: center; padding: 0; min-width: 44px; }
+.quick-task-feedback {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px;
+  color: var(--h-muted); font-size: 13px;
+}
+.quick-task-feedback:not(:empty) { margin-top: 5px; }
+.quick-task-added { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 900px) {
+  .quick-task-input.neu-input { font-size: 16px; }
+}

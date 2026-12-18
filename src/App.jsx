@@ -85,6 +85,7 @@ function App() {
     openNewTask({ deadline: dateStr, startTime, deadlineTime });
 
   const openTaskForEdit = (t) => { setEditingTask(t); setIsModalOpen(true); setTopModal('task'); };
+  const openQuickTask = (task) => openTaskForEdit(tasks.find(t => t.id === task.id) || task);
   const openNoteForEdit = (n) => { setEditingNote(n); setIsNoteModalOpen(true); setTopModal('note'); };
 
   const handleSelectDate = (date) => {
@@ -168,6 +169,8 @@ function App() {
                 onToggleTask={actions.handleToggleTaskStatus}
                 onEditTask={openTaskForEdit}
                 onAddTask={handleOpenNewTask}
+                onSaveTask={actions.handleSaveTask}
+                onOpenQuickTask={openQuickTask}
                 onAddNote={() => openNoteForEdit({ type: 'text' })}
                 onEditNote={openNoteForEdit}
               />
@@ -209,6 +212,8 @@ function App() {
                 onEditTask={openTaskForEdit}
                 onToggleStatus={actions.handleToggleTaskStatus}
                 onAddTask={handleOpenNewTask}
+                onSaveTask={actions.handleSaveTask}
+                onOpenQuickTask={openQuickTask}
               />
             } />}
 

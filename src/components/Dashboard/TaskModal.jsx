@@ -10,6 +10,7 @@ import { X, Edit2, ChevronDown, ChevronUp, Tag as TagIcon } from 'lucide-react';
 import { useConfirm } from '../../hooks/useConfirm';
 import FileUploader from '../UI/FileUploader';
 import { useAccess } from '../../context/AccessContext';
+import { taskDefaults } from '../../utils/taskDefaults';
 import { formatDisplayDate } from '../../utils/recurrence';
 import { useUploadSession } from '../../hooks/useUploadSession';
 import '../UI/UI.css';
@@ -204,23 +205,14 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
   const confirm = useConfirm();
   const defaultStatus = initialStatus || (statuses.length > 0 ? statuses[0] : 'todo');
 
-  
-  const [formData, setFormData] = useState({
-    title: '',
-    desc: '',
+
+  const defaults = () => taskDefaults({
     status: defaultStatus,
-    priority: 'low',
-    project: '',
-    tags: '',
-    deadline: initialDeadline || '',
-    startTime: initialStartTime || '',
-    deadlineTime: initialDeadlineTime || '',
-    recurrence: 'none',
-    recurrenceEndDate: '',
-    subtasks: [],
-    linkedNotes: [],
-    file: null
+    deadline: initialDeadline,
+    startTime: initialStartTime,
+    deadlineTime: initialDeadlineTime,
   });
+  const [formData, setFormData] = useState(defaults);
 
   const titleRef = useRef(null);
   useEffect(() => {
@@ -261,22 +253,7 @@ const TaskModal = ({ isOpen, onClose, onSave, onDelete, task = null, projects = 
       });
       setIsDescOpen(!!task.desc);
     } else {
-      setFormData({
-        title: '',
-        desc: '',
-        status: defaultStatus,
-        priority: 'low',
-        project: '',
-        tags: [],
-        deadline: initialDeadline || '',
-        startTime: initialStartTime || '',
-        deadlineTime: initialDeadlineTime || '',
-        recurrence: 'none',
-        recurrenceEndDate: '',
-        subtasks: [],
-        linkedNotes: [],
-        file: null
-      });
+      setFormData(defaults());
       setIsDescOpen(false);
     }
   }
