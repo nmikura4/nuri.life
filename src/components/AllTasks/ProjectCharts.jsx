@@ -121,7 +121,7 @@ const DayChart = ({ chart }) => {
             {hover && <line x1={x(hover.day)} x2={x(hover.day)} y1={T} y2={H - B} className="tb-cursor" />}
           </svg>
           {hover && (
-            <div className="tb-tip" style={{ left: `${(x(hover.day) / W) * 100}%`, top: `${(yv(Math.max(hover.planned, hover.done || 0)) / H) * 100}%` }}>
+            <div className="tb-tip" style={{ '--tip-x': `${(x(hover.day) / W) * 100}%`, top: `${(yv(Math.max(hover.planned, hover.done || 0)) / H) * 100}%` }}>
               <b>{trDate(new Date(`${hover.key}T12:00:00`), { day: 'numeric', month: 'long' })}</b><br />{tr('Planned')}: {hover.planned}<br />{tr('Сделано')}: {hover.done ?? '—'}
               <br />{tr('Helper edits')}: {hover.helper ?? '—'}<br />{tr('Designer edits')}: {hover.designer ?? '—'}
             </div>
@@ -163,21 +163,23 @@ const HoursChart = ({ hours }) => {
         <p className="tb-note">{tr('No closed tasks with commits yet.')}</p>
       ) : (
         <div className="tb-hours">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Tasks done by hour on {day}', { day: dayLabel(day) })}>
-            {counts.map((c, h) => {
-              const bh = ((H - B - T) * c) / max, x = h * bw + 3, y = H - B - bh;
-              return (
-                <g key={h}>
-                  <rect className={`tb-hbar${c ? '' : ' is-empty'}${c && h === hour ? ' is-on' : ''}`} x={x} y={c ? y : H - B - 1}
-                    width={bw - 6} height={c ? bh : 1} rx={3} onClick={() => c && setPickedHour(h)}>
-                    <title>{`${pad2(h)}:00 — ${c}`}</title>
-                  </rect>
-                  {c > 0 && <text className="tb-ax" x={x + (bw - 6) / 2} y={y - 3} textAnchor="middle">{c}</text>}
-                  {h % 3 === 0 && <text className="tb-ax" x={x + (bw - 6) / 2} y={H - 6} textAnchor="middle">{pad2(h)}</text>}
-                </g>
-              );
-            })}
-          </svg>
+          <div className="tb-hour-plot" tabIndex={0}>
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr('Tasks done by hour on {day}', { day: dayLabel(day) })}>
+              {counts.map((c, h) => {
+                const bh = ((H - B - T) * c) / max, x = h * bw + 3, y = H - B - bh;
+                return (
+                  <g key={h}>
+                    <rect className={`tb-hbar${c ? '' : ' is-empty'}${c && h === hour ? ' is-on' : ''}`} x={x} y={c ? y : H - B - 1}
+                      width={bw - 6} height={c ? bh : 1} rx={3} onClick={() => c && setPickedHour(h)}>
+                      <title>{`${pad2(h)}:00 — ${c}`}</title>
+                    </rect>
+                    {c > 0 && <text className="tb-ax" x={x + (bw - 6) / 2} y={y - 3} textAnchor="middle">{c}</text>}
+                    {h % 3 === 0 && <text className="tb-ax" x={x + (bw - 6) / 2} y={H - 6} textAnchor="middle">{pad2(h)}</text>}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
           <ul className="tb-hlist">
             <li className="tb-hl-head">{pad2(hour)}:00–{pad2(hour)}:59 · {items.length}</li>
             {items.map((t, i) => (

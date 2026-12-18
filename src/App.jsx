@@ -12,7 +12,6 @@ import AuthView from './components/Auth/AuthView';
 import NoAccessView from './components/Auth/NoAccessView';
 import { AccessContext } from './context/AccessContext';
 import { canView, homePath } from './utils/access';
-import BackgroundBlobs from './components/Layout/BackgroundBlobs';
 import Sidebar from './components/Sidebar';
 import DashboardPage from './components/Dashboard/DashboardPage';
 import LifeDashboard from './components/Dashboard/LifeDashboard';
@@ -22,11 +21,13 @@ import CalendarView from './components/Dashboard/CalendarView';
 import SettingsView from './components/Settings/SettingsView';
 import FinancesView from './components/Finances/FinancesView';
 import TasksHub from './components/Tasks/TasksHub';
+import DecisionsView from './components/Decisions/DecisionsView';
 import NotesView from './components/Notes/NotesView';
 import HabitsView from './components/Habits/HabitsView';
 import { AIAssistantProvider } from './context/AIAssistantContext';
 import AICoachView from './components/AI/AICoachView';
 import AIChatPopupButton from './components/AI/AIChatPopupButton';
+import ThemeSwitch from './components/UI/ThemeSwitch';
 import { getLanguage, setLanguage, subscribeLanguage, tr } from './i18n';
 
 const NoteModal = lazy(() => import('./components/Notes/NoteModal'));
@@ -36,7 +37,7 @@ function App() {
   const language = useSyncExternalStore(subscribeLanguage, getLanguage);
   const data = useUserData();
   const {
-    user, authLoading, noAccess, tasks, setTasks, notes, projects, priorities, statuses, theme, avatarUrl,
+    user, authLoading, noAccess, tasks, setTasks, notes, projects, priorities, statuses, theme, look, avatarUrl,
     geminiApiKey, setGeminiApiKey, calendarStartHour, setCalendarStartHour, calendarEndHour, setCalendarEndHour,
     dashboard, syncSettings,
   } = data;
@@ -64,8 +65,8 @@ function App() {
 
   const location = useLocation();
 
-  const handleThemeChange = (newTheme) => {
-    syncSettings({ theme: newTheme });
+  const handleThemeChange = (newTheme, options) => {
+    syncSettings({ theme: newTheme }, options);
   };
 
   // Новая задача: пустая или с заранее заданным статусом / сроком (из Kanban и календаря)
@@ -113,10 +114,7 @@ function App() {
 
   if (!user) {
     return (
-      <>
-        <BackgroundBlobs />
-        {noAccess ? <NoAccessView onLogout={handleLogout} /> : <AuthView />}
-      </>
+      noAccess ? <NoAccessView onLogout={handleLogout} /> : <AuthView />
     );
   }
 
@@ -130,7 +128,7 @@ function App() {
     allTasks: tasks,
     statuses,
     searchQuery, setSearchQuery,
-    theme, onThemeChange: handleThemeChange,
+    theme, look, onThemeChange: handleThemeChange,
     sortBy, setSortBy,
     showDone, setShowDone,
   };
@@ -148,12 +146,11 @@ function App() {
     <AccessContext.Provider value={user}>
     <AIAssistantProvider key={user?.uid || 'signed-out'} apiKey={geminiApiKey} user={isOwner ? user : null} onSaveTask={actions.handleSaveTask} onSaveNote={actions.handleSaveNote}>
       <Fragment key={language}>
-      <BackgroundBlobs />
-
-      <div className="app-container" style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', gap: '30px', minHeight: '100dvh' }}>
+      <div className="app-container">
+        {look === 'new' && <ThemeSwitch theme={theme} onThemeChange={handleThemeChange} variant="corner" />}
         <Sidebar user={user} theme={theme} onThemeChange={handleThemeChange} avatarUrl={avatarUrl} onLogout={handleLogout} onMenuToggle={setIsSidebarMenuOpen} />
 
-        <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', width: '100%' }}>
+        <div className="app-content">
 
           <Routes>
             {/* Главная-дашборд (N59). Чтобы вернуть прежнюю, поменяйте местами path="/" и path="/home/classic". */}
@@ -166,6 +163,7 @@ function App() {
                 statuses={statuses}
                 dashboard={dashboard}
                 theme={theme}
+                look={look}
                 onThemeChange={handleThemeChange}
                 onToggleTask={actions.handleToggleTaskStatus}
                 onEditTask={openTaskForEdit}
@@ -206,12 +204,15 @@ function App() {
                 priorities={priorities}
                 projects={projects}
                 theme={theme}
+                look={look}
                 onThemeChange={handleThemeChange}
                 onEditTask={openTaskForEdit}
                 onToggleStatus={actions.handleToggleTaskStatus}
                 onAddTask={handleOpenNewTask}
               />
             } />}
+
+            {isOwner && <Route path="/decisions" element={<DecisionsView user={user} />} />}
 
             {/* Прежняя страница задач — сохранена без изменений */}
             {isOwner && <Route path="/tasks/classic" element={
@@ -227,6 +228,7 @@ function App() {
                 avatarUrl={avatarUrl} setAvatarUrl={(url) => syncSettings({ avatarUrl: url })}
                 geminiApiKey={geminiApiKey} setGeminiApiKey={(k) => { setGeminiApiKey(k); syncSettings({ geminiApiKey: k }); }}
                 calendarStartHour={calendarStartHour} setCalendarStartHour={(sh) => { setCalendarStartHour(sh); safeStorage.setItem('nuri_cal_start_hour', sh); syncSettings({ calendarStartHour: sh }); }}
+                look={look} onLookChange={(value) => syncSettings({ look: value })}
                 onLanguageChange={(lang) => { setLanguage(lang); syncSettings({ language: lang }); }}
                 calendarEndHour={calendarEndHour} setCalendarEndHour={(eh) => { setCalendarEndHour(eh); safeStorage.setItem('nuri_cal_end_hour', eh); syncSettings({ calendarEndHour: eh }); }}
                 dashboard={dashboard} onSaveDashboard={syncSettings}

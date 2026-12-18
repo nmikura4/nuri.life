@@ -15,10 +15,10 @@ const PeriodButton = ({ value, label, trendsPeriod, isCollapsed, onChange }) => 
       borderRadius: '12px',
       border: 'none',
       cursor: 'pointer',
-      background: trendsPeriod === value ? 'var(--solid-card-bg)' : 'transparent',
+      background: trendsPeriod === value ? 'var(--trends-period-bg, var(--btn-solid-bg))' : 'transparent',
       fontWeight: trendsPeriod === value ? 700 : 500,
       fontSize: isCollapsed ? '11px' : '12px',
-      color: trendsPeriod === value ? 'var(--text-blue)' : 'var(--text-muted)',
+      color: trendsPeriod === value ? 'var(--trends-period-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
       boxShadow: trendsPeriod === value ? 'var(--shadow-soft)' : 'none',
       transition: 'all 0.2s ease'
     }}
@@ -67,12 +67,12 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
   }, [allTransactions, trendsPeriod]);
 
   return (
-    <GlassCard style={{ 
+    <GlassCard className="finance-trends" style={{
       padding: isCollapsed ? (isSmallScreen ? '6px 14px' : '8px 24px') : (isSmallScreen ? '16px' : '24px'), 
       display: 'flex', 
       flexDirection: 'column', 
       justifyContent: isCollapsed ? 'center' : 'flex-start',
-      height: isCollapsed ? 'auto' : (isSmallScreen ? '290px' : '350px'), 
+      minHeight: isCollapsed ? undefined : (isSmallScreen ? '290px' : '350px'),
       minWidth: 0, 
       transition: 'all 0.3s ease' 
     }}>
@@ -100,17 +100,17 @@ const TrendsCard = ({ allTransactions, totalChartExpense, formatMoney, isSmallSc
       </div>
 
       {!isCollapsed && (
-        <div style={{ flex: 1, width: '100%', minHeight: isSmallScreen ? '200px' : '240px', minWidth: 0 }}>
+        <div style={{ flexShrink: 0, width: '100%', height: isSmallScreen ? '200px' : '240px', minWidth: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={trendsData} margin={{ top: 10, right: 10, left: isSmallScreen ? -25 : -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--card-border)" />
               <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} dy={10} />
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} tickFormatter={(val) => val >= 1000 ? `${(val/1000).toFixed(0)}k` : val} />
               <RechartsTooltip 
-                cursor={{ fill: 'rgba(0,0,0,0.05)' }}
+                cursor={{ fill: 'var(--item-bg-hover)' }}
                 content={<ChartTooltip totalChartExpense={totalChartExpense} formatMoney={formatMoney} />}
               />
-              <Legend iconType="circle" wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }}
+              <Legend iconType="circle" wrapperStyle={{ left: 0, width: '100%', paddingTop: '10px', fontSize: '13px' }}
                 formatter={(name, item) => <span style={{ color: item.dataKey === 'Income' ? 'var(--text-blue)' : 'var(--text-coral)' }}>{name}</span>} />
               <Bar dataKey="Income" name={tr('Income')} fill="var(--accent-blue)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />
               <Bar dataKey="Expenses" name={tr('Expenses')} fill="var(--accent-coral)" radius={[4, 4, 0, 0]} maxBarSize={trendsPeriod === 12 ? 24 : 40} />

@@ -173,8 +173,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             fontWeight: 700,
             padding: '6px 14px',
             borderRadius: '20px',
-            background: completedCount === totalCount ? 'rgba(76, 175, 80, 0.15)' : 'var(--item-bg)',
-            color: completedCount === totalCount ? 'var(--text-ok, #2e7d32)' : 'var(--text-main)',
+            background: 'var(--item-bg)',
+            color: completedCount === totalCount ? 'var(--text-ok)' : 'var(--text-main)',
             boxShadow: 'var(--shadow-inner)'
           }}>
             {tr('готово {percent}%', { percent: Math.round((completedCount / totalCount) * 100) })}
@@ -217,9 +217,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     cursor: 'pointer',
                     fontSize: '13px',
                     fontWeight: 600,
-                    color: 'var(--text-main)',
+                    color: isDone ? 'var(--text-muted)' : 'var(--text-main)',
                     textDecoration: isDone ? 'line-through' : 'none',
-                    opacity: isDone ? 0.6 : 1,
                     transition: 'all 0.2s ease',
                     maxWidth: '300px'
                   }}
@@ -281,7 +280,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                   minHeight: `${SLOT_HEIGHT * 4}px`,
                   borderTop: '1px solid var(--card-border)',
                   position: 'relative',
-                  background: isCurrentHour ? 'rgba(110, 129, 154, 0.05)' : 'transparent'
+                  background: isCurrentHour ? 'var(--calendar-hour-bg, var(--h-panel))' : 'transparent'
                 }}
               >
                 {/* Hour / 15-min Time Marks Column */}
@@ -296,10 +295,9 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     <span className="hour-label" style={{
                       fontSize: '11px',
                       fontWeight: isCurrentHour ? 800 : 700,
-                      color: isCurrentHour ? '#ffffff' : 'var(--text-main)',
+                      color: isCurrentHour ? 'var(--btn-solid-fg)' : 'var(--text-main)',
                       background: isCurrentHour ? 'var(--btn-solid-bg)' : 'var(--item-bg)',
                       borderRadius: '8px',
-                      boxShadow: isCurrentHour ? '0 2px 6px rgba(110, 129, 154, 0.45)' : 'var(--shadow-inner)',
                       transition: 'all 0.2s ease',
                       width: '100%',
                       textAlign: 'center',
@@ -311,21 +309,21 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
 
                   {/* :15 */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: `${SLOT_HEIGHT}px`, paddingRight: '8px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 'var(--quarter-op, 0.7)', lineHeight: '1' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', lineHeight: '1' }}>
                       :15
                     </span>
                   </div>
 
                   {/* :30 */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: `${SLOT_HEIGHT}px`, paddingRight: '8px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 'var(--quarter-op, 0.7)', lineHeight: '1' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', lineHeight: '1' }}>
                       :30
                     </span>
                   </div>
 
                   {/* :45 */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: `${SLOT_HEIGHT}px`, paddingRight: '8px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', opacity: 'var(--quarter-op, 0.7)', lineHeight: '1' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', lineHeight: '1' }}>
                       :45
                     </span>
                   </div>
@@ -343,7 +341,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                         className="quarter-slot-bg"
                         style={{
                           height: `${SLOT_HEIGHT}px`,
-                          borderBottom: quarterIdx < 3 ? '1px dashed rgba(160, 145, 120, 0.15)' : 'none',
+                          borderBottom: quarterIdx < 3 ? '1px dashed var(--table-row-border)' : 'none',
                           padding: '0 8px',
                           display: 'flex',
                           alignItems: 'center',
@@ -529,9 +527,8 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                     <span style={{
                       fontSize: heightPx >= 65 ? '14px' : '12px',
                       fontWeight: 700,
-                      color: 'var(--text-main)',
+                      color: isDone ? 'var(--text-muted)' : 'var(--text-main)',
                       textDecoration: isDone ? 'line-through' : 'none',
-                      opacity: isDone ? 0.6 : 1,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: heightPx < 65 ? 'nowrap' : 'normal',
@@ -602,9 +599,10 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             <div 
               style={{
                 position: 'absolute',
-                left: 0,
+                left: 'var(--hourly-time-col-width, 65px)',
                 right: 0,
                 top: `${currentTimelineTopPx}px`,
+                transform: 'translateY(-50%)',
                 zIndex: 25,
                 pointerEvents: 'none',
                 display: 'flex',
@@ -613,13 +611,12 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             >
               {/* Current time pill badge */}
               <div style={{
-                background: 'var(--l3, var(--btn-danger-bg))',
-                color: 'var(--l3t, #fff)',
+                background: 'var(--btn-solid-bg)',
+                color: 'var(--btn-solid-fg)',
                 fontSize: '9px',
                 fontWeight: 800,
                 padding: '2px 6px',
                 borderRadius: '6px',
-                boxShadow: '0 2px 6px rgba(110, 129, 154, 0.5)',
                 marginRight: '4px',
                 flexShrink: 0
               }}>
@@ -632,7 +629,6 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                 height: '8px',
                 borderRadius: '50%',
                 background: 'var(--accent-coral)',
-                boxShadow: '0 0 8px 2px rgba(110, 129, 154, 0.6)',
                 flexShrink: 0
               }} />
 
@@ -641,7 +637,6 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
                 flex: 1,
                 height: '2px',
                 background: 'var(--primary-gradient)',
-                boxShadow: '0 0 6px rgba(110, 129, 154, 0.55)',
                 marginLeft: '4px'
               }} />
             </div>

@@ -80,8 +80,8 @@ const BalanceColumn = ({ stats, formatMoney, isSmallScreen, onOpenInitialBalance
     </GlassCard>
 
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '20px' }}>
-      <TotalCard Icon={ArrowUpRight} iconColor="var(--accent-blue)" iconBg="rgba(110, 129, 154, 0.15)" label={tr('INCOME')} amount={formatMoney(stats.income)} isSmallScreen={isSmallScreen} />
-      <TotalCard Icon={ArrowDownRight} iconColor="var(--accent-coral)" iconBg="rgba(156, 124, 94, 0.15)" label={tr('EXPENSES')} amount={formatMoney(stats.expense)} isSmallScreen={isSmallScreen} />
+      <TotalCard Icon={ArrowUpRight} iconColor="var(--accent-blue)" iconBg="var(--h-panel)" label={tr('INCOME')} amount={formatMoney(stats.income)} isSmallScreen={isSmallScreen} />
+      <TotalCard Icon={ArrowDownRight} iconColor="var(--accent-coral)" iconBg="var(--l3)" label={tr('EXPENSES')} amount={formatMoney(stats.expense)} isSmallScreen={isSmallScreen} />
     </div>
 
     <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'flex-end', paddingTop: '10px' }}>

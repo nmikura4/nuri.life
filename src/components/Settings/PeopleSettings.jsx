@@ -14,7 +14,6 @@ const LEVELS = [
   { value: 'view', label: trMark('Can view') },
   { value: 'edit', label: trMark('Can edit') },
 ];
-const CARD = { background: 'var(--item-bg)', padding: 'clamp(16px, 2.5vw, 24px)', borderRadius: '24px', boxShadow: 'var(--shadow-soft)' };
 const MUTED = { fontSize: '13px', color: 'var(--text-muted)', margin: 0 };
 
 const AccessPicker = ({ access, onChange }) => (
@@ -97,7 +96,7 @@ const PeopleSettings = ({ user }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <form onSubmit={invite} style={{ ...CARD, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <form onSubmit={invite} className="settings-panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>{tr('Invite a person')}</h2>
         <p style={MUTED}>{tr('The person sees your data in the sections you open. They cannot delete anything.')}</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '12px' }}>
@@ -111,7 +110,7 @@ const PeopleSettings = ({ user }) => {
       </form>
 
       {requests.map(request => (
-        <div key={request.id} role="status" style={{ ...CARD, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div key={request.id} role="status" className="settings-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <strong>{request.name || request.email}</strong>
           {request.status === 'done' && (
             <>
@@ -129,7 +128,7 @@ const PeopleSettings = ({ user }) => {
       ))}
 
       {guests.map(guest => (
-        <div key={guest.id} style={{ ...CARD, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div key={guest.id} className="settings-panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
             <h3 style={{ fontSize: '17px', fontWeight: 600, margin: 0 }}>{guest.name || guest.email}</h3>
             {guest.name && <p style={MUTED}>{guest.email}</p>}

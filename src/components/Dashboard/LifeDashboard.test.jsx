@@ -58,6 +58,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('LifeDashboard', () => {
+  it('в Прежнем виде сохраняет обычную кнопку темы', () => {
+    show({ look: 'classic', theme: 'light', onThemeChange: vi.fn() });
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Тёмная тема' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('пусто: приветствие, цитата и подсказки вместо разделов', () => {
     show({ projects: [] });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Доброе утро, Тест');

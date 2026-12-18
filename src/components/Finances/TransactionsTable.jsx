@@ -95,7 +95,7 @@ const TransactionsTable = () => {
   };
 
   return (
-    <GlassCard style={{ padding: '30px', overflow: 'visible' }}>
+    <GlassCard className="transactions-panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -115,8 +115,10 @@ const TransactionsTable = () => {
           {/* Income and Expense summary for the selected calendar period */}
           <div 
             style={{ 
-              display: 'inline-flex', 
-              alignItems: 'center', 
+              display: 'inline-flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              overflowWrap: 'anywhere',
               gap: '10px', 
               background: 'var(--item-bg)', 
               padding: '5px 12px', 
@@ -154,7 +156,7 @@ const TransactionsTable = () => {
               defaultMonth={selectedMonth}
               alignRight={true}
               center={true}
-              innerStyle={{ padding: '8px 8px', fontSize: '13px', minHeight: '36px' }}
+              innerStyle={{ padding: '8px 8px', minHeight: '36px' }}
             />
           </div>
 
@@ -167,7 +169,7 @@ const TransactionsTable = () => {
                 onChange={handleLimitChange}
                 options={trOptions(LIMIT_OPTIONS)}
                 center={true}
-                innerStyle={{ padding: '8px 10px', fontSize: '13px', minHeight: '36px' }}
+                innerStyle={{ padding: '8px 10px', minHeight: '36px' }}
               />
             </div>
           </div>
@@ -346,7 +348,7 @@ const TransactionsTable = () => {
                   }}
                 >
                   {/* Top Row: Category + Amount */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--card-bg)', padding: '6px 12px', borderRadius: '12px', fontSize: '13px', fontWeight: 600 }}>
                       {subcat ? (
                         <>
@@ -493,7 +495,7 @@ const TransactionsTable = () => {
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={activePage === 1}
                   className="neu-icon-btn"
-                  style={{ width: '32px', height: '32px', borderRadius: '50%', opacity: activePage === 1 ? 0.35 : 1, cursor: activePage === 1 ? 'not-allowed' : 'pointer' }}
+                  style={{ width: '32px', height: '32px', borderRadius: '50%', cursor: activePage === 1 ? 'not-allowed' : 'pointer' }}
                   title={tr('Previous page')}
                 >
                   <ChevronLeft size={16} />
@@ -506,7 +508,7 @@ const TransactionsTable = () => {
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   disabled={activePage === totalPages}
                   className="neu-icon-btn"
-                  style={{ width: '32px', height: '32px', borderRadius: '50%', opacity: activePage === totalPages ? 0.35 : 1, cursor: activePage === totalPages ? 'not-allowed' : 'pointer' }}
+                  style={{ width: '32px', height: '32px', borderRadius: '50%', cursor: activePage === totalPages ? 'not-allowed' : 'pointer' }}
                   title={tr('Next page')}
                 >
                   <ChevronRight size={16} />

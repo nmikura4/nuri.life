@@ -5,21 +5,11 @@ import ChartTooltip from './ChartTooltip';
 import { tr } from '../../../i18n';
 
 const COLORS = [
-  '#6e819a', // Slate blue
-  '#c4a77d', // Sand
-  '#8c6f5a', // Clay
-  '#8fa596', // Sage
-  '#a3889f', // Mauve
-  '#5c6b7a', // Deep slate
-  '#d4b88f', // Wheat
-  '#7f9bab', // Steel sky
-  '#b08470', // Muted terracotta
-  '#9aa37a', // Olive
-  '#786a8a', // Dusk
-  '#c9967a', // Apricot
-  '#5f8a86', // Muted teal
-  '#a06b6b'  // Rosewood
-];
+  'var(--sphere-3)', 'var(--sphere-2)', 'var(--sphere-5)', 'var(--sphere-1)',
+  'var(--sphere-4)', 'var(--sphere-8)', 'var(--sphere-6)', 'var(--sphere-7)',
+  'var(--c-hlp)', 'var(--warning-ink)', 'var(--c-des)', 'var(--text-coral)',
+  'var(--text-green)', 'var(--text-blue)'
+].map((color, index) => `var(--expense-color-${index + 1}, ${color})`);
 
 const renderActiveShape = (props) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
@@ -33,7 +23,7 @@ const renderActiveShape = (props) => {
         startAngle={startAngle}
         endAngle={endAngle}
         fill={fill}
-        style={{ filter: 'drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2))', transition: 'all 0.2s ease' }}
+        style={{ transition: 'all 0.2s ease' }}
       />
     </g>
   );
@@ -47,7 +37,6 @@ const ExpensesPieCard = ({ chartData, totalChartExpense, formatMoney, isSmallScr
     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 12px', paddingTop: '12px' }}>
       {chartData.map((catData, index) => {
         const isHovered = activeCategoryIndex === index;
-        const isOtherHovered = activeCategoryIndex !== null && !isHovered;
         const color = COLORS[index % COLORS.length];
         const percent = totalChartExpense > 0 ? Math.round((catData.value / totalChartExpense) * 100) : 0;
 
@@ -61,7 +50,6 @@ const ExpensesPieCard = ({ chartData, totalChartExpense, formatMoney, isSmallScr
               alignItems: 'center',
               gap: '6px',
               cursor: 'pointer',
-              opacity: isOtherHovered ? 0.4 : 1,
               transform: isHovered ? 'scale(1.05)' : 'scale(1)',
               padding: '4px 10px',
               borderRadius: '12px',
@@ -87,7 +75,7 @@ const ExpensesPieCard = ({ chartData, totalChartExpense, formatMoney, isSmallScr
               color: isHovered ? 'var(--text-main)' : 'var(--text-muted)',
               transition: 'color 0.2s ease'
             }}>
-              {catData.name} {percent > 0 && <span style={{ opacity: 0.75, fontSize: '11px', marginLeft: '2px' }}>({percent}%)</span>}
+              {catData.name} {percent > 0 && <span style={{ fontSize: '11px', marginLeft: '2px' }}>({percent}%)</span>}
             </span>
           </div>
         );
@@ -96,7 +84,7 @@ const ExpensesPieCard = ({ chartData, totalChartExpense, formatMoney, isSmallScr
   );
 
   return (
-    <GlassCard style={{ padding: isSmallScreen ? '16px 12px' : '20px', minHeight: '300px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+    <GlassCard className="finance-expenses" style={{ padding: isSmallScreen ? '16px 12px' : '20px', minHeight: '300px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
       <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px', padding: isSmallScreen ? '0 6px' : '0' }}>{tr('Expenses by Category')}</h3>
       {chartData.length > 0 ? (
         <div style={{ flex: 1, width: '100%', minHeight: isSmallScreen ? '260px' : '250px', minWidth: 0 }}>

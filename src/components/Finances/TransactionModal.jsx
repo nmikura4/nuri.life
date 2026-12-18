@@ -225,22 +225,22 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
   return (
     <FocusBox className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={!canEdit ? tr('View only') : transaction ? tr('Edit Transaction') : tr('New Transaction')}>
       <div onClick={e => e.stopPropagation()} style={{ margin: 'auto', width: '100%', maxWidth: '500px' }}>
-        <GlassCard className="responsive-card" style={{ padding: '24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+        <GlassCard className="responsive-card transaction-modal" style={{ padding: '24px', position: 'relative', background: 'var(--solid-card-bg)', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="transaction-modal-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>
                 {!canEdit ? tr('View only') : transaction ? tr('Edit Transaction') : tr('New Transaction')}
               </h2>
-              <div style={{ display: 'flex', gap: '4px', background: 'var(--item-bg)', padding: '4px', borderRadius: '20px' }}>
-                <button type="button" onClick={() => handleTypeChange('expense')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'expense' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'expense' ? 600 : 500, fontSize: '13px', color: formData.type === 'expense' ? 'var(--text-coral)' : 'var(--text-main)', boxShadow: formData.type === 'expense' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
+              <div className="finance-type-switch">
+                <button type="button" onClick={() => handleTypeChange('expense')} className={formData.type === 'expense' ? 'pill-btn primary' : 'pill-btn'}>
                   {tr('Expense')}
                 </button>
-                <button type="button" onClick={() => handleTypeChange('income')} style={{ padding: '6px 16px', borderRadius: '16px', border: 'none', cursor: 'pointer', background: formData.type === 'income' ? 'var(--solid-card-bg)' : 'transparent', fontWeight: formData.type === 'income' ? 600 : 500, fontSize: '13px', color: formData.type === 'income' ? 'var(--text-blue)' : 'var(--text-main)', boxShadow: formData.type === 'income' ? 'var(--shadow-soft)' : 'none', transition: 'all 0.3s ease' }}>
+                <button type="button" onClick={() => handleTypeChange('income')} className={formData.type === 'income' ? 'pill-btn primary' : 'pill-btn'}>
                   {tr('Income')}
                 </button>
               </div>
             </div>
-            <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
+            <button type="button" onClick={onClose} className="finance-icon-action" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}>
               <X size={20} />
             </button>
           </div>
@@ -276,7 +276,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                   value={formData.paymentMethod || 'card'}
                   onChange={(val) => setFormData(prev => ({ ...prev, paymentMethod: val }))}
                   options={trOptions(WALLET_OPTIONS)}
-                  innerStyle={{ padding: '12px 14px', fontSize: '13.5px' }}
+                  innerStyle={{ padding: '12px 14px' }}
                 />
               </div>
             </div>
@@ -400,7 +400,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                   {formData.tags.map(tag => (
                     <span key={tag} style={{ background: 'var(--item-bg)', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <TagIcon size={12} /> {tag}
-                      <button type="button" onClick={() => removeTag(tag)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                      <button type="button" onClick={() => removeTag(tag)} className="finance-icon-action" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
                     </span>
                   ))}
                   <input 
@@ -409,7 +409,8 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
                     onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={handleAddTag}
                     placeholder={formData.tags.length === 0 ? tr('Add tags...') : ""}
-                    style={{ border: 'none', background: 'transparent', outline: 'none', flex: 1, minWidth: '80px', color: 'var(--text-main)', fontSize: '14px' }}
+                    className="transaction-tag-input"
+                    style={{ border: 'none', background: 'transparent', flex: 1, minWidth: '80px', color: 'var(--text-main)' }}
                   />
                 </div>
               </div>

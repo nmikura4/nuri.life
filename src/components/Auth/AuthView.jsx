@@ -75,25 +75,8 @@ const AuthView = () => {
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      minHeight: '100vh',
-      width: '100%',
-      padding: '20px',
-      background: 'var(--auth-bg, var(--solid-card-bg))', // в тёмной теме виден общий фон страницы (N68)
-    }}>
-      <div style={{
-        width: '100%',
-        maxWidth: '400px',
-        padding: 'clamp(24px, 5vw, 40px) clamp(18px, 4vw, 30px)',
-        background: 'var(--solid-card-bg)',
-        borderRadius: 'clamp(22px, 4vw, 30px)',
-        boxShadow: 'var(--shadow-soft)', // Uses project's neumorphic shadow
-        display: 'flex',
-        flexDirection: 'column',
-      }}>
+    <div className="standalone-page auth-page">
+      <div className="standalone-card">
         <div style={{ textAlign: 'center', marginBottom: '30px' }}>
           <h1 style={{ 
             fontSize: '28px', 
@@ -107,7 +90,7 @@ const AuthView = () => {
 
         {error && (
           <div style={{
-            color: 'var(--error-text, #ef4444)',
+            color: 'var(--auth-error, var(--text-coral))',
             padding: '10px',
             fontSize: '14px',
             textAlign: 'center',
@@ -119,7 +102,7 @@ const AuthView = () => {
 
         {successMsg && (
           <div style={{
-            color: 'var(--text-ok, #10b981)',
+            color: 'var(--text-ok)',
             padding: '10px',
             fontSize: '14px',
             textAlign: 'center',
@@ -144,7 +127,6 @@ const AuthView = () => {
               style={{
                 width: '100%',
                 padding: '16px 20px',
-                borderRadius: '25px',
                 boxSizing: 'border-box'
               }}
             />
@@ -163,30 +145,20 @@ const AuthView = () => {
               style={{
                 width: '100%',
                 padding: '16px 20px',
-                borderRadius: '25px',
                 boxSizing: 'border-box'
               }}
             />
           </div>
 
           {/* Remember Me & Forget Password */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 5px', marginTop: '-8px' }}>
+          <div className="auth-options">
             <div 
               style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
               onClick={() => setRememberMe(!rememberMe)}
             >
-              <div style={{
-                width: '20px',
-                height: '20px',
-                borderRadius: '6px',
-                background: 'var(--solid-card-bg)',
-                boxShadow: 'var(--shadow-soft)',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center'
-              }}>
+              <div className="auth-check">
                 {rememberMe && (
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
                 )}
@@ -200,21 +172,8 @@ const AuthView = () => {
           <button
             type="submit"
             disabled={loading}
-            style={{
-              width: '100%',
-              padding: '16px',
-              borderRadius: '25px',
-              border: 'none',
-              background: 'var(--btn-solid-bg)',
-              color: 'var(--btn-solid-fg)',
-              fontSize: '16px',
-              fontWeight: '600',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              boxShadow: 'var(--shadow-soft)',
-              marginTop: '10px',
-              opacity: loading ? 0.8 : 1,
-              transition: 'all 0.2s ease',
-            }}
+            className="pill-btn primary auth-submit"
+            style={{ width: '100%', padding: 'var(--auth-submit-padding, 12px 16px)', fontSize: '16px', marginTop: '10px' }}
             onMouseOver={(e) => !loading && (e.currentTarget.style.transform = 'translateY(-2px)')}
             onMouseOut={(e) => !loading && (e.currentTarget.style.transform = 'translateY(0)')}
             onMouseDown={(e) => !loading && (e.currentTarget.style.transform = 'translateY(2px)')}
@@ -236,20 +195,8 @@ const AuthView = () => {
             <button
               key={social.id}
               onClick={social.action}
-              style={{
-                width: '45px',
-                height: '45px',
-                borderRadius: '50%',
-                border: 'none',
-                background: 'var(--solid-card-bg)',
-                color: 'var(--text-main)',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                cursor: 'pointer',
-                boxShadow: 'var(--shadow-soft)',
-                transition: 'all 0.2s ease'
-              }}
+              className="neu-icon-btn"
+              style={{ borderRadius: '50%' }}
               onMouseOver={(e) => {
                 e.currentTarget.style.boxShadow = 'var(--shadow-inner)';
               }}

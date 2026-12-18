@@ -220,7 +220,16 @@ const CustomDatePicker = ({
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%', ...style }}>
       <div 
-        className="neu-input" 
+        className="neu-input picker-trigger"
+        role="button"
+        tabIndex={0}
+        aria-expanded={isOpen}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            e.currentTarget.click();
+          }
+        }}
         onClick={() => setIsOpen(!isOpen)}
         style={{ 
           display: 'flex', 
@@ -281,24 +290,13 @@ const CustomDatePicker = ({
       </div>
 
       {isOpen && (
-        <GlassCard style={{ 
-          position: 'absolute', 
-          ...(placement === 'top' ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' }),
-          ...(alignRight ? { right: 0 } : { left: 0 }),
-          width: '300px', 
-          maxWidth: 'calc(100vw - 32px)',
-          padding: '18px', 
-          zIndex: 150,
-          boxShadow: 'var(--shadow-card)',
-          background: 'var(--solid-card-bg)',
-          borderRadius: '16px'
-        }}>
+        <GlassCard className={`picker-panel date-picker-panel ${placement} ${alignRight ? 'align-right' : ''}`}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-            <button onClick={goToPrevMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-main)' }}>
+            <button type="button" onClick={goToPrevMonth}>
               <ChevronLeft size={18} />
             </button>
             <h3 style={{ fontSize: '15px', fontWeight: 700 }}>{monthName} {displayYear}</h3>
-            <button onClick={goToNextMonth} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-main)' }}>
+            <button type="button" onClick={goToNextMonth}>
               <ChevronRight size={18} />
             </button>
           </div>
@@ -321,37 +319,14 @@ const CustomDatePicker = ({
               const isToday = displayYear === today.getFullYear() && displayMonth === today.getMonth() && d === today.getDate();
 
               return (
-                <div 
-                  key={d} 
+                <button
+                  key={d}
+                  type="button"
+                  className={`picker-cell ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}`}
                   onClick={() => handleSelectDate(d)}
-                  style={{
-                    padding: '6px 0',
-                    borderRadius: '8px',
-                    background: isSelected ? 'var(--btn-solid-bg)' : (isToday ? 'var(--card-bg)' : 'transparent'),
-                    color: isSelected ? '#fff' : 'var(--text-main)',
-                    boxShadow: isSelected ? 'var(--shadow-soft)' : (isToday ? 'var(--shadow-inner)' : 'none'),
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'all 0.15s ease',
-                    fontWeight: isSelected || isToday ? 700 : 500
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.background = 'var(--item-bg-hover)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.background = isToday ? 'var(--card-bg)' : 'transparent';
-                    }
-                  }}
                 >
-                  <span style={{ color: isToday && !isSelected ? 'var(--text-coral)' : 'inherit' }}>
-                    {d}
-                  </span>
-                </div>
+                  {d}
+                </button>
               );
             })}
           </div>
@@ -380,8 +355,7 @@ const CustomDatePicker = ({
                       if (onStartTimeChange) onStartTimeChange(val);
                     }}
                     onBlur={(e) => handleTimeBlur(e.target.value, onStartTimeChange)}
-                    className="neu-input"
-                    style={{ width: '100%', padding: '6px 8px', fontSize: '13px', textAlign: 'center', boxSizing: 'border-box' }}
+                    className="neu-input picker-time"
                     maxLength="5"
                   />
                 </div>
@@ -407,8 +381,7 @@ const CustomDatePicker = ({
                       if (onTimeChange) onTimeChange(val);
                     }}
                     onBlur={(e) => handleTimeBlur(e.target.value, onTimeChange)}
-                    className="neu-input"
-                    style={{ width: '100%', padding: '6px 8px', fontSize: '13px', textAlign: 'center', boxSizing: 'border-box' }}
+                    className="neu-input picker-time"
                     maxLength="5"
                   />
                 </div>

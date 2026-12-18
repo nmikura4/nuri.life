@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
+import { setDoc } from 'firebase/firestore';
+import { flushSync } from 'react-dom';
 
 // N63: аватар и следы аккаунта в браузере не достаются следующему аккаунту
 let authCb;
@@ -10,10 +12,10 @@ vi.mock('firebase/firestore', () => ({
   collection: (...p) => p.slice(1).join('/'),
   doc: (...p) => p.slice(1).join('/'),
   setDoc: vi.fn(async () => {}),
-  onSnapshot: (ref, cb) => { if (ref.endsWith('/settings/global')) settingsCbs[ref] = cb; return () => {}; },
+  onSnapshot: (ref, cb) => { settingsCbs[ref] = cb; return () => {}; },
 }));
 vi.mock('../firebase', () => ({ db: {}, auth: {} }));
-vi.mock('../utils/access', async (orig) => ({ ...await orig(), isOwnerUid: async () => true })); // выдуманные uid - владельцы
+vi.mock('../utils/access', async (orig) => ({ ...await orig(), isOwnerUid: async (uid) => uid !== 'guest' }));
 import { useUserData } from './useUserData';
 
 const AVA = 'data:image/png;base64,AVATAR-A';
@@ -91,5 +93,84 @@ describe('useUserData: следы прошлого аккаунта (N63)', () =
     await signIn('uA');
     settings('uA', { avatarUrl: AVA });
     expect(text(localStorage)).not.toContain('AVATAR-A');
+  });
+});
+
+describe('useUserData: выбор вида (N81)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.body.classList.remove('look-classic', 'dark-theme', 'tb-body');
+    vi.clearAllMocks();
+    for (const ref of Object.keys(settingsCbs)) delete settingsCbs[ref];
+  });
+  afterEach(() => {
+    cleanup();
+    document.body.classList.remove('look-classic', 'dark-theme', 'tb-body');
+  });
+
+  it.each([{}, { look: 'unknown' }])('без выбора или с мусором в настройках действует новый вид (%j)', async (data) => {
+    localStorage.setItem('nuri_look', 'unknown');
+    const { result } = renderHook(useUserData);
+    expect(result.current.look).toBe('new');
+    await signIn('uA');
+    settings('uA', { look: 'classic' });
+    expect(document.body.classList.contains('look-classic')).toBe(true);
+    settings('uA', data);
+    expect(result.current.look).toBe('new');
+    expect(localStorage.getItem('nuri_look')).toBe('new');
+    expect(document.body.classList.contains('look-classic')).toBe(false);
+  });
+
+  it('подставляет вид до входа и сразу применяет выбор вместе с dark-theme и tb-body', async () => {
+    localStorage.setItem('nuri_look', 'classic');
+    localStorage.setItem('nuri_theme', 'dark');
+    document.body.classList.add('tb-body');
+    const { result } = renderHook(useUserData);
+    expect(result.current.look).toBe('classic');
+    expect(document.body.classList.contains('look-classic')).toBe(true);
+    await signIn('uA');
+    settings('uA', {});
+    act(() => result.current.syncSettings({ look: 'classic' }));
+    expect(setDoc).toHaveBeenLastCalledWith('users/uA/settings/global', { look: 'classic' }, { merge: true });
+    expect(localStorage.getItem('nuri_look')).toBe('classic');
+    expect([...document.body.classList]).toEqual(expect.arrayContaining(['look-classic', 'dark-theme', 'tb-body']));
+    act(() => result.current.syncSettings({ look: 'new' }));
+    expect(setDoc).toHaveBeenLastCalledWith('users/uA/settings/global', { look: 'new' }, { merge: true });
+    expect(document.body.classList.contains('look-classic')).toBe(false);
+    expect([...document.body.classList]).toEqual(expect.arrayContaining(['dark-theme', 'tb-body']));
+  });
+
+  it('применяет тему нового переключателя к body до ответа базы (N82)', async () => {
+    const { result } = renderHook(useUserData);
+    await signIn('uA');
+    settings('uA', { theme: 'light' });
+
+    act(() => {
+      flushSync(() => result.current.syncSettings({ theme: 'dark' }, { immediateTheme: true }));
+      expect(result.current.theme).toBe('dark');
+      expect(document.body.classList.contains('dark-theme')).toBe(true);
+    });
+    expect(setDoc).toHaveBeenLastCalledWith('users/uA/settings/global', { theme: 'dark' }, { merge: true });
+
+    act(() => result.current.syncSettings({ theme: 'light' }));
+    expect(result.current.theme).toBe('dark');
+    settings('uA', { theme: 'light' });
+    expect(document.body.classList.contains('dark-theme')).toBe(false);
+  });
+
+  it.each([null, 'classic'])('приглашённый видит новый вид и не читает и не пишет настройки шефа (%s)', async (cached) => {
+    if (cached) localStorage.setItem('nuri_look', cached);
+    const { result } = renderHook(useUserData);
+    await signIn('guest');
+    act(() => settingsCbs['guests/guest']({
+      exists: () => true, data: () => ({ owner: 'uA', access: { tasks: 'view' } }),
+    }));
+    expect(result.current.user.guest).toBeDefined();
+    expect(result.current.look).toBe('new');
+    expect(document.body.classList.contains('look-classic')).toBe(false);
+    expect(settingsCbs['users/uA/settings/global']).toBeUndefined();
+    act(() => result.current.syncSettings({ look: 'classic' }));
+    expect(setDoc).not.toHaveBeenCalled();
+    expect(localStorage.getItem('nuri_look')).toBe(cached);
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import GlassCard from '../UI/GlassCard';
+import ThemeSwitch from '../UI/ThemeSwitch';
 import { Search, Plus, List, Columns, X, Eye, EyeOff, Sun, Moon } from 'lucide-react';
 import CustomSelect from '../UI/CustomSelect';
 import Badge from '../UI/Badge';
@@ -9,7 +10,7 @@ import { tr } from '../../i18n';
 const WelcomeCard = ({ 
   user,
   onAddTask, tasksCount = 0, searchQuery, setSearchQuery, 
-  viewMode, setViewMode, theme, onThemeChange,
+  viewMode, setViewMode, theme, look, onThemeChange,
   sortBy, setSortBy, showDone, setShowDone,
   allTasks = [], statuses = []
 }) => {
@@ -81,12 +82,10 @@ const WelcomeCard = ({
       zIndex: 10
     }}>
       
-      <div style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', overflow: 'hidden', zIndex: -1 }}>
-        <svg width="100%" height="100%" style={{ position: 'absolute', bottom: 0, left: 0 }} viewBox="0 0 500 200" preserveAspectRatio="none">
-          <path d="M0,100 C150,200 350,0 500,100 L500,200 L0,200 Z" fill="var(--accent-blue-wave)" opacity="0.4" />
-          <path d="M0,150 C200,50 300,250 500,150 L500,200 L0,200 Z" fill="var(--accent-blue)" opacity="0.3" />
-        </svg>
-      </div>
+      <svg aria-hidden="true" className="welcome-waves" style={{ display: 'var(--welcome-waves-display, none)' }} viewBox="0 0 500 200" preserveAspectRatio="none">
+        <path d="M0,100 C150,200 350,0 500,100 L500,200 L0,200 Z" fill="var(--accent-blue-wave)" opacity="0.4" />
+        <path d="M0,150 C200,50 300,250 500,150 L500,200 L0,200 Z" fill="var(--accent-blue)" opacity="0.3" />
+      </svg>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
@@ -96,33 +95,14 @@ const WelcomeCard = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, maxWidth: '400px', justifyContent: 'flex-end' }}>
-          <div className="welcome-search-wrapper" style={{
-            background: 'var(--item-bg-hover)',
-            borderRadius: '16px',
-            padding: '8px 14px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            boxShadow: 'var(--shadow-inner)',
-            width: '100%',
-            maxWidth: '320px'
-          }}>
+          <div className="welcome-search-wrapper">
             <Search size={16} color="var(--text-muted)" />
             <input 
               type="text" 
-              className="welcome-search-input"
+              className="welcome-search-input neu-input"
               placeholder={tr('Search tasks, projects, tags...')} 
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                outline: 'none',
-                fontFamily: 'inherit',
-                fontSize: '13px',
-                color: 'var(--text-main)',
-                width: '100%'
-              }}
             />
             {localSearch && (
               <button 
@@ -135,16 +115,16 @@ const WelcomeCard = ({
             )}
           </div>
           
-          <button 
+          {look === 'new' ? <ThemeSwitch theme={theme} onThemeChange={onThemeChange} /> : <button
             onClick={() => onThemeChange(theme === 'light' ? 'dark' : 'light')}
+            className="welcome-theme-toggle"
             aria-label={tr('Toggle Theme')}
             style={{
               width: '56px',
-              height: '32px',
+              height: '36px',
               borderRadius: '20px',
               background: 'var(--item-bg-hover)',
-              boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)',
-              border: 'none',
+              border: '1px solid var(--control-border)',
               position: 'relative',
               cursor: 'pointer',
               display: 'flex',
@@ -158,8 +138,8 @@ const WelcomeCard = ({
               width: '24px',
               height: '24px',
               borderRadius: '50%',
-              background: 'var(--card-bg)',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+              background: 'var(--solid-card-bg)',
+              border: '1px solid var(--control-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -167,9 +147,9 @@ const WelcomeCard = ({
               left: theme === 'dark' ? 'calc(100% - 28px)' : '4px',
               transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
             }}>
-              {theme === 'dark' ? <Moon size={14} color="var(--text-blue)" /> : <Sun size={14} color="#b89a6e" />}
+              {theme === 'dark' ? <Moon size={14} color="var(--text-blue)" /> : <Sun size={14} color="var(--welcome-sun, var(--warning-ink))" />}
             </div>
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -190,7 +170,7 @@ const WelcomeCard = ({
                   value={sortBy} 
                   onChange={(val) => setSortBy(val)}
                   style={{ padding: '0', boxShadow: 'none', background: 'transparent' }}
-                  innerStyle={{ padding: '8px 16px', fontSize: '13px', borderRadius: '20px' }}
+                  innerStyle={{ padding: '8px 16px' }}
                   options={[
                     { value: 'created_desc', label: tr('Newest First') },
                     { value: 'created_asc', label: tr('Oldest First') },
@@ -203,8 +183,7 @@ const WelcomeCard = ({
               </div>
               <button 
                 onClick={() => setShowDone(!showDone)}
-                className="pill-btn primary"
-                style={{ padding: '8px 12px', fontSize: '13px', background: showDone ? 'var(--item-bg-hover)' : 'transparent', color: 'var(--text-color)', border: '1px solid var(--border-color)', borderRadius: '20px', minWidth: 'auto', display: 'flex', alignItems: 'center', gap: '6px' }}
+                className={showDone ? "pill-btn primary" : "pill-btn"}
               >
                 {showDone ? <Eye size={14} /> : <EyeOff size={14} />}
               </button>
@@ -219,8 +198,8 @@ const WelcomeCard = ({
               style={{ 
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '6px 12px', border: 'none', borderRadius: '12px', cursor: 'pointer',
-                background: viewMode === 'list' ? 'var(--card-bg)' : 'transparent',
-                color: viewMode === 'list' ? 'var(--text-blue)' : 'var(--text-muted)',
+                background: viewMode === 'list' ? 'var(--welcome-view-bg, var(--btn-solid-bg))' : 'transparent',
+                color: viewMode === 'list' ? 'var(--welcome-view-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
                 boxShadow: viewMode === 'list' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>
@@ -231,8 +210,8 @@ const WelcomeCard = ({
               style={{ 
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '6px 12px', border: 'none', borderRadius: '12px', cursor: 'pointer',
-                background: viewMode === 'kanban' ? 'var(--card-bg)' : 'transparent',
-                color: viewMode === 'kanban' ? 'var(--text-blue)' : 'var(--text-muted)',
+                background: viewMode === 'kanban' ? 'var(--welcome-view-bg, var(--btn-solid-bg))' : 'transparent',
+                color: viewMode === 'kanban' ? 'var(--welcome-view-ink, var(--btn-solid-fg))' : 'var(--text-muted)',
                 boxShadow: viewMode === 'kanban' ? 'var(--shadow-soft)' : 'none',
                 fontWeight: 600, fontSize: '13px', transition: 'all 0.2s'
               }}>

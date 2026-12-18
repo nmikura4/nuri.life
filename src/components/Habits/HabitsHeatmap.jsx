@@ -72,14 +72,13 @@ const HabitsHeatmap = ({ habits = [] }) => {
   const getColor = (count) => {
     if (count === 0) return 'var(--item-bg)';
     
-    // 4 levels of green
-    if (maxCompletions === 1) return 'rgba(110, 129, 154, 0.8)'; // default green
+    if (maxCompletions === 1) return 'var(--habit-heat-high)';
     
     const ratio = count / maxCompletions;
-    if (ratio <= 0.25) return 'rgba(110, 129, 154, 0.3)';
-    if (ratio <= 0.5) return 'rgba(110, 129, 154, 0.6)';
-    if (ratio <= 0.75) return 'rgba(110, 129, 154, 0.8)';
-    return 'rgba(110, 129, 154, 1)'; // darkest
+    if (ratio <= 0.25) return 'var(--habit-heat-low)';
+    if (ratio <= 0.5) return 'var(--habit-heat-mid)';
+    if (ratio <= 0.75) return 'var(--habit-heat-high)';
+    return 'var(--text-blue)';
   };
 
   return (
@@ -111,11 +110,9 @@ const HabitsHeatmap = ({ habits = [] }) => {
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'scale(1.2)';
-                  e.currentTarget.style.boxShadow = '0 0 5px rgba(0,0,0,0.2)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.boxShadow = 'none';
                 }}
               ></div>
             );
@@ -126,10 +123,10 @@ const HabitsHeatmap = ({ habits = [] }) => {
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
         {tr('Less')}
         <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'var(--item-bg)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.3)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.6)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 0.8)' }}></div>
-        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'rgba(110, 129, 154, 1)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'var(--habit-heat-low)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'var(--habit-heat-mid)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'var(--habit-heat-high)' }}></div>
+        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: 'var(--text-blue)' }}></div>
         {tr('More##amount')}
       </div>
     </GlassCard>

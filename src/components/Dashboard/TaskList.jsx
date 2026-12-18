@@ -10,7 +10,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
   const isDone = (task) => statuses.length > 0 && task.status === statuses[statuses.length - 1];
 
   return (
-    <GlassCard className="responsive-card" style={{ padding: '30px', flex: 1, minHeight: '300px' }}>
+    <GlassCard className="responsive-card dashboard-task-list" style={{ padding: '30px', flex: 1, minHeight: '300px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {tasks.length === 0 ? (
           <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '40px 20px', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
@@ -33,7 +33,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   cursor: 'pointer',
                   transition: 'all 0.2s'
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--btn-danger-bg)'; e.currentTarget.style.color = '#fff'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--btn-danger-bg)'; e.currentTarget.style.color = 'var(--btn-danger-fg)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-coral)'; }}
               >
                 {tr('View overdue tasks')}
@@ -56,13 +56,14 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flex: 1, minWidth: 0 }}>
                 <div 
                   onClick={(e) => { e.stopPropagation(); onToggleStatus(task.id, e); }}
+                  className="classic-task-check"
                   style={{
-                    width: '24px', height: '24px', minWidth: '24px', minHeight: '24px', borderRadius: '8px',
+                    borderRadius: '8px',
                     border: `2px solid ${isDone(task) ? 'var(--btn-solid-bg)' : 'var(--accent-blue)'}`,
-                    background: isDone(task) ? 'var(--btn-solid-bg)' : 'var(--check-bg, rgba(255, 255, 255, 0.6))',
+                    background: isDone(task) ? 'var(--btn-solid-bg)' : 'var(--check-bg)',
                     boxShadow: 'var(--shadow-inner)',
                     cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--btn-solid-fg)',
                     flexShrink: 0,
                     marginTop: '1px'
                   }}>
@@ -79,10 +80,10 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                   {(task.project || task.desc) && (
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '4px' }}>
                       {task.project && (
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-blue)', flexShrink: 0 }}>#{task.project}</span>
+                        <span className="classic-task-project">#{task.project}</span>
                       )}
                       {task.desc && (
-                        <p style={{ fontSize: '13px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>
+                        <p style={{ minWidth: 0, fontSize: '13px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>
                           {task.desc}
                         </p>
                       )}

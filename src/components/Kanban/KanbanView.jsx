@@ -28,11 +28,10 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.4 : 1,
-    background: 'var(--card-bg)',
+    background: 'var(--item-bg)',
     padding: '16px',
     borderRadius: '16px',
-    boxShadow: isDragging ? 'var(--shadow-card)' : 'var(--shadow-soft)',
+    outline: isDragging ? '1px dashed var(--control-border)' : undefined,
     border: '1px solid var(--card-border)',
     position: 'relative',
     cursor: 'grab',
@@ -59,7 +58,7 @@ const DraggableTask = ({ task, onEditTask, statuses }) => {
         }
       }}
     >
-      <div style={{ position: 'absolute', top: '16px', right: '16px', opacity: 0.3 }}>
+      <div style={{ position: 'absolute', top: '16px', right: '16px', color: 'var(--text-muted)' }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle>
           <circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle>
@@ -128,20 +127,20 @@ const DroppableColumn = ({ col, tasks, isCollapsed, toggleCollapse, onEditTask, 
   return (
     <GlassCard 
       ref={setNodeRef}
+      className="kanban-column"
       onClick={() => {
         if (isCollapsed) toggleCollapse(col.id);
       }}
       style={{ 
         flex: isCollapsed ? 0 : 1, 
-        minWidth: isCollapsed ? '60px' : 'min(320px, 85vw)', 
+        minWidth: isCollapsed ? '60px' : undefined,
         padding: isCollapsed ? '20px 10px' : '20px', 
         display: 'flex', 
         flexDirection: 'column', 
         gap: '16px',
-        background: isOver ? 'var(--item-bg)' : 'transparent',
-        border: isOver ? `2px dashed ${col.color}` : '2px solid transparent',
+        background: isOver ? 'var(--h-raised)' : 'var(--card-fill)',
+        border: isOver ? `1px dashed ${col.color}` : '1px solid var(--card-border)',
         transition: 'all 0.3s ease',
-        transform: isOver ? 'scale(1.02)' : 'scale(1)',
         alignItems: isCollapsed ? 'center' : 'stretch',
         cursor: isCollapsed ? 'pointer' : 'default',
         scrollSnapAlign: 'start',
@@ -152,21 +151,22 @@ const DroppableColumn = ({ col, tasks, isCollapsed, toggleCollapse, onEditTask, 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', gap: '20px' }}>
           <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: col.color, boxShadow: 'var(--shadow-soft)' }}></div>
           <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)', writingMode: 'vertical-rl', transform: 'rotate(180deg)', flex: 1, textAlign: 'center', letterSpacing: '2px', whiteSpace: 'nowrap' }}>
-            {col.title} <span style={{opacity: 0.5}}>({tasks.length})</span>
+            {col.title} <span style={{ color: 'var(--text-muted)' }}>({tasks.length})</span>
           </h3>
         </div>
       ) : (
         <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: col.color, boxShadow: 'var(--shadow-soft)' }}></div>
               <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)' }}>{col.title}</h3>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Badge>{tasks.length}</Badge>
+              <Badge className="kanban-count">{tasks.length}</Badge>
               <button 
                 onClick={(e) => { e.stopPropagation(); toggleCollapse(col.id); }}
                 style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', padding: '4px' }}
+                className="kanban-column-toggle"
                 title={tr('Collapse Column')}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
@@ -185,8 +185,8 @@ const DroppableColumn = ({ col, tasks, isCollapsed, toggleCollapse, onEditTask, 
               <div style={{ 
                 flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', 
                 color: 'var(--text-muted)', fontSize: '13px', 
-                border: '2px dashed rgba(0,0,0,0.1)', borderRadius: '16px',
-                background: isOver ? 'rgba(0,0,0,0.02)' : 'transparent',
+                border: '1px dashed var(--control-border)', borderRadius: '16px',
+                background: isOver ? 'var(--item-bg)' : 'transparent',
                 minHeight: '100px'
               }}>
                 {tr('Drop tasks here')}
@@ -320,7 +320,7 @@ const KanbanView = ({ tasks, onEditTask, onStatusChange, onReorderTasks, statuse
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
-      <div style={{ flex: 1, display: 'flex', gap: '20px', minHeight: 'calc(100dvh - 95px)', overflowX: 'auto', paddingBottom: '20px', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch' }}>
+      <div className="kanban-board">
         {columns.map(col => {
           const columnTasks = boardTasks.filter(t => t.status === col.id);
           const isCollapsed = collapsedCols.includes(col.id);
@@ -342,7 +342,7 @@ const KanbanView = ({ tasks, onEditTask, onStatusChange, onReorderTasks, statuse
 
       <DragOverlay>
         {activeTask ? (
-          <div style={{ opacity: 0.8, transform: 'rotate(2deg)' }}>
+          <div style={{ transform: 'rotate(2deg)' }}>
             <DraggableTask task={activeTask} onEditTask={() => {}} statuses={statuses} />
           </div>
         ) : null}

@@ -107,7 +107,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
         </div>
 
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-          <div className="welcome-search-wrapper" style={{
+          <div className="notes-search" style={{
             background: 'var(--item-bg-hover)', borderRadius: '16px', padding: '10px 16px',
             display: 'flex', alignItems: 'center', gap: '10px', boxShadow: 'var(--shadow-inner)', flex: 1, minWidth: 'min(100%, 200px)'
           }}>
@@ -118,7 +118,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
-                border: 'none', background: 'transparent', outline: 'none',
+                border: 'none', background: 'transparent',
                 fontFamily: 'inherit', fontSize: '16px', color: 'var(--text-main)', width: '100%'
               }}
             />
@@ -152,7 +152,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
 
       {/* Notes Grid */}
       {filteredNotes.length === 0 ? (
-        <GlassCard style={{ padding: '40px', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: 0.6 }}>
+        <GlassCard style={{ padding: '40px', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           <FileText size={48} color="var(--text-muted)" style={{ marginBottom: '16px' }} />
           <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>{tr('No notes found')}</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', textAlign: 'center' }}>
@@ -195,7 +195,8 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                     )}
                     {canEdit && <button 
                       onClick={(e) => { e.stopPropagation(); onSaveNote({ ...note, pinned: !note.pinned }); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.pinned ? 'var(--text-coral)' : 'var(--text-muted)', padding: '4px', opacity: note.pinned ? 1 : 0.4 }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.pinned ? 'var(--text-coral)' : 'var(--text-muted)', padding: '4px', display: 'inline-flex' }}
+                      className="notes-pin"
                       title={note.pinned ? tr('Unpin note') : tr('Pin note')}
                     >
                       <Pin size={16} fill={note.pinned ? 'currentColor' : 'none'} />

@@ -5,6 +5,29 @@
  * раздел «Мои» (Mine), «Готово» (done), «вернуть в работу» (reopen).
  */
 export default {
+  'Site appearance': 'Вид сайта',
+  'New appearance': 'Новый',
+  'Classic appearance': 'Прежний',
+  'Decisions': 'Решения',
+  'Waiting for your answer: {n}': 'Ждут вашего ответа: {n}',
+  'Main questions': 'Главные',
+  'To do##decisions': 'Сделать',
+  'Resolved##decisions': 'Решено',
+  'Nothing to decide right now': 'Сейчас решать нечего',
+  'Show {n} more': 'Показать ещё {n}',
+  'Answer: {name}': 'Ответ: {name}',
+  'Will go to: {name}': 'Уйдёт: {name}',
+  'Own answer…': 'Свой ответ…',
+  'Your answer…': 'Ваш ответ…',
+  'advice': 'совет',
+  'Send answer': 'Отправить ответ',
+  'Done##decision': 'Сделано',
+  'done##decision': 'сделано',
+  'Return to open': 'Вернуть',
+  'Could not save the answer.': 'Не удалось сохранить ответ.',
+  'Could not return the item.': 'Не удалось вернуть пункт.',
+  'Could not load decisions.': 'Не удалось загрузить решения.',
+  'Due:': 'Срок:',
   // Общее
   'Loading...': 'Загрузка…',
   'Loading…': 'Загрузка…',
@@ -58,9 +81,6 @@ export default {
   'Dark': 'Тёмная',
   'Light theme': 'Светлая тема',
   'Dark theme': 'Тёмная тема',
-  'Switch to dark theme': 'Включить тёмную тему',
-  'Switch to light theme': 'Включить светлую тему',
-  'Toggle theme': 'Сменить тему',
   'Toggle Theme': 'Сменить тему',
 
   // Вход

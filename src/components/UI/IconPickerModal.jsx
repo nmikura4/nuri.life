@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Search } from 'lucide-react';
 import FocusBox from './FocusBox';
 import GlassCard from './GlassCard';
@@ -28,7 +29,7 @@ const IconPickerModal = ({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <FocusBox 
       className="modal-overlay" 
       onClick={onClose}
@@ -52,7 +53,7 @@ const IconPickerModal = ({
             padding: '16px 20px', 
             position: 'relative', 
             background: 'var(--solid-card-bg)', 
-            maxHeight: '85vh', 
+            maxHeight: '85dvh',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
@@ -98,8 +99,7 @@ const IconPickerModal = ({
               style={{ 
                 width: '100%', 
                 paddingLeft: '42px', 
-                paddingRight: searchQuery ? '36px' : '14px', 
-                fontSize: '14px',
+                paddingRight: searchQuery ? '44px' : '14px',
                 height: '42px',
                 boxSizing: 'border-box'
               }}
@@ -108,9 +108,10 @@ const IconPickerModal = ({
               <button 
                 type="button"
                 onClick={() => setSearchQuery('')}
+                className="icon-picker-clear"
                 style={{
                   position: 'absolute',
-                  right: '12px',
+                  right: '4px',
                   top: '50%',
                   transform: 'translateY(-50%)',
                   background: 'none',
@@ -132,7 +133,7 @@ const IconPickerModal = ({
               overflowY: 'auto', 
               paddingRight: '4px',
               marginRight: '-4px',
-              maxHeight: 'calc(85vh - 170px)'
+              minHeight: 0
             }}
           >
             {filteredIcons.length === 0 ? (
@@ -148,7 +149,7 @@ const IconPickerModal = ({
               <div 
                 style={{ 
                   display: 'grid', 
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(44px, 1fr))', 
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))',
                   gap: '10px',
                   padding: '4px'
                 }}
@@ -172,10 +173,6 @@ const IconPickerModal = ({
                         height: 'auto',
                         minHeight: '44px',
                         borderRadius: '12px',
-                        background: isSelected ? 'var(--item-bg)' : 'var(--card-bg)',
-                        color: isSelected ? 'var(--text-blue)' : 'var(--text-main)',
-                        boxShadow: isSelected ? 'var(--shadow-inner)' : 'var(--shadow-soft)',
-                        border: isSelected ? '1px solid var(--accent-blue)' : '1px solid var(--card-border)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -193,7 +190,8 @@ const IconPickerModal = ({
           </div>
         </GlassCard>
       </div>
-    </FocusBox>
+    </FocusBox>,
+    document.body
   );
 };
 

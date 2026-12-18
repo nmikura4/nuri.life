@@ -1,0 +1,69 @@
+.task-modal-card {
+  padding: 18px 24px 24px;
+  background: var(--solid-card-bg);
+  box-shadow: var(--shadow-modal);
+  max-height: min(90dvh, calc(var(--visible-h, 100dvh) - 30px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.task-subtask-card { padding-top: 24px; }
+.task-subtask-card form { padding-top: 18px; }
+
+@media (min-width: 901px) {
+  .task-modal-card { scrollbar-gutter: stable; }
+  /* Панели прокручиваются внутри окна, если под полем мало места. */
+  .task-modal-card :is(.picker-panel, .custom-select-dropdown).top {
+    top: calc(100% + 8px); bottom: auto;
+  }
+  .task-subtask-card .responsive-grid-2 { grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr); }
+}
+
+.task-modal-icon, .task-modal-link, .task-description-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 6px; border: 0; border-radius: 9px;
+  color: var(--text-muted); background: transparent; cursor: pointer;
+}
+.task-modal-icon { min-width: 36px; flex-shrink: 0; }
+.task-modal-icon.is-danger { color: var(--text-coral); }
+.task-modal-icon:hover, .task-modal-link:hover, .task-description-toggle:hover { background: var(--h-raised); }
+.task-subtask-close { position: absolute; top: 8px; right: 16px; }
+.task-modal-link { color: var(--text-blue); font: inherit; font-size: 12px; text-decoration: underline; }
+
+.task-title-input { resize: none; overflow: hidden; min-height: 45px; line-height: 1.5; }
+.task-subtask-check {
+  display: inline-grid; place-items: center; flex: 0 0 36px; min-height: 36px;
+  border: 0; border-radius: 9px; background: transparent; color: var(--btn-solid-fg); cursor: pointer;
+}
+.task-subtask-check::before, .task-subtask-check svg { grid-area: 1 / 1; }
+.task-subtask-check::before {
+  content: ''; width: 18px; height: 18px; border: 1px solid var(--text-blue); border-radius: 5px;
+}
+.task-subtask-check[aria-pressed="true"]::before { background: var(--btn-solid-bg); border-color: var(--btn-solid-bg); }
+.task-subtask-check:hover { background: var(--h-raised); }
+.task-subtask-title { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; cursor: pointer; }
+.task-subtask-title.is-done { color: var(--text-muted); text-decoration: line-through; }
+.task-tag-input { border: 0; background: transparent; flex: 1; min-width: 80px; color: var(--text-main); font-size: 14px; }
+.task-form-tag {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 6px;
+  background: var(--h-panel); border-radius: 8px; font-size: 13px; overflow-wrap: anywhere;
+}
+
+.task-note-link { min-width: 0; overflow-wrap: anywhere; cursor: pointer; text-decoration: underline; }
+
+.task-description { background: var(--card-fill); border: 1px solid var(--card-border); border-radius: var(--radius-row); padding: 6px 10px; }
+.task-description-toggle { justify-content: space-between; width: 100%; color: var(--text-main); font: inherit; font-size: 14px; font-weight: 600; }
+.task-description textarea { margin-top: 6px; }
+
+.task-modal-actions, .task-recurrence-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.task-recurrence-actions { justify-content: space-between; }
+.task-form-card .task-form-actions { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 900px) {
+  .task-modal-card :is(.picker-panel, .custom-select-dropdown, .picker-panel.align-right) {
+    position: relative; inset: auto; width: 100%; max-width: 100%; margin-top: 6px;
+  }
+  .task-modal-card .date-picker-panel { width: min(100%, 340px); }
+  .task-modal-card .custom-select-dropdown.top { inset: auto; }
+  .task-tag-input { font-size: 16px; }
+  .task-modal-card .responsive-grid-2 > :has(.date-picker-panel) { grid-column: 1 / -1; }
+  .task-modal-card .picker-panel { padding-inline: 8px; }
+}

@@ -386,7 +386,7 @@ const AllTasksBoard = ({ tasks = [], threads = {}, charts = null, meta = null, m
         return (
           <section key={sec.key} className={`tb-sec${sec.title.startsWith('✅') ? ' is-done' : ''}`}>
             <h2>{sec.project} · <SectionTitle title={sec.title} /> <span className="tb-cnt">{sec.tasks.length}</span></h2>
-            <div className="tb-panel tb-wrap">
+            <div className="tb-panel tb-wrap" tabIndex={0}>
               <table>
                 <thead><tr><th>№</th><th>{tr('Task')}</th><th>{tr('Status')}</th><th>{tr('Who')}</th><th>{tr('Due')}</th></tr></thead>
                 <tbody>

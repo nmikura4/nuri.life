@@ -38,7 +38,7 @@ const FinanceCategoriesManager = ({ user }) => {
       />
 
       {/* Categories Manager */}
-      <div style={{ background: 'var(--item-bg)', padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-soft)' }}>
+      <div className="settings-panel">
         <div 
           onClick={() => setIsOpen(!isOpen)} 
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}

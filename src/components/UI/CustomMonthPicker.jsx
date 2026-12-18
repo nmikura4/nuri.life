@@ -53,8 +53,8 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
 
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '200px', ...style }}>
-      <div 
-        className="neu-input" 
+      <button type="button" aria-expanded={isOpen}
+        className="neu-input picker-trigger"
         onClick={() => setIsOpen(!isOpen)}
         style={{ 
           display: 'flex', 
@@ -63,28 +63,18 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
           cursor: 'pointer',
           width: '100%',
           height: '40px',
-          padding: '0 16px',
-          fontSize: '13.5px',
-          borderRadius: '16px',
+          padding: '0 12px',
+          gap: '8px',
           boxSizing: 'border-box',
           ...inputStyle
         }}
       >
         <span>{displayValue}</span>
         <Calendar size={16} color="var(--text-muted)" />
-      </div>
+      </button>
 
       {isOpen && (
-        <GlassCard style={{ 
-          position: 'absolute', 
-          top: 'calc(100% + 8px)', 
-          left: 0, 
-          width: '240px', 
-          padding: '15px', 
-          zIndex: 100,
-          background: 'var(--solid-card-bg)',
-          boxShadow: 'var(--shadow-card)'
-        }}>
+        <GlassCard className="picker-panel month-picker-panel">
           <div style={{ background: 'var(--item-bg-hover)', padding: '8px 12px', borderRadius: '8px', marginBottom: '15px', fontWeight: 600, fontSize: '15px' }}>
             {displayYear}
           </div>
@@ -93,28 +83,14 @@ const CustomMonthPicker = ({ value, onChange, style = {}, inputStyle = {} }) => 
             {MONTHS.map((m, i) => {
               const isSelected = selectedYear === displayYear && selectedMonth === i;
               return (
-                <div 
-                  key={m} 
+                <button
+                  key={m}
+                  type="button"
+                  className={`picker-cell ${isSelected ? 'is-selected' : ''}`}
                   onClick={() => handleSelectMonth(i)}
-                  style={{
-                    padding: '8px 0',
-                    borderRadius: '4px',
-                    background: isSelected ? 'var(--btn-solid-bg)' : 'transparent',
-                    color: isSelected ? '#fff' : 'var(--text-main)',
-                    border: isSelected ? '2px solid var(--accent, #0056b3)' : '2px solid transparent',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    fontWeight: isSelected ? 700 : 500
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.background = 'var(--item-bg-hover)';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) e.currentTarget.style.background = 'transparent';
-                  }}
                 >
                   {tr(m)}
-                </div>
+                </button>
               );
             })}
           </div>

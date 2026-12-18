@@ -22,7 +22,7 @@ const TaskDialog = ({ title, onClose, children }) => {
   // щелчок по фону: и нажатие, и отпускание - на фоне (выделение текста в поле с выходом за окно не закрывает)
   const downOnBackdrop = useRef(false);
   return createPortal(
-    <div className="at-dlg-back" onMouseDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }}
+    <div className="modal-overlay at-dlg-back" onMouseDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (downOnBackdrop.current && e.target === e.currentTarget) onClose(); }}>
       <FocusBox className="at-dlg" role="dialog" aria-modal="true" aria-label={title}>
         <div className="at-dlg-head">

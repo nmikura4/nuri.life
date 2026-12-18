@@ -333,7 +333,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
 
   if (formData.type === 'drawing') {
     return (
-      <div className="drawing-modal-container" style={{ background: 'var(--bg-main)' }}>
+      <div className="drawing-modal-container" style={{ background: 'var(--h-frame)' }}>
         <div className="drawing-modal-header">
           <input 
             type="text" 
@@ -341,15 +341,16 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
             placeholder={tr('Drawing Title...')} 
             value={formData.title} 
             onChange={handleChange} 
-            style={{ border: 'none', background: 'transparent', fontSize: '18px', fontWeight: 600, color: 'var(--text-main)', outline: 'none', flex: '1 1 200px' }}
+            className="neu-input"
+            style={{ fontWeight: 600 }}
           />
           <div className="drawing-modal-controls">
             <div className="drawing-modal-options">
               <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>{tr('Background:')}</span>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#ffffff'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#ffffff', border: formData.canvasBg === '#ffffff' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('White')}></button>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#fffdf0'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#fffdf0', border: formData.canvasBg === '#fffdf0' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('Paper')}></button>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0f8ff'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#f0f8ff', border: formData.canvasBg === '#f0f8ff' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('Light Blue')}></button>
-              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0fff4'}))} style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#f0fff4', border: formData.canvasBg === '#f0fff4' ? '2px solid var(--accent-blue)' : '1px solid #ddd', cursor: 'pointer', transition: 'all 0.2s' }} title={tr('Mint')}></button>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#ffffff'}))} className="drawing-swatch" style={{ background: '#ffffff', border: formData.canvasBg === '#ffffff' ? '2px solid var(--text-blue)' : '1px solid var(--control-border)' }} title={tr('White')}></button>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#fffdf0'}))} className="drawing-swatch" style={{ background: '#fffdf0', border: formData.canvasBg === '#fffdf0' ? '2px solid var(--text-blue)' : '1px solid var(--control-border)' }} title={tr('Paper')}></button>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0f8ff'}))} className="drawing-swatch" style={{ background: '#f0f8ff', border: formData.canvasBg === '#f0f8ff' ? '2px solid var(--text-blue)' : '1px solid var(--control-border)' }} title={tr('Light Blue')}></button>
+              <button type="button" onClick={() => setFormData(p => ({...p, canvasBg: '#f0fff4'}))} className="drawing-swatch" style={{ background: '#f0fff4', border: formData.canvasBg === '#f0fff4' ? '2px solid var(--text-blue)' : '1px solid var(--control-border)' }} title={tr('Mint')}></button>
             </div>
             
             <div className="drawing-modal-options">
@@ -419,7 +420,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
 
   return (
     <FocusBox className="modal-overlay" onClick={handleSoftClose} role="dialog" aria-modal="true" aria-label={!access.canEdit ? tr('View only') : note ? tr('Edit Note') : tr('New Note')} style={{ zIndex }}>
-      <GlassCard 
+      <GlassCard className="note-text-card"
         style={{ 
           margin: 'auto',
           width: '100%', 
@@ -430,7 +431,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
           gap: '16px',
           padding: '16px 24px 24px',
           background: `linear-gradient(${currentColorValue}, ${currentColorValue}), var(--solid-card-bg)`,
-          boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
+          boxShadow: 'var(--shadow-modal)',
           transition: isDragging ? 'none' : 'background 0.3s ease',
           transform: `translate(${position.x}px, ${position.y}px)`,
           cursor: isDragging ? 'grabbing' : 'auto'
@@ -526,7 +527,7 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                 {formData.tags.map(tag => (
                   <span key={tag} style={{ background: 'var(--item-bg)', padding: '4px 10px', borderRadius: '12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <TagIcon size={12} /> {tag}
-                    <button type="button" onClick={() => removeTag(tag)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
+                    <button type="button" onClick={() => removeTag(tag)} className="note-tag-remove" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
                   </span>
                 ))}
                 <input 
@@ -535,7 +536,8 @@ const NoteModal = ({ isOpen, onClose, onSave, onDelete, note = null, tasks = [],
                   onChange={(e) => { setTagInput(e.target.value); setIsDirty(true); }}
                   onKeyDown={handleAddTag}
                   placeholder={formData.tags.length === 0 ? tr('Add tags...') : ""}
-                  style={{ border: 'none', background: 'transparent', outline: 'none', flex: 1, minWidth: '80px', color: 'var(--text-main)', fontSize: '14px' }}
+                  className="note-tag-input"
+                  style={{ border: 'none', background: 'transparent', flex: 1, minWidth: '80px', color: 'var(--text-main)' }}
                 />
               </div>
             </div>

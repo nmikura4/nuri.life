@@ -34,38 +34,18 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100dvh',
-          padding: '20px',
-          background: 'var(--bg-gradient, linear-gradient(135deg, #eef2f7 0%, #dbe4ee 100%))',
-          fontFamily: 'inherit'
-        }}>
-          <div style={{
-            background: 'var(--error-card, rgba(255, 255, 255, 0.75))',
-            WebkitBackdropFilter: 'blur(16px)',
-            backdropFilter: 'blur(16px)',
-            borderRadius: '24px',
-            border: '1px solid var(--error-line, rgba(255, 255, 255, 0.6))',
-            boxShadow: 'var(--error-shadow, 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8))',
-            padding: '36px',
-            maxWidth: '480px',
-            width: '100%',
-            textAlign: 'center',
-            color: 'var(--text-primary, #1e293b)'
-          }}>
+        <div className="standalone-page error-page">
+          <div className="standalone-card" style={{ maxWidth: '480px', textAlign: 'center' }}>
             <div style={{
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'rgba(239, 68, 68, 0.12)',
+              background: 'var(--error-icon-bg, var(--l3))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 20px auto',
-              color: 'var(--error-text, #ef4444)'
+              color: 'var(--error-icon-ink, var(--l3t))'
             }}>
               <AlertTriangle size={32} />
             </div>
@@ -73,29 +53,14 @@ class ErrorBoundary extends React.Component {
             <h2 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '10px' }}>
               {tr('Something went wrong')}
             </h2>
-            <p style={{ fontSize: '14px', color: 'var(--text-secondary, #64748b)', marginBottom: '24px', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '14px', color: 'var(--error-muted, var(--text-muted))', marginBottom: '24px', lineHeight: 1.5 }}>
               {tr('An error occurred while loading the page. Try refreshing the page or clearing the app cache.')}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <button
                 onClick={this.handleReload}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  padding: '12px 20px',
-                  borderRadius: '14px',
-                  border: 'none',
-                  background: 'var(--error-btn, linear-gradient(135deg, #3b82f6 0%, #2563eb 100%))',
-                  color: '#ffffff',
-                  fontWeight: '600',
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)',
-                  transition: 'transform 0.15s ease'
-                }}
+                className="pill-btn primary"
               >
                 <RefreshCw size={16} />
                 {tr('Refresh Page')}
@@ -103,17 +68,7 @@ class ErrorBoundary extends React.Component {
 
               <button
                 onClick={this.handleClearCacheAndReload}
-                style={{
-                  padding: '10px 16px',
-                  borderRadius: '14px',
-                  border: '1px solid var(--error-line, rgba(0, 0, 0, 0.08))',
-                  background: 'var(--error-soft, rgba(255, 255, 255, 0.5))',
-                  color: 'var(--text-secondary, #64748b)',
-                  fontWeight: '500',
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  transition: 'background 0.15s ease'
-                }}
+                className="pill-btn"
               >
                 {tr('Clear Local Cache & Reload')}
               </button>
@@ -127,10 +82,11 @@ class ErrorBoundary extends React.Component {
                     background: 'none',
                     border: 'none',
                     fontSize: '12px',
-                    color: 'var(--text-secondary, #94a3b8)',
+                    color: 'var(--text-muted)',
                     cursor: 'pointer',
                     textDecoration: 'underline',
-                    padding: 0
+                    padding: '4px 0',
+                    minHeight: '36px'
                   }}
                 >
                   {this.state.showDetails ? tr('Hide technical details') : tr('Show technical details')}
@@ -139,12 +95,12 @@ class ErrorBoundary extends React.Component {
                   <pre style={{
                     marginTop: '10px',
                     padding: '12px',
-                    background: 'rgba(0, 0, 0, 0.05)',
+                    background: 'var(--item-bg)',
                     borderRadius: '10px',
                     fontSize: '11px',
                     overflowX: 'auto',
                     whiteSpace: 'pre-wrap',
-                    color: 'var(--error-text, #e11d48)'
+                    color: 'var(--text-coral)'
                   }}>
                     {this.state.error?.toString()}
                     {this.state.errorInfo?.componentStack}
