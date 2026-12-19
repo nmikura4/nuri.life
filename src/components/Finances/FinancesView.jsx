@@ -90,7 +90,7 @@ const FinancesView = ({ user }) => {
   };
 
   const handleDeleteTransaction = async (id) => {
-    if (!user || !(await confirm(tr('Are you sure you want to delete this transaction?')))) return;
+    if (!user || !(await confirm(tr('Are you sure you want to delete this transaction?')))) return false;
     const txToDelete = transactions.find(t => t.id === id);
     try {
       await deleteDoc(doc(db, "users", user.uid, "transactions", id));
@@ -98,10 +98,11 @@ const FinancesView = ({ user }) => {
       // ошибка видна, операция остаётся в списке (N52)
       console.error('Error deleting transaction: ', e);
       showAlert(tr('The transaction was not deleted: ') + e.message);
-      return;
+      return false;
     }
     // файл - после удаления записи и только если на него не ссылаются повторы (N44)
     if (txToDelete) await removeStoredFile(fileToRelease(txToDelete, null, [transactions]));
+    return true;
   };
 
   const filteredTransactions = useMemo(() => {
@@ -191,6 +192,7 @@ const FinancesView = ({ user }) => {
             onClose={() => setIsModalOpen(false)} 
             transaction={editingTransaction} 
             onSave={handleSaveTransaction} 
+            onDelete={handleDeleteTransaction}
             categories={categories}
             uid={user?.uid}
             counterparties={counterparties}

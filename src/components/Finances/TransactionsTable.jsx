@@ -3,13 +3,12 @@ import MiaMark from '../UI/MiaMark';
 import { useChangedDuringRender } from '../../hooks/useChangedDuringRender';
 import GlassCard from '../UI/GlassCard';
 import { useFinance } from './financeContext';
-import { Edit2, Trash2, Tag as TagIcon, Paperclip, CreditCard, Banknote, ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { Edit2, Tag as TagIcon, Paperclip, CreditCard, Banknote, ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { ICON_OPTIONS } from '../Settings/icons';
 import CustomDatePicker from '../UI/CustomDatePicker';
 import CustomSelect from '../UI/CustomSelect';
 import safeStorage from '../../utils/safeStorage';
 import { numberLocale, tr, trDate, trMark, trOptions } from '../../i18n';
-import { useAccess } from '../../context/AccessContext';
 
 const LIMIT_OPTIONS = [
   { value: '10', label: '10' },
@@ -20,8 +19,7 @@ const LIMIT_OPTIONS = [
 ];
 
 const TransactionsTable = () => {
-  const { transactions, categories, currency, openEditTransaction, handleDeleteTransaction, selectedMonth, setSelectedMonth } = useFinance();
-  const { canDelete } = useAccess('finances');
+  const { transactions, categories, currency, openEditTransaction, selectedMonth, setSelectedMonth } = useFinance();
   
   const [selectedDate, setSelectedDate] = useState('');
   const [limit, setLimit] = useState(() => {
@@ -302,9 +300,6 @@ const TransactionsTable = () => {
                         <button onClick={() => openEditTransaction(t)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--text-muted)' }}>
                           <Edit2 size={15} />
                         </button>
-                        {canDelete && <button onClick={() => handleDeleteTransaction(t.id)} style={{ background: 'var(--item-bg)', border: 'none', padding: '6px', borderRadius: '10px', cursor: 'pointer', color: 'var(--text-coral)' }}>
-                          <Trash2 size={15} />
-                        </button>}
                       </div>
                     </td>
                   </tr>
@@ -450,24 +445,6 @@ const TransactionsTable = () => {
                     >
                       <Edit2 size={14} /> {tr('Edit')}
                     </button>
-                    {canDelete && <button 
-                      onClick={() => handleDeleteTransaction(t.id)} 
-                      style={{ 
-                        background: 'var(--card-bg)', 
-                        border: 'none', 
-                        padding: '8px 14px', 
-                        borderRadius: '12px', 
-                        cursor: 'pointer', 
-                        color: 'var(--text-coral)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        fontSize: '12px',
-                        fontWeight: 600
-                      }}
-                    >
-                      <Trash2 size={14} /> {tr('Delete')}
-                    </button>}
                   </div>
                 </div>
               );

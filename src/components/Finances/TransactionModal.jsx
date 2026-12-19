@@ -30,8 +30,8 @@ const WALLET_OPTIONS = [
   }
 ];
 
-const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, counterparties = [], persons = [], uid }) => {
-  const { canEdit } = useAccess('finances');
+const TransactionModal = ({ isOpen, onClose, transaction, onSave, onDelete, categories, counterparties = [], persons = [], uid }) => {
+  const { canEdit, canDelete } = useAccess('finances');
   const [formData, setFormData] = useState({
     type: 'expense',
     paymentMethod: 'card',
@@ -467,7 +467,20 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, categories, co
               )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '10px', flexWrap: 'wrap' }}>
+              {transaction && canDelete && onDelete && (
+                <button
+                  type="button"
+                  className="pill-btn danger"
+                  style={{ marginRight: 'auto' }}
+                  disabled={isSaving}
+                  onClick={async () => {
+                    if (await onDelete(transaction.id) !== false) onClose();
+                  }}
+                >
+                  {tr('Delete')}
+                </button>
+              )}
               <button type="button" className="pill-btn" onClick={onClose}>{canEdit ? tr('Cancel') : tr('Close')}</button>
               {canEdit ? <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving}>
                 {isSaving ? tr('Saving…') : transaction ? tr('Save Changes') : tr('Add Transaction')}
