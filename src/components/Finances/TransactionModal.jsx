@@ -155,7 +155,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, onDelete, cate
     if (savingRef.current) return;
     savingRef.current = true;
     setIsDeleting(true);
-    let deleted = false;
+    let deleted;
     try {
       deleted = await onDelete(transaction.id) !== false;
     } finally {
