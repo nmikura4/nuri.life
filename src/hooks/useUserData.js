@@ -8,7 +8,7 @@ import { setLanguage, tr } from '../i18n';
 import { canView, guestUser, isOwnerUid, sharedLists } from '../utils/access';
 import { useChangedDuringRender } from './useChangedDuringRender';
 
-const normalizeLook = (value) => value === 'classic' ? 'classic' : 'new';
+const normalizeLook = (value) => value === 'new' ? 'new' : 'classic';
 
 /**
  * Вход и данные пользователя: аккаунт, настройки (`settings/global`), задачи и заметки из Firestore.
@@ -151,7 +151,7 @@ export function useUserData() {
           priorities: ['low', 'medium', 'high'],
           statuses: ['todo', 'progress', 'done'],
           theme: 'light',
-          look: 'new',
+          look: 'classic',
           avatarUrl: null,
           geminiApiKey: '',
           calendarStartHour: 0,

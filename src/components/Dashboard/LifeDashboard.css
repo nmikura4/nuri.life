@@ -64,7 +64,7 @@
 /* Часы */
 .ld-clock {
   display: grid; grid-template-columns: 106px minmax(0, 1fr); align-items: center; gap: 22px; padding: 15px 18px;
-  border: 1px solid var(--h-edge); border-radius: 21px; background: linear-gradient(135deg, var(--h-raised), var(--h-surface)); box-shadow: var(--h-shadow);
+  border: 1px solid var(--h-edge); border-radius: var(--radius-card); background: linear-gradient(135deg, var(--h-raised), var(--h-surface)); box-shadow: var(--h-shadow);
 }
 .ld-dial {
   position: relative; aspect-ratio: 1; border: 1px solid var(--h-line); border-radius: 50%; box-shadow: inset 0 0 0 6px var(--h-surface);
@@ -168,12 +168,12 @@
   .ld-topbar { padding: 2px 1px 12px; }
   .ld-intro { padding: 11px 3px 17px; }
   .ld-intro p { margin-top: 6px; }
-  .ld-intro.has-photo { min-height: 150px; margin-bottom: 10px; padding: 18px; border-radius: 18px; }
+  .ld-intro.has-photo { min-height: 150px; margin-bottom: 10px; padding: 18px; border-radius: var(--radius-card); }
   .ld-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .ld-col, .ld-pair { display: contents; }
   .ld-plan { order: 1; } .ld-clock { order: 2; } .ld-spheres-card { order: 3; } .ld-week { order: 4; } .ld-backlog { order: 5; }
   .ld-habits { order: 6; } .ld-money { order: 7; } .ld-notes { order: 8; } .ld-goals { order: 9; } .ld-quick { order: 10; }
-  .ld-card { padding: 12px; border-radius: 18px; }
+  .ld-card { padding: 12px; border-radius: var(--radius-card); }
   .ld-card-title { margin-bottom: 9px; }
   .ld-card-title h2 { font-size: 18px; }
   .ld-clock { grid-template-columns: 84px minmax(0, 1fr); gap: 18px; padding: 12px; }

@@ -1,6 +1,20 @@
 @import url(https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap);
 /* Палитра главной N76 и общие токены приложения */
 :root {
+  --classic-sidebar-bg: color-mix(in srgb, #ece5d9 60%, #f3efe7);
+  --classic-shell-bg: #f3efe7;
+  --classic-shell-middle: #e9e2d6;
+  --classic-shell-end: #d9cfbf;
+  --classic-shell-border: rgba(150, 135, 110, .25);
+  --classic-shell-shadow: 8px 12px 26px rgba(120, 104, 80, .2), 2px 3px 7px rgba(120, 104, 80, .12);
+  --classic-sidebar-avatar: rgba(250, 247, 240, .72);
+  --classic-sidebar-ink: #333b46;
+  --classic-sidebar-muted: #6f737a;
+  --classic-sidebar-active: #5f7088;
+  --classic-sidebar-on-active: #fbf9f4;
+  --classic-sidebar-danger: #9c7c5e;
+  --classic-sidebar-tooltip: #f8f5ee;
+  --classic-sidebar-tooltip-shadow: 12px 18px 38px rgba(120, 104, 80, .24), 3px 4px 10px rgba(120, 104, 80, .12);
   --h-bg: #aebaca; --h-frame: #e1e6e9; --h-raised: #fbf9f4; --h-line: #aebaca; --h-edge: #fbf9f4;
   --h-ink: #141a1e; --h-muted: #3a4a55; --h-active: #26303a; --h-on-active: #fbf9f4; --h-good: #445e4e; --h-late: #7a3f30;
   --h-panel: color-mix(in srgb, var(--h-frame) 84%, #889da9);
@@ -18,7 +32,7 @@
   --theme-switch-shadow: rgb(36 51 69 / .38);
 }
 :root, body.dark-theme {
-  --radius-card: 24px; --radius-control: 13px; --radius-row: 12px;
+  --radius-card: 16px; --radius-control: 8px; --radius-row: 12px;
   --card-bg: var(--h-panel); --card-fill: linear-gradient(145deg, var(--h-panel), var(--h-frame));
   --solid-card-bg: var(--h-surface); --card-border: var(--h-edge); --control-border: var(--h-line);
   --item-bg: var(--h-surface); --item-bg-hover: var(--h-panel);
@@ -44,6 +58,20 @@
   --i-todo: var(--h-muted); --i-progress: var(--h-ink); --i-done: var(--h-good);
 }
 body.dark-theme {
+  --classic-sidebar-bg: color-mix(in srgb, #889da9 8%, #2a333a);
+  --classic-shell-bg: #2a333a;
+  --classic-shell-middle: #1c2328;
+  --classic-shell-end: #141a1e;
+  --classic-shell-border: rgba(165, 181, 191, .18);
+  --classic-shell-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+  --classic-sidebar-avatar: rgba(44, 54, 61, .66);
+  --classic-sidebar-ink: #e1e6e9;
+  --classic-sidebar-muted: #a5b5bf;
+  --classic-sidebar-active: #5d727f;
+  --classic-sidebar-on-active: #fff;
+  --classic-sidebar-danger: #efc6b5;
+  --classic-sidebar-tooltip: #26303a;
+  --classic-sidebar-tooltip-shadow: 0 10px 30px rgba(0, 0, 0, .4);
   color-scheme: dark;
   --h-bg: #141a1e; --h-frame: #1c2328; --h-raised: #2f3b44; --h-line: #5d727f; --h-edge: #3a4a55;
   --h-ink: #e1e6e9; --h-muted: #b9c5cb; --h-active: #c4d6e2; --h-on-active: #141a1e; --h-good: #b4e3ca; --h-late: #efc6b5;
@@ -65,7 +93,7 @@ body.dark-theme {
   --app-margin-top: 32px; --app-margin-bottom: 32px;
   display: flex; align-items: flex-start; gap: 18px;
   width: calc(100% - 80px); max-width: 1512px; margin: var(--app-margin-top) auto var(--app-margin-bottom); padding: 12px 18px 18px 12px;
-  border: 1px solid var(--h-edge); border-radius: 32px; background: var(--h-frame); box-shadow: var(--h-shadow);
+  border: 1px solid var(--h-edge); border-radius: var(--radius-card); background: var(--h-frame); box-shadow: var(--h-shadow);
 }
 .app-content { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
 .route-loading { min-block-size: calc(100dvh - var(--app-margin-top) - var(--app-margin-bottom) - 32px); }
@@ -79,7 +107,7 @@ body.dark-theme {
   .app-container {
     --app-margin-top: 10px; --app-margin-bottom: calc(88px + env(safe-area-inset-bottom));
     width: calc(100% - 20px);
-    padding: 10px; border-radius: 24px; flex-direction: column; align-items: stretch;
+    padding: 10px; border-radius: var(--radius-card); flex-direction: column; align-items: stretch;
   }
 }
 @media (max-width:900px){
@@ -415,7 +443,7 @@ body.dark-theme .note-text-card { --text-muted: color-mix(in srgb, var(--h-muted
   .weekday-short { display: inline; }
   .calendar-add-task-btn { display: none !important; }
   .modal-overlay { padding: 12px !important; align-items: flex-end !important; }
-  .responsive-card { padding: 16px 14px !important; border-radius: 24px 24px 18px 18px !important; max-height: calc(var(--visible-h, 100dvh) - 30px) !important; }
+  .responsive-card { padding: 16px 14px !important; border-radius: var(--radius-card) !important; max-height: calc(var(--visible-h, 100dvh) - 30px) !important; }
   .dashboard-grid > .dashboard-task-list { max-height: none !important; }
 }
 

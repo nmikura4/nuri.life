@@ -167,7 +167,7 @@
 .at-dlg-actions .tb-btn { padding: 8px 20px; font-size: 14px; font-weight: 500; }
 @media (max-width: 480px) {
   .at-dlg-back { padding: 12px 10px; }
-  .at-dlg { padding: 14px 16px 18px; border-radius: 24px; }
+  .at-dlg { padding: 14px 16px 18px; border-radius: var(--radius-card); }
   .at-dlg-grid { gap: 12px 10px; }
   /* поле ввода 16px - iOS не увеличивает страницу при фокусе */
   .at-dlg .at-field input, .at-dlg .at-field textarea, .at-dlg .at-field select { font-size: 16px; padding: 9px 12px; }
@@ -211,7 +211,7 @@
 
 /* «Notes» (Veyvo, шеф 13.12): заметки из ЗАДАЧИ.md и вкладка «Rules» */
 .bn .tb-header { flex-wrap: wrap; }
-.bn-panel { margin: 14px 0 0; padding: 14px 18px; border-radius: 22px; min-width: 0; }
+.bn-panel { margin: 14px 0 0; padding: 14px 18px; border-radius: var(--radius-card); min-width: 0; }
 .bn-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .bn-head h2, .bn-panel > h2 { flex: 1; font-size: 15px; font-weight: 600; margin: 0; }
 .bn-head .tb-muted { font-weight: 400; font-size: 12px; margin-left: 6px; }
@@ -234,7 +234,7 @@
 .bn-memory { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
 .bn-memory li + li { margin-top: 4px; }
 @media (max-width: 700px) {
-  .bn-panel { padding: 12px; border-radius: 18px; }
+  .bn-panel { padding: 12px; border-radius: var(--radius-card); }
   .bn-md { font-size: 15px; }
   .bn-edit { font-size: 16px; } /* iOS не приближает поле при вводе */
 }

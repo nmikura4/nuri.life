@@ -52,7 +52,7 @@
 /* Badge / Pill */
 .pill-badge {
   padding: 6px 14px;
-  border-radius: 20px;
+  border-radius: var(--radius-control);
   font-size: 12px;
   font-weight: 600;
   display: inline-flex;

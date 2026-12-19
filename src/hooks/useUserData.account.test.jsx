@@ -108,17 +108,17 @@ describe('useUserData: выбор вида (N81)', () => {
     document.body.classList.remove('look-classic', 'dark-theme', 'tb-body');
   });
 
-  it.each([{}, { look: 'unknown' }])('без выбора или с мусором в настройках действует новый вид (%j)', async (data) => {
+  it.each([{}, { look: 'unknown' }])('без выбора или с мусором в настройках действует прежний вид (%j)', async (data) => {
     localStorage.setItem('nuri_look', 'unknown');
     const { result } = renderHook(useUserData);
-    expect(result.current.look).toBe('new');
+    expect(result.current.look).toBe('classic');
     await signIn('uA');
     settings('uA', { look: 'classic' });
     expect(document.body.classList.contains('look-classic')).toBe(true);
     settings('uA', data);
-    expect(result.current.look).toBe('new');
-    expect(localStorage.getItem('nuri_look')).toBe('new');
-    expect(document.body.classList.contains('look-classic')).toBe(false);
+    expect(result.current.look).toBe('classic');
+    expect(localStorage.getItem('nuri_look')).toBe('classic');
+    expect(document.body.classList.contains('look-classic')).toBe(true);
   });
 
   it('подставляет вид до входа и сразу применяет выбор вместе с dark-theme и tb-body', async () => {

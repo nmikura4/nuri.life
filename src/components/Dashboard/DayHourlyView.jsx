@@ -136,7 +136,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
       {/* Day Summary / Stats Bar */}
       <GlassCard style={{ 
         padding: '16px 24px', 
-        borderRadius: '24px',
+        borderRadius: 'var(--radius-card)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -172,7 +172,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
             fontSize: '12px',
             fontWeight: 700,
             padding: '6px 14px',
-            borderRadius: '20px',
+            borderRadius: 'var(--radius-card)',
             background: 'var(--item-bg)',
             color: completedCount === totalCount ? 'var(--text-ok)' : 'var(--text-main)',
             boxShadow: 'var(--shadow-inner)'
@@ -186,7 +186,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
       {allDayTasks.length > 0 && (
         <GlassCard className="all-day-section" style={{ 
           padding: '16px 24px', 
-          borderRadius: '24px'
+          borderRadius: 'var(--radius-card)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <Clock size={15} style={{ color: 'var(--text-blue)' }} />
@@ -259,7 +259,7 @@ const DayHourlyView = ({ date = new Date(), tasks = [], statuses = [], onEditTas
           position: 'relative', 
           overflowY: 'auto',
           maxHeight: 'calc(100dvh - 240px)',
-          borderRadius: '24px'
+          borderRadius: 'var(--radius-card)'
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}>

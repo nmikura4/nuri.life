@@ -122,7 +122,7 @@ const WelcomeCard = ({
             style={{
               width: '56px',
               height: '36px',
-              borderRadius: '20px',
+              borderRadius: 'var(--radius-card)',
               background: 'var(--item-bg-hover)',
               border: '1px solid var(--control-border)',
               position: 'relative',

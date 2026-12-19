@@ -7,9 +7,9 @@ import { tr } from '../../i18n';
 /** Переключатель вида страницы задач: свои задачи сайта / задачи проектов (Veyvo, nuri.life, Yuvam) из файлов на компьютере */
 export const TasksViewSwitch = ({ view, onChange }) => (
   <div className="tb-theme tb-views" role="tablist" aria-label={tr('Which tasks')}>
+    <button type="button" role="tab" aria-selected={view === 'today'} className={view === 'today' ? 'on' : ''} onClick={() => onChange('today')}>{tr('Today')}</button>
     <button type="button" role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'on' : ''} onClick={() => onChange('mine')}>{tr('Mine')}</button>
     <button type="button" role="tab" aria-selected={view === 'projects'} className={view === 'projects' ? 'on' : ''} onClick={() => onChange('projects')}>{tr('Projects')}</button>
-    <button type="button" role="tab" aria-selected={view === 'today'} className={view === 'today' ? 'on' : ''} onClick={() => onChange('today')}>{tr('Today')}</button>
     <button type="button" role="tab" aria-selected={view === 'notes'} className={view === 'notes' ? 'on' : ''} onClick={() => onChange('notes')}>{tr('Notes')}</button>
   </div>
 );

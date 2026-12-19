@@ -25,7 +25,7 @@ const TaskList = ({ tasks, onEditTask, onToggleStatus, setSortBy, onClearDate, s
                 style={{
                   marginTop: '15px',
                   padding: '8px 16px',
-                  borderRadius: '20px',
+                  borderRadius: 'var(--radius-card)',
                   border: '1px solid var(--accent-coral)',
                   background: 'transparent',
                   color: 'var(--text-coral)',

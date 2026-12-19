@@ -6,7 +6,7 @@
   --wk-hour: 60px;
   --wk-gap: 6px;
   padding: 10px;
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   min-height: 0;
   min-width: 0;
   display: flex;
@@ -18,7 +18,7 @@
   min-width: 0;
   max-height: calc(100dvh - 150px);
   min-height: 360px;
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   overscroll-behavior: contain;
 }
 
@@ -249,7 +249,7 @@
 }
 
 @media (max-width: 768px) {
-  .week-schedule-card { --wk-time-col: 44px; --wk-day-min: 108px; --wk-gap: 4px; padding: 6px; border-radius: 18px; }
+  .week-schedule-card { --wk-time-col: 44px; --wk-day-min: 108px; --wk-gap: 4px; padding: 6px; border-radius: var(--radius-card); }
   .wk-scroll { max-height: calc(100dvh - 200px); }
   .wk-day-date { font-size: 13px; }
   .wk-chip { min-height: 36px; }

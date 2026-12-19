@@ -78,7 +78,7 @@
   width: 42px;
   height: 28px;
   border: 1px solid var(--theme-switch-edge);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background:
     radial-gradient(ellipse at 15% 4%, var(--theme-switch-highlight), transparent 57%),
     var(--theme-switch-glass);

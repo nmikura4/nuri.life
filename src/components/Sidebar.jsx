@@ -24,7 +24,7 @@ const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
 
   if (to) {
     return (
-      <NavLink to={to} className="sidebar-link sidebar-tooltip-container" title={label} aria-label={label} onClick={handleClick} {...tooltipProps}>
+      <NavLink to={to} className="sidebar-link sidebar-tooltip-container" aria-label={label} onClick={handleClick} {...tooltipProps}>
         {({ isActive }) => (
           <>
             <span className={isActive ? 'neu-btn active' : 'neu-btn'}>
@@ -38,7 +38,7 @@ const TooltipButton = ({ icon: Icon, label, to, onClick, color }) => {
   }
 
   return (
-    <div className="sidebar-tooltip-container" title={label} {...tooltipProps}>
+    <div className="sidebar-tooltip-container" {...tooltipProps}>
       <button type="button" className="neu-btn" aria-label={label} onClick={handleClick}>
         <Icon size={20} color={color || 'currentColor'} aria-hidden="true" />
       </button>

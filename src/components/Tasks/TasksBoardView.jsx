@@ -464,7 +464,15 @@ const TasksBoardView = ({ tasks = [], statuses = [], priorities = [], projects =
             {sec.title} <span className="tb-cnt">{sec.tasks.length}</span>
           </h2>
           <div className="tb-panel tb-wrap" tabIndex={0}>
-            <table>
+            <table className="tb-priority-table">
+              <colgroup>
+                <col />
+                <col className="tb-priority-project" />
+                <col className="tb-priority-status" />
+                <col className="tb-priority-level" />
+                <col className="tb-priority-deadline" />
+                <col className="tb-priority-left" />
+              </colgroup>
               <thead>
                 <tr><th>{tr('Task')}</th><th>{tr('Project')}</th><th>{tr('Status')}</th><th>{tr('Priority')}</th><th>{tr('Deadline')}</th><th>{tr('Left')}</th></tr>
               </thead>
