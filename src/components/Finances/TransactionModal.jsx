@@ -50,6 +50,7 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, onDelete, cate
   
   const [tagInput, setTagInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const savingRef = useRef(false);
   const uploads = useUploadSession(isOpen); // файл формы, закрытой без сохранения, удаляется (N52)
   const [isCommentOpen, setIsCommentOpen] = useState(false);
@@ -147,6 +148,21 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, onDelete, cate
 
   const removeTag = (tagToRemove) => {
     setFormData(prev => ({ ...prev, tags: prev.tags.filter(t => t !== tagToRemove) }));
+  };
+
+  // Пока идёт удаление, сохранить нельзя: запись вернула бы удалённую операцию (N86)
+  const handleDelete = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setIsDeleting(true);
+    let deleted = false;
+    try {
+      deleted = await onDelete(transaction.id) !== false;
+    } finally {
+      savingRef.current = false;
+      setIsDeleting(false);
+    }
+    if (deleted) onClose();
   };
 
   const handleSubmit = async (e) => {
@@ -473,16 +489,14 @@ const TransactionModal = ({ isOpen, onClose, transaction, onSave, onDelete, cate
                   type="button"
                   className="pill-btn danger"
                   style={{ marginRight: 'auto' }}
-                  disabled={isSaving}
-                  onClick={async () => {
-                    if (await onDelete(transaction.id) !== false) onClose();
-                  }}
+                  disabled={isSaving || isDeleting}
+                  onClick={handleDelete}
                 >
                   {tr('Delete')}
                 </button>
               )}
               <button type="button" className="pill-btn" onClick={onClose}>{canEdit ? tr('Cancel') : tr('Close')}</button>
-              {canEdit ? <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving}>
+              {canEdit ? <button type="submit" className="pill-btn primary" disabled={!formData.amount || !formData.categoryId || isSaving || isDeleting}>
                 {isSaving ? tr('Saving…') : transaction ? tr('Save Changes') : tr('Add Transaction')}
               </button> : null}
             </div>

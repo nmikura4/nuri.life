@@ -163,7 +163,7 @@
 .tb-priority-status { width: 90px; }
 .tb-priority-level { width: 104px; }
 .tb-priority-deadline { width: 96px; }
-.tb-priority-left { width: 150px; }
+.tb-priority-left { width: 172px; }
 .tb-priority-table .tb-left { white-space: normal; }
 .tb th, .tb td { padding: 8px 12px; border-bottom: 1px solid var(--card-border); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
 .tb thead th { background: var(--h-panel); font-size: 13px; color: var(--text-main); font-weight: 700; white-space: nowrap; letter-spacing: .02em; }
