@@ -510,7 +510,7 @@ export const PomodoroWidget = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '12px' }}>
-          <button onClick={toggleTimer} className="pill-btn primary" style={{ width: '38px', height: '38px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: mode === 'work' ? 'var(--pomodoro-work, var(--btn-solid-bg))' : 'var(--pomodoro-rest, var(--btn-solid-bg))' }}>
+          <button onClick={toggleTimer} className="pill-btn primary" style={{ width: '38px', height: '38px', minHeight: 0, borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: mode === 'work' ? 'var(--pomodoro-work, var(--btn-solid-bg))' : 'var(--pomodoro-rest, var(--btn-solid-bg))' }}>
             {isRunning ? <Pause size={18} /> : <Play size={18} />}
           </button>
           <button onClick={resetTimer} className="neu-icon-btn" style={{ width: '38px', height: '38px', borderRadius: '50%' }}>

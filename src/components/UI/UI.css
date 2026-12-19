@@ -37,7 +37,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.neu-icon-btn, .neu-btn { width: 46px; height: 46px; flex: 0 0 auto; padding: 0; }
+.neu-icon-btn, .neu-btn { width: 46px; height: 46px; min-height: 0; aspect-ratio: 1; flex: 0 0 auto; padding: 0; }
 :is(.pill-btn, .neu-icon-btn, .neu-btn):hover:not(:disabled) { background: var(--h-raised); }
 :is(.pill-btn.primary, .neu-icon-btn.selected, .neu-btn.active):not(:disabled) {
   background: var(--btn-solid-bg); color: var(--btn-solid-fg); border-color: var(--btn-solid-bg);

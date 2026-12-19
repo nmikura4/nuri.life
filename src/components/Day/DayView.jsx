@@ -23,6 +23,12 @@ function DaySidebar({ uid, selected, tasks, statuses, currency }) {
   const code = (typeof currency === 'string' ? currency : currency?.code) || 'USD';
   const formatCost = (amount) => new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 2 }).format(amount) + ' ' + code;
   const total = costs?.reduce((sum, transaction) => sum + (Number(transaction.amount) || 0), 0);
+  const groupedCosts = costs && Array.from(costs.reduce((map, transaction) => {
+    const category = categories.data?.find(item => item.id === transaction.categoryId);
+    const name = category?.name || tr('Uncategorized');
+    map.set(name, (map.get(name) || 0) + (Number(transaction.amount) || 0));
+    return map;
+  }, new Map())).sort((a, b) => b[1] - a[1]);
 
   const showProject = ({ name, done, total, percent }) => (
     <div key={name} className="day-project">
@@ -45,12 +51,11 @@ function DaySidebar({ uid, selected, tasks, statuses, currency }) {
         {costs && <small>{formatCost(total)}</small>}
       </div>
       <div className="day-rows">
-        {costs?.map(transaction => {
-          const category = categories.data?.find(item => item.id === transaction.categoryId);
-          return <div className="day-cost" key={transaction.id}><span>{category?.name || tr('Uncategorized')}</span>
-            <b>{formatCost(Number(transaction.amount) || 0)}</b>
-          </div>;
-        })}
+        {groupedCosts?.map(([name, amount]) => (
+          <div className="day-cost" key={name}><span>{name}</span>
+            <b>{formatCost(amount)}</b>
+          </div>
+        ))}
         {!costs?.length && <small>{tr(transactions.failed ? 'Expenses unavailable' : costs ? 'No expenses' : 'Loading...')}</small>}
       </div>
     </GlassCard>

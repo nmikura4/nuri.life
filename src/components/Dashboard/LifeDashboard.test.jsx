@@ -64,9 +64,10 @@ describe('LifeDashboard', () => {
     expect(screen.getByRole('button', { name: 'Тёмная тема' }).getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('пусто: приветствие, цитата и подсказки вместо разделов', () => {
+  it('пусто: дата, цитата и подсказки вместо разделов', () => {
     show({ projects: [] });
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Доброе утро, Тест');
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(screen.getByText('Среда, 16 декабря')).toBeTruthy();
     expect(screen.getByText('Шаг за шагом')).toBeTruthy();
     expect(screen.getByText('На сегодня задач нет.', { exact: false })).toBeTruthy();
     expect(screen.getByText('Привычек пока нет.', { exact: false })).toBeTruthy();

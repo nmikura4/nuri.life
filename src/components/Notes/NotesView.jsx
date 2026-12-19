@@ -67,19 +67,19 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
   }, [notes, searchQuery, selectedDate]);
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '30px' }}>
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
       
       {/* Header and Controls */}
-      <GlassCard className="welcome-card-header" style={{ padding: '24px 30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <GlassCard className="welcome-card-header" style={{ position: 'relative', zIndex: 20, padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '0 0 8px 0', color: 'var(--text-main)' }}>{tr('My Notes')}</h1>
+            <h1 style={{ fontSize: '22px', fontWeight: 700, margin: '0 0 4px 0', color: 'var(--text-main)' }}>{tr('My Notes')}</h1>
             <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
               {tr(notes.length === 1 ? '{n} note recorded' : '{n} notes recorded', { n: notes.length })}
             </p>
           </div>
           
-          {canEdit && <div style={{ position: 'relative' }}>
+          {canEdit && <div style={{ position: 'relative', zIndex: 30 }}>
             <button className="pill-btn primary" onClick={() => setShowAddMenu(!showAddMenu)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Plus size={18} /> {tr('New Note')}
             </button>
@@ -168,7 +168,7 @@ const NotesView = ({ notes = [], onSaveNote, onAddNote, onEditNote }) => {
                 <GlassCard 
                   onClick={() => onEditNote(note)}
                   style={{ 
-                    padding: '24px', 
+                    padding: '16px', 
                     cursor: 'pointer', 
                     background: bgColor,
                     border: '1px solid var(--card-border)',

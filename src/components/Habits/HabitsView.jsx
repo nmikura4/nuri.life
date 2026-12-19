@@ -110,11 +110,11 @@ const HabitsView = ({ user }) => {
   const currentWeekDays = useMemo(() => getCurrentWeekDays(), []);
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '30px' }}>
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Header */}
-      <GlassCard className="welcome-card-header" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+      <GlassCard className="welcome-card-header" style={{ padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-main)' }}>{tr('Habits Tracker')}</h1>
+          <h1 style={{ fontSize: '22px', fontWeight: 700, margin: '0 0 4px 0', color: 'var(--text-main)' }}>{tr('Habits Tracker')}</h1>
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '13px' }}>
             {tr('Build good habits and track your daily progress.')}
           </p>

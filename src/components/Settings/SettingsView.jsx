@@ -259,10 +259,10 @@ const SettingsView = ({
   const [activeSettingsTab, setActiveSettingsTab] = useState('general');
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <GlassCard className="responsive-card" style={{ padding: 'clamp(20px, 3.5vw, 40px)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
-          <h1 style={{ fontSize: '26px', fontWeight: 700 }}>{tr('Settings')}</h1>
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <GlassCard className="responsive-card" style={{ padding: 'clamp(14px, 2vw, 24px)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+          <h1 style={{ fontSize: '22px', fontWeight: 700 }}>{tr('Settings')}</h1>
           <div className="settings-tabs">
             <button 
               onClick={() => setActiveSettingsTab('general')}

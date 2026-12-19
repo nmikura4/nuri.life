@@ -148,14 +148,10 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
   };
 
   return (
-    <div className="calendar-page" style={{ display: 'flex', flexDirection: 'column', gap: '20px', flex: 1, minHeight: 'calc(100vh - 100px)' }}>
+    <div className="calendar-page" style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1, minHeight: 'calc(100vh - 100px)' }}>
       {/* Calendar Header */}
-      <GlassCard className="calendar-header-card" style={{ padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
+      <GlassCard className="calendar-header-card" style={{ padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <h2 className="calendar-title" style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-main)', textTransform: viewMode === 'week' ? 'none' : 'capitalize' }}>
-            {formatHeaderTitle()}
-          </h2>
-
           {/* View Mode Toggle */}
           <div role="group" aria-label={tr('Вид календаря')} style={{ 
             display: 'flex', 
@@ -194,6 +190,10 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
               </button>
             ))}
           </div>
+
+          <h2 className="calendar-title" style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)', textTransform: viewMode === 'week' ? 'none' : 'capitalize' }}>
+            {formatHeaderTitle()}
+          </h2>
         </div>
         
         {/* Navigation Controls */}
@@ -244,7 +244,7 @@ const CalendarView = ({ tasks = [], statuses = [], onEditTask, onAddTask, onResc
           endHour={endHour}
         />
       ) : (
-        <GlassCard className="calendar-grid-card" style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <GlassCard className="calendar-grid-card" style={{ padding: '14px', flex: 1, display: 'flex', flexDirection: 'column' }}>
           <div className="calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '8px', marginBottom: '10px', textAlign: 'center', fontWeight: 600, color: 'var(--text-muted)' }}>
             {WEEKDAYS.map((d, i) => (
               <div key={i}>

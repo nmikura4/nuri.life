@@ -14,7 +14,7 @@ import { isTaskDone } from '../../utils/tasksBoard';
 import { makeFormatMoney } from '../Finances/dashboard/formatMoney';
 import {
   weekDates, sphereColorIndex, sphereVar, dayPlan, backlog, sphereWeekStats, weekGrid,
-  GOAL_HORIZONS, groupGoals, monthSummary, safePhotoUrl, greeting,
+  GOAL_HORIZONS, groupGoals, monthSummary, safePhotoUrl,
 } from '../../utils/lifeDashboard';
 import './LifeDashboard.css';
 import { tr, trDate, trMark, trMonth } from '../../i18n';
@@ -147,7 +147,6 @@ const LifeDashboard = ({
   const [goalSphere, setGoalSphere] = useState('');
 
   const photo = safePhotoUrl(dashboard.photoUrl);
-  const name = (user?.displayName || '').split(' ')[0];
   const dateRaw = trDate(now, { weekday: 'long', day: 'numeric', month: 'long' });
   const dateLabel = dateRaw.charAt(0).toUpperCase() + dateRaw.slice(1);
 
@@ -171,7 +170,6 @@ const LifeDashboard = ({
   return (
     <div className="main-content life-dashboard">
       <div className="ld-topbar">
-        <div><span className="ld-brand">nuri.life</span><span className="ld-crumb">{tr('Dashboard')}</span></div>
         {onThemeChange && (look === 'new' ? <ThemeSwitch theme={theme} onThemeChange={onThemeChange} /> : (
           <button type="button" className="ld-btn" aria-pressed={theme === 'dark'} aria-label={tr('Dark theme')} onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}>
             {theme === 'dark' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
@@ -182,7 +180,6 @@ const LifeDashboard = ({
 
       <header className={`ld-intro${photo ? ' has-photo' : ''}`}>
         {photo && <img className="ld-intro-photo" src={photo} alt="" referrerPolicy="no-referrer" />}
-        <h1>{greeting(now.getHours())}{name ? `, ${name}` : ''}</h1>
         <p>{dateLabel}</p>
       </header>
 
